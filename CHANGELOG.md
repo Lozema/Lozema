@@ -8,6 +8,11 @@ No version has been released. The packages carry the number 0.1.0 while they are
 
 ### New
 
+- `planDates` from `@lozema/react/plan-dates` and `PlanDates.Propose` in C#: new dates for a plan, with the same result on both sides. What follows a late task moves to the next working day, first and last days are kept or named, a circle is refused with the tasks in it, and the chain that sets the end of the plan is given. Nothing moves by itself: a page shows the changes and asks.
+- `DateStrip` and `CalendarCard` from `@lozema/react/calendar-parts`: days in one row for one day, several or a period, as many as there is room for, and a month in a card for a dashboard that says how many events each day has and lists those of the chosen day. `WorkCalendar` tells with `onPeriod` which months are shown.
+- `ResourceLoad` from `@lozema/react/resource-load`: how much work each person has by day, week or month against the time there is, alone or below the `GanttChart` of the same tasks, where both scroll together. Too much is said in words, days off count as no time, and a task that falls wholly into a holiday is named. `loadOf` gives the same numbers to code.
+- `GanttChart` knows all four kinds of links between tasks, with days between them or an overlap: `after` also takes `{ id, kind, days }`, and a plain string keeps its meaning. With `onLinksChange` people link tasks from the menu of a row or by pulling from one end of a bar to another. A link that the dates do not keep is named, and none can close a circle. `daysOff` takes single days too, and a task can have its own.
+- `@lozema/react/gantt` and `@lozema/react/scheduler`: one of the two alone, for a page that needs only one. `@lozema/react/planning` still has both.
 - The packages `@lozema/core`, `@lozema/react` and `@lozema/bridge` can be made as files and installed in any application. They bring type files for bundlers and for Node, and the full licenses of what they contain.
 - `@lozema/bridge/grid.css`: the look of the data grid for an application without the admin framework.
 - `@lozema/react/shell`: the frame of an application as one React component, with menu, drawer, quick search and notices; theme, density and direction in one provider; and links that say when they open a window or cannot be used.
@@ -54,9 +59,12 @@ No version has been released. The packages carry the number 0.1.0 while they are
 
 - A role can open the own orders of a person, those of their teams, those of their warehouses, or all. Every role that could see orders before sees all of them until you change it. The warehouses of a person are chosen on the page of people.
 - The cost of a product has its own right, "See what products cost". **After an update only roles that may change prices see it;** give it to others on the page of roles.
+- `Scheduler` can show a month, `views={['day', 'week', 'month']}`, with 1,000 events for 50 people. A row can have hours of its own, `specialDays` names holidays and leave, `legend` says what the colors mean, and `onCopy` lets an event be copied with the mouse or the keyboard. A page that sets none of them looks as before, and what pulls the events now loads after the page.
+- `EventCalendar` can be worked in with `onChange` and `onAdd`: events are pulled to another day and hour, stretched, given hours or the whole day, and made by pulling over a free place, or all of it with the keyboard and buttons. Without them it is read as before.
 
 ### Changed
 
+- The text editor is lighter: 21 KB less before compression. It brought along parts that it never used.
 - The rows of `RecordPicker` come together with the filters above them. The filters came later and pushed the rows down, so a quick press could meet another place.
 - `TextArea` in a dialog now has the rows it was given from the start. It showed one until something was typed.
 - On a real installation an administrator sets up the second step, a code from a phone app, before anything else opens. `SecondStep:RequiredForAdministrators` turns that off. The trial on your own computer does not ask for it.

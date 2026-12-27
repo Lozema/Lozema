@@ -1542,5 +1542,77 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-54",
+  "en": "Resource load",
+  "ar": "حمل العمل على الأشخاص",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A plan says when each task runs and not whether anybody has time for it. People find out when two tasks fall on one person in the same week",
+  "required": {
+   "purpose": "The work of each person by day, week or month against the time there is, below the Gantt chart on the same scrolling days or alone. Too much is said in words with the number of days, days off count as no time, and a task that falls wholly into a holiday is named",
+   "shows": [
+    "over",
+    "no-day",
+    "tasks",
+    "loading",
+    "empty"
+   ]
+  },
+  "near": "LZ-ADD-12 shows when tasks run and not who does them, and LZ-ADD-11 plans events by the hour",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/resource-load"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-55",
+  "en": "Date strip",
+  "ar": "شريط الأيام",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A near day is chosen again and again, for a delivery or above a list. A field needs three presses for it and a whole month takes too much room",
+  "required": {
+   "purpose": "Days in one row for one day, several or a period, as many as there is room for, with the arrow keys, special days and closed days of the calendar",
+   "shows": [
+    "closed"
+   ]
+  },
+  "near": "LZ-DAT-01 needs the place of a whole month, and a field hides the days behind a button",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/calendar-parts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-56",
+  "en": "Calendar card",
+  "ar": "بطاقة تقويم",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A dashboard shows figures and lists but not which days are busy, so people open the full calendar only to look",
+  "required": {
+   "purpose": "A month in a card for a dashboard: a mark on each day that has events with their number in words, and the events of the chosen day beside or below it. It asks for one month at a time",
+   "shows": [
+    "events",
+    "none",
+    "busy"
+   ]
+  },
+  "near": "The calendar of events is a whole page with hours, too much for a part of a dashboard",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/calendar-parts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

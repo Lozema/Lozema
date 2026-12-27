@@ -47,6 +47,7 @@ export const GanttChart: Sample = ({ t }) => {
       onScaleChange={setScale}
       daysOff={[5, 6]}
       onChange={({ id, start, end }) => setTasks(tasks.map(task => (task.id === id ? { ...task, start, end } : task)))}
+      onLinksChange={({ id, after }) => setTasks(tasks.map(task => (task.id === id ? { ...task, after } : task)))}
     />
   );
 };

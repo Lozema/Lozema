@@ -5,6 +5,7 @@ import * as L from '@lozema/react';
 import * as Charts from '@lozema/react/charts';
 import * as Content from '@lozema/react/content';
 import * as Shell from '@lozema/react/shell';
+import * as Events from '@lozema/react/event-calendar';
 import * as Guided from '@lozema/react/tour';
 import { useEffect, useState } from 'react';
 import type { Example, Sample } from './samples';
@@ -117,3 +118,15 @@ export const KpiTile: Sample = ({ t }) => {
 export const Sparkline: Sample = () => <p><bdi className="lz-num">125</bdi> <Charts.Sparkline values={[3, 5, 4, 7, 8]} /></p>;
 
 export const Meter: Sample = ({ t }) => <Charts.Meter label={t('مساحة الملفات', 'File storage')} value={84} max={100} limits={{ near: 80, past: 95 }} />;
+
+/* ---------- events that can be moved ---------- */
+export const EventCalendar: Sample = ({ t }) => {
+  const [view, setView] = useState<Events.CalendarView>('week');
+  const [date, setDate] = useState('2026-12-22');
+  const [events, setEvents] = useState<readonly Events.CalendarEvent[]>([
+    { id: '1', title: t('تسليم الطلب 1042', 'Deliver order 1042'), start: '2026-12-22T09:00:00Z', end: '2026-12-22T10:30:00Z', tone: 'info' },
+    { id: '2', title: t('جرد المخزن', 'Count the stock'), start: '2026-12-27', end: '2026-12-28', tone: 'warning' },
+  ]);
+  const move = ({ event, start, end }: Events.CalendarChange) => setEvents(all => all.map(one => (one.id === event.id ? { ...one, start, end } : one)));
+  return <Events.EventCalendar label={t('التسليم', 'Deliveries')} events={events} onChange={move} view={view} onViewChange={setView} date={date} onDateChange={setDate} />;
+};

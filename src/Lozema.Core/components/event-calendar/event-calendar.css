@@ -63,6 +63,21 @@
   min-inline-size: 12rem;
   max-inline-size: 20rem;
 }
+/* Where it would go when it is let go, and its place until then. */
+.lz-event-wish {
+  border: var(--lozema-border-width) dashed var(--lozema-accent);
+  background: var(--lozema-bg-selected);
+  pointer-events: none;
+}
+.lz-events [data-taken] {
+  opacity: 0.4;
+}
+.lz-hours [data-end] {
+  position: absolute;
+  inset: auto 0 0;
+  block-size: var(--lozema-space-2);
+  cursor: ns-resize;
+}
 
 .lz-month-day {
   display: inline-flex;
@@ -74,8 +89,6 @@
   border: 0;
   border-radius: var(--lozema-radius-sm);
   background: none;
-  color: inherit;
-  font: inherit;
   font-weight: var(--lozema-body-strong-weight);
   cursor: pointer;
 }
@@ -85,6 +98,13 @@
 .lz-month-day[aria-current="date"] {
   background: var(--lozema-action-bg);
   color: var(--lozema-text-on-action);
+}
+
+/* The events of one day below each other. */
+.lz-events :is(td, header, .lz-agenda > li) > ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
 }
 
 /* The frame of the month, of the hours and of the list. */
@@ -100,27 +120,20 @@
 }
 .lz-month :is(th, td) {
   padding: var(--lozema-space-1);
-  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
-  border-inline-end: var(--lozema-line) var(--lozema-border-subtle);
   text-align: start;
   vertical-align: top;
 }
 .lz-month th {
   padding-inline: calc(var(--lozema-space-1) + var(--lozema-space-1-5));
 }
-.lz-month :is(th, td):last-child {
-  border-inline-end: 0;
-}
-.lz-month tr:last-child > td {
-  border-block-end: 0;
-}
 .lz-month td {
   block-size: 7.5rem;
+  border-block-start: var(--lozema-line) var(--lozema-border-subtle);
+}
+.lz-month :is(th, td) + * {
+  border-inline-start: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lz-month td > ul {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
   margin-block-start: 2px;
 }
 .lz-month-out {
@@ -140,7 +153,7 @@
     padding-inline: 0;
     text-align: center;
   }
-  .lz-month td > ul {
+  .lz-events .lz-month td > ul {
     display: none;
   }
   .lz-month-day {
@@ -175,14 +188,11 @@
 /* As wide as its days. In Safari the names of the hours stay in view only inside such a box, when the page runs from right to left. */
 .lz-hours > div {
   display: grid;
-  grid-template-columns: auto repeat(7, minmax(8rem, 1fr));
-  grid-template-rows: auto auto;
+  grid-template-columns: auto;
+  grid-auto-columns: 1fr;
   min-inline-size: min-content;
 }
-.lz-hours-one > div {
-  grid-template-columns: auto minmax(0, 1fr);
-}
-.lz-hours > div > section,
+.lz-hours section,
 .lz-hours-names {
   display: grid;
   grid-row: 1 / 3;
@@ -200,7 +210,7 @@
 .lz-hours-names > div {
   padding-inline: var(--lozema-space-2);
 }
-.lz-hours > div > section > header,
+.lz-hours section > header,
 .lz-hours-corner {
   position: sticky;
   z-index: 1;
@@ -209,23 +219,22 @@
   border-block-end: var(--lozema-line) var(--lozema-border-default);
   background: var(--lozema-bg-surface);
 }
-.lz-hours > div > section {
+.lz-hours section {
   grid-template-columns: minmax(0, 1fr);
+  min-inline-size: max(8rem, var(--lz-columns, 1) * 5rem);
   border-inline-start: var(--lozema-line) var(--lozema-border-subtle);
 }
-.lz-hours > div > section > header > ul {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
-}
-.lz-hours > div > section > ol {
+.lz-hours ol {
   position: relative;
   block-size: calc(24 * var(--lozema-space-12));
-  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--lozema-space-12) - 1px), var(--lozema-border-subtle) calc(var(--lozema-space-12) - 1px) var(--lozema-space-12));
+  /* With forced colors the browser would take the lines of the hours away. */
+  forced-color-adjust: none;
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--lozema-space-12) - 1px), var(--lozema-border-subtle) 0 var(--lozema-space-12));
 }
-.lz-hours > div > section > ol > li {
+.lz-hours ol > li {
   position: absolute;
   display: flex;
+  forced-color-adjust: auto;
   inset-block-start: var(--lz-min);
   inset-inline-start: var(--lz-value);
   inline-size: var(--lz-width);
@@ -242,16 +251,14 @@
   content: "";
   pointer-events: none;
 }
-.lz-hours > div > section > ol .lz-event {
-  align-items: flex-start;
+.lz-hours ol .lz-event {
   block-size: 100%;
-  white-space: normal;
 }
-/* Half an hour has room for one line. */
-@container (max-height: 2.5rem) {
-  .lz-hours > div > section > ol .lz-event {
-    align-items: center;
-    white-space: nowrap;
+/* Half an hour has room for one line, a longer event for more. */
+@container (height > 2.5rem) {
+  .lz-hours ol .lz-event {
+    align-items: flex-start;
+    white-space: normal;
   }
 }
 
@@ -259,18 +266,12 @@
   display: grid;
   gap: var(--lozema-space-1) var(--lozema-space-4);
   padding: var(--lozema-space-2) var(--lozema-space-3);
-  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
 }
-.lz-agenda > li:last-child {
-  border: 0;
+.lz-agenda > li + li {
+  border-block-start: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lz-agenda > li > .lz-month-day {
   justify-self: start;
-}
-.lz-agenda > li > ul {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
 }
 @media (min-width: 768px) {
   .lz-agenda > li {
@@ -300,26 +301,23 @@
     display: none;
   }
   /* Seven days with their hours do not fit a sheet, so the events of each day stand below its name. */
-  .lz-hours {
+  .lz-hours,
+  .lz-hours > div,
+  .lz-hours section {
     display: block;
     max-block-size: none;
     border: 0;
     overflow: visible;
   }
-  .lz-hours > div {
-    display: block;
-  }
-  .lz-hours > div > section {
-    display: block;
-    border: 0;
+  .lz-hours section {
     break-inside: avoid;
   }
-  .lz-hours > div > .lz-hours-names,
+  .lz-hours .lz-hours-names,
   .lz-hours-today::after {
     display: none;
   }
-  .lz-hours > div > section > :is(header, ol),
-  .lz-hours > div > section > ol > li {
+  .lz-hours section > :is(header, ol),
+  .lz-hours ol > li {
     position: static;
     block-size: auto;
     inline-size: auto;

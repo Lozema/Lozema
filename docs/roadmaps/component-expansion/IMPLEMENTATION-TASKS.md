@@ -563,8 +563,8 @@
   - What is chosen shows without color
   - The donut has it too
   - A chosen value stays when new data comes
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/chart-choice.test.ts`: press, touch and keyboard, the donut, letting go, one or several, and a value that the chart no longer has; `src/Lozema.React/chart-choice/chosenFilter.test.ts`: the choice as conditions for the server
+- **State:** Merged into develop
+- **Evidence:** [pull request 393](https://github.com/Lozema/Lozema/pull/393); `tests/browser/chart-choice.test.ts`: press, touch and keyboard, the donut, letting go, one or several, and a value that the chart no longer has; `src/Lozema.React/chart-choice/chosenFilter.test.ts`: the choice as conditions for the server
 
 <a id="cx-31"></a>
 
@@ -581,8 +581,8 @@
   - Switching keeps every filter
   - The number of requests for one change is one for each chart at most
   - On phones the plain filters show
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/visual-filters.test.ts`: switching keeps every filter, one question for each other chart and change, a phone shows fields and loads no chart, asking again after a failure; `src/Lozema.React/visual-filters/conditionChart.test.ts`: chart and field write one condition
+- **State:** Merged into develop
+- **Evidence:** [pull request 393](https://github.com/Lozema/Lozema/pull/393); `tests/browser/visual-filters.test.ts`: switching keeps every filter, one question for each other chart and change, a phone shows fields and loads no chart, asking again after a failure; `src/Lozema.React/visual-filters/conditionChart.test.ts`: chart and field write one condition
 
 <a id="cx-32"></a>
 
@@ -598,8 +598,8 @@
   - Every figure leads to the records it counts, with the same number
   - A slow part does not hold the others
   - The state is in the address
-- **State:** Built, not merged
-- **Evidence:** `tests/app/order-analysis.test.ts`: every figure opens the list with the same number, a slow or failed part holds nothing up, and the state is in the address, on the real application; `tests/browser/patterns.test.ts`, analytical page: the same as a pattern of the library; `tests/dotnet/Lozema.Admin.Tests/OrderAnalysisTests.cs`: only orders that the reader may see are counted
+- **State:** Merged into develop
+- **Evidence:** [pull request 393](https://github.com/Lozema/Lozema/pull/393); `tests/app/order-analysis.test.ts`: every figure opens the list with the same number, a slow or failed part holds nothing up, and the state is in the address, on the real application; `tests/browser/patterns.test.ts`, analytical page: the same as a pattern of the library; `tests/dotnet/Lozema.Admin.Tests/OrderAnalysisTests.cs`: only orders that the reader may see are counted
 
 <a id="cx-33"></a>
 
@@ -615,8 +615,8 @@
   - A kind that would mislead is not offered, and the reason is shown
   - A saved exploration opens the same
   - The server decides which measures a person may see
-- **State:** Built, not merged
-- **Evidence:** `src/Lozema.React/chart-explorer/kinds.test.ts` and `tests/browser/chart-explorer.test.ts`: only suitable kinds are offered, and the others say why; `tests/app/reports.test.ts`: the numbers are those of the database and a saved chart opens the same, on the real application; `tests/dotnet/Lozema.Admin.Tests/ReportExplorerTests.cs`: the page is offered only the measures of the reader, and the server refuses the others
+- **State:** Merged into develop
+- **Evidence:** [pull request 393](https://github.com/Lozema/Lozema/pull/393); `src/Lozema.React/chart-explorer/kinds.test.ts` and `tests/browser/chart-explorer.test.ts`: only suitable kinds are offered, and the others say why; `tests/app/reports.test.ts`: the numbers are those of the database and a saved chart opens the same, on the real application; `tests/dotnet/Lozema.Admin.Tests/ReportExplorerTests.cs`: the page is offered only the measures of the reader, and the server refuses the others
 
 ## 1.3 Planning and resources
 
@@ -629,14 +629,14 @@
 - **Solution:** `after` also takes `{ id, kind, days }`. A plain string keeps its meaning.
 - **Release:** 1.3. **Priority:** P1
 - **Depends on:** nothing
-- **Where:** `src/Lozema.React/planning/GanttChart.tsx`, `src/Lozema.React/planning/tasks.ts`
+- **Where:** `src/Lozema.React/planning/links.ts`, `src/Lozema.React/planning/LinksDialog.tsx`, `src/Lozema.React/planning/GanttChart.tsx`, `src/Lozema.React/planning/tasks.ts`
 - **Elements:** Gantt Chart
 - **Accepted when:**
   - All four kinds are drawn, read out and checked
   - A link that is broken is named
   - Links can be made with the keyboard
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/planning.test.ts`: the ends of all four kinds, their words, a broken one, links by keyboard and by pulling, a refused circle, and free days of one row; `src/Lozema.React/planning/planning.test.ts`: the first day that each kind allows
 
 <a id="cx-41"></a>
 
@@ -647,14 +647,14 @@
 - **Solution:** A view of load by person and day beside the Gantt, on one time axis.
 - **Release:** 1.3. **Priority:** P2
 - **Depends on:** [CX-40](IMPLEMENTATION-TASKS.md#cx-40)
-- **Where:** `src/Lozema.React/planning/planning.ts`
+- **Where:** `src/Lozema.React/resource-load/ResourceLoad.tsx`, `src/Lozema.React/resource-load/load.ts`
 - **Elements:** Gantt Chart
 - **Accepted when:**
   - Too much work is shown in words and not only in red
   - Days off count as no time
   - Both parts scroll together
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/resource-load.test.ts`: too much in words, days off as no time, the same days below each other while either part scrolls; `src/Lozema.React/resource-load/load.test.ts`: the hours by day
 
 <a id="cx-42"></a>
 
@@ -665,14 +665,14 @@
 - **Solution:** Extend Scheduler; every new property is optional.
 - **Release:** 1.3. **Priority:** P1
 - **Depends on:** nothing
-- **Where:** `src/Lozema.React/planning/Scheduler.tsx`, `src/Lozema.React/planning/hours.ts`
+- **Where:** `src/Lozema.React/planning/Scheduler.tsx`, `src/Lozema.React/planning/hours.ts`, `src/Lozema.React/planning/EventDetails.tsx`, `src/Lozema.React/planning/pullEvents.ts`
 - **Elements:** Planning Calendar
 - **Accepted when:**
   - An event is copied by mouse and by keyboard
   - Hours of each row show as closed time
   - 50 rows with 1,000 events in a month scroll without a stop
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/planning.test.ts`: copying with Ctrl and the mouse and with keys alone, closed hours of each row, days off by name; `tests/browser/scheduler-many.test.ts`: 1,000 events in a month scroll, and one is pulled among them
 
 <a id="cx-43"></a>
 
@@ -683,14 +683,14 @@
 - **Solution:** Give EventCalendar the pulling of Scheduler through an optional `onChange`.
 - **Release:** 1.3. **Priority:** P2
 - **Depends on:** [CX-42](IMPLEMENTATION-TASKS.md#cx-42)
-- **Where:** `src/Lozema.React/event-calendar/EventCalendar.tsx`, `src/Lozema.React/planning/pull.ts`
+- **Where:** `src/Lozema.React/event-calendar/EventCalendar.tsx`, `src/Lozema.React/event-calendar/EventMoves.tsx`, `src/Lozema.React/event-calendar/pullHours.ts`, `src/Lozema.React/event-calendar/moves.ts`, `src/Lozema.React/planning/pull.ts`
 - **Elements:** Single Planning Calendar
 - **Accepted when:**
   - Without `onChange` it is as before
   - Events that overlap stay readable
   - Events of a whole day can become events with hours
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/event-calendar-moves.test.ts`: pulling, stretching, making, whole days that take hours, keys, a finger, and a calendar that is only read; `src/Lozema.React/event-calendar/moves.test.ts`: the new times
 
 <a id="cx-44"></a>
 
@@ -701,14 +701,14 @@
 - **Solution:** One row on the rules of Calendar, with fewer days on a narrow screen.
 - **Release:** 1.3. **Priority:** P2
 - **Depends on:** [CX-24](IMPLEMENTATION-TASKS.md#cx-24)
-- **Where:** `src/Lozema.React/dates/Calendar.tsx`
+- **Where:** `src/Lozema.React/calendar-parts/DateStrip.tsx`, `src/Lozema.React/dates/Calendar.tsx`
 - **Elements:** Calendar Date Interval
 - **Accepted when:**
   - The arrows go the right way in both directions
   - Marks and closed days are those of Calendar
   - It fits 320 pixels
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/calendar-parts.test.ts`: keys in both directions, marks, closed days, several days, a period, 320 pixels
 
 <a id="cx-45"></a>
 
@@ -719,14 +719,14 @@
 - **Solution:** A calculation without a component, the same in TypeScript and C#, that proposes new dates. Nothing moves without a yes.
 - **Release:** 1.3. **Priority:** P3
 - **Depends on:** [CX-40](IMPLEMENTATION-TASKS.md#cx-40), [CX-41](IMPLEMENTATION-TASKS.md#cx-41)
-- **Where:** `src/Lozema.React/planning/tasks.ts`
+- **Where:** `src/Lozema.React/planning/planDates.ts`, `src/Lozema.AspNetCore/planning/PlanDates.cs`, `tests/planning/cases.json`
 - **Elements:** Gantt Chart
 - **Accepted when:**
   - Shared cases give the same dates on both sides
   - A circle is refused and named
   - The person sees every change before it is made
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/planning/cases.json`: twelve plans that `planDates.test.ts` and `PlanDatesTests.cs` both run, with circles that are refused and named; `tests/browser/planning.test.ts`: every change is shown before it is made
 
 <a id="cx-46"></a>
 
@@ -737,14 +737,14 @@
 - **Solution:** A composition with marks on days that have events.
 - **Release:** 1.3. **Priority:** P3
 - **Depends on:** [CX-24](IMPLEMENTATION-TASKS.md#cx-24)
-- **Where:** `src/Lozema.React/event-calendar/EventCalendar.tsx`, `src/Lozema.React/content/Card.tsx`
+- **Where:** `src/Lozema.React/calendar-parts/CalendarCard.tsx`, `src/Lozema.React/event-calendar/EventCalendar.tsx`, `src/Lozema.React/content/Card.tsx`
 - **Elements:** Calendar Card
 - **Accepted when:**
   - A day with events says how many
   - It loads one month at a time
   - It fits the parts of the dashboard
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/calendar-parts.test.ts`: how many events a day has, one month at a time, narrow and wide cards
 
 ## 1.4 Smart components
 

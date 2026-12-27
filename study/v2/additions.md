@@ -7,8 +7,8 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | Inventory | Entries | Built or different on purpose |
 | --- | --- | --- |
 | First | 172 | 172 |
-| Second | 53 | 53 |
-| Together, none counted twice | 225 | 225 |
+| Second | 56 | 56 |
+| Together, none counted twice | 228 | 228 |
 
 | Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -65,6 +65,9 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | **LZ-ADD-51** Visual filter bar<br>فلاتر كرسوم | Recommended | Built | Filters above a list as small bars, lines and donuts with the numbers behind each value, a switch to fields and back that keeps every filter, one question to the server for each chart and change, and fields on a phone | LZ-ADD-29 has the same filters as fields only, and LZ-ADD-50 chooses in any chart | [visual-filters](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/visual-filters) | – |
 | **LZ-ADD-52** Analytical page<br>لوحة تحليلية | Recommended | Built | A whole page where one set of filters rules figures, charts and the list: a press on a chart filters everything, each part loads and fails alone, every figure equals the records it leads to, and the choices stand in the address | LZ-ADM-01 shows fixed figures and LZ-ADM-13 runs a report, and neither can be narrowed from its charts | [OrderAnalysisPage.tsx](https://github.com/Lozema/Lozema/tree/develop/examples/Lozema.Admin/Modules/Sales/Orders/OrderAnalysisPage.tsx) | – |
 | **LZ-ADD-53** Chart explorer<br>مستكشف الرسوم | Recommended | Built | People choose a value and one or two divisions, and the chart that suits the numbers is drawn. Kinds that would mislead are not offered and the reason is said, the choice is plain data for a saved view, and the server decides which values a person has | LZ-GRD-19 gives the same sums as a table | [chart-explorer](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/chart-explorer) | – |
+| **LZ-ADD-54** Resource load<br>حمل العمل على الأشخاص | Recommended | Built | The work of each person by day, week or month against the time there is, below the Gantt chart on the same scrolling days or alone. Too much is said in words with the number of days, days off count as no time, and a task that falls wholly into a holiday is named | LZ-ADD-12 shows when tasks run and not who does them, and LZ-ADD-11 plans events by the hour | [resource-load](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/resource-load) | – |
+| **LZ-ADD-55** Date strip<br>شريط الأيام | Recommended | Built | Days in one row for one day, several or a period, as many as there is room for, with the arrow keys, special days and closed days of the calendar | LZ-DAT-01 needs the place of a whole month, and a field hides the days behind a button | [calendar-parts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/calendar-parts) | – |
+| **LZ-ADD-56** Calendar card<br>بطاقة تقويم | Recommended | Built | A month in a card for a dashboard: a mark on each day that has events with their number in words, and the events of the chosen day beside or below it. It asks for one month at a time | The calendar of events is a whole page with hours, too much for a part of a dashboard | [calendar-parts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/calendar-parts) | – |
 
 ## What is missing
 

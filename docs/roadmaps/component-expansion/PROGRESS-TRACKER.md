@@ -6,10 +6,10 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 19 |
+| Planned | 12 |
 | In progress | 0 |
-| Built, not merged | 4 |
-| Merged into develop | 27 |
+| Built, not merged | 7 |
+| Merged into develop | 31 |
 | Verified | 0 |
 | Blocked | 0 |
 
@@ -49,22 +49,22 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | Task | Component | State | Pull request | Evidence |
 | --- | --- | --- | --- | --- |
-| [CX-30](IMPLEMENTATION-TASKS.md#cx-30) | Charts that filter | Built, not merged | - | `tests/browser/chart-choice.test.ts`: press, touch and keyboard, the donut, letting go, one or several, and a value that the chart no longer has; `src/Lozema.React/chart-choice/chosenFilter.test.ts`: the choice as conditions for the server |
-| [CX-31](IMPLEMENTATION-TASKS.md#cx-31) | VisualFilterBar | Built, not merged | - | `tests/browser/visual-filters.test.ts`: switching keeps every filter, one question for each other chart and change, a phone shows fields and loads no chart, asking again after a failure; `src/Lozema.React/visual-filters/conditionChart.test.ts`: chart and field write one condition |
-| [CX-32](IMPLEMENTATION-TASKS.md#cx-32) | Analytical dashboard | Built, not merged | - | `tests/app/order-analysis.test.ts`: every figure opens the list with the same number, a slow or failed part holds nothing up, and the state is in the address, on the real application; `tests/browser/patterns.test.ts`, analytical page: the same as a pattern of the library; `tests/dotnet/Lozema.Admin.Tests/OrderAnalysisTests.cs`: only orders that the reader may see are counted |
-| [CX-33](IMPLEMENTATION-TASKS.md#cx-33) | ChartExplorer | Built, not merged | - | `src/Lozema.React/chart-explorer/kinds.test.ts` and `tests/browser/chart-explorer.test.ts`: only suitable kinds are offered, and the others say why; `tests/app/reports.test.ts`: the numbers are those of the database and a saved chart opens the same, on the real application; `tests/dotnet/Lozema.Admin.Tests/ReportExplorerTests.cs`: the page is offered only the measures of the reader, and the server refuses the others |
+| [CX-30](IMPLEMENTATION-TASKS.md#cx-30) | Charts that filter | Merged into develop | [393](https://github.com/Lozema/Lozema/pull/393) | `tests/browser/chart-choice.test.ts`: press, touch and keyboard, the donut, letting go, one or several, and a value that the chart no longer has; `src/Lozema.React/chart-choice/chosenFilter.test.ts`: the choice as conditions for the server |
+| [CX-31](IMPLEMENTATION-TASKS.md#cx-31) | VisualFilterBar | Merged into develop | [393](https://github.com/Lozema/Lozema/pull/393) | `tests/browser/visual-filters.test.ts`: switching keeps every filter, one question for each other chart and change, a phone shows fields and loads no chart, asking again after a failure; `src/Lozema.React/visual-filters/conditionChart.test.ts`: chart and field write one condition |
+| [CX-32](IMPLEMENTATION-TASKS.md#cx-32) | Analytical dashboard | Merged into develop | [393](https://github.com/Lozema/Lozema/pull/393) | `tests/app/order-analysis.test.ts`: every figure opens the list with the same number, a slow or failed part holds nothing up, and the state is in the address, on the real application; `tests/browser/patterns.test.ts`, analytical page: the same as a pattern of the library; `tests/dotnet/Lozema.Admin.Tests/OrderAnalysisTests.cs`: only orders that the reader may see are counted |
+| [CX-33](IMPLEMENTATION-TASKS.md#cx-33) | ChartExplorer | Merged into develop | [393](https://github.com/Lozema/Lozema/pull/393) | `src/Lozema.React/chart-explorer/kinds.test.ts` and `tests/browser/chart-explorer.test.ts`: only suitable kinds are offered, and the others say why; `tests/app/reports.test.ts`: the numbers are those of the database and a saved chart opens the same, on the real application; `tests/dotnet/Lozema.Admin.Tests/ReportExplorerTests.cs`: the page is offered only the measures of the reader, and the server refuses the others |
 
 ## 1.3 Planning and resources
 
 | Task | Component | State | Pull request | Evidence |
 | --- | --- | --- | --- | --- |
-| [CX-40](IMPLEMENTATION-TASKS.md#cx-40) | GanttChart: links | Planned | - | - |
-| [CX-41](IMPLEMENTATION-TASKS.md#cx-41) | Resource allocation | Planned | - | - |
-| [CX-42](IMPLEMENTATION-TASKS.md#cx-42) | PlanningCalendar | Planned | - | - |
-| [CX-43](IMPLEMENTATION-TASKS.md#cx-43) | SinglePlanningCalendar | Planned | - | - |
-| [CX-44](IMPLEMENTATION-TASKS.md#cx-44) | DateStrip | Planned | - | - |
-| [CX-45](IMPLEMENTATION-TASKS.md#cx-45) | Scheduling | Planned | - | - |
-| [CX-46](IMPLEMENTATION-TASKS.md#cx-46) | CalendarCard | Planned | - | - |
+| [CX-40](IMPLEMENTATION-TASKS.md#cx-40) | GanttChart: links | Built, not merged | - | `tests/browser/planning.test.ts`: the ends of all four kinds, their words, a broken one, links by keyboard and by pulling, a refused circle, and free days of one row; `src/Lozema.React/planning/planning.test.ts`: the first day that each kind allows |
+| [CX-41](IMPLEMENTATION-TASKS.md#cx-41) | Resource allocation | Built, not merged | - | `tests/browser/resource-load.test.ts`: too much in words, days off as no time, the same days below each other while either part scrolls; `src/Lozema.React/resource-load/load.test.ts`: the hours by day |
+| [CX-42](IMPLEMENTATION-TASKS.md#cx-42) | PlanningCalendar | Built, not merged | - | `tests/browser/planning.test.ts`: copying with Ctrl and the mouse and with keys alone, closed hours of each row, days off by name; `tests/browser/scheduler-many.test.ts`: 1,000 events in a month scroll, and one is pulled among them |
+| [CX-43](IMPLEMENTATION-TASKS.md#cx-43) | SinglePlanningCalendar | Built, not merged | - | `tests/browser/event-calendar-moves.test.ts`: pulling, stretching, making, whole days that take hours, keys, a finger, and a calendar that is only read; `src/Lozema.React/event-calendar/moves.test.ts`: the new times |
+| [CX-44](IMPLEMENTATION-TASKS.md#cx-44) | DateStrip | Built, not merged | - | `tests/browser/calendar-parts.test.ts`: keys in both directions, marks, closed days, several days, a period, 320 pixels |
+| [CX-45](IMPLEMENTATION-TASKS.md#cx-45) | Scheduling | Built, not merged | - | `tests/planning/cases.json`: twelve plans that `planDates.test.ts` and `PlanDatesTests.cs` both run, with circles that are refused and named; `tests/browser/planning.test.ts`: every change is shown before it is made |
+| [CX-46](IMPLEMENTATION-TASKS.md#cx-46) | CalendarCard | Built, not merged | - | `tests/browser/calendar-parts.test.ts`: how many events a day has, one month at a time, narrow and wide cards |
 
 ## 1.4 Smart components
 

@@ -5,6 +5,7 @@ export const propWords = {
   'WorkCalendar.calendar': 'أشهر أي تقويم تظهر. ويظهر الآخر أصغر بجانبه، وتبقى القيم أيامًا ميلادية.',
   'WorkCalendar.marks': 'أيام مميزة مثل الإجازات.',
   'WorkCalendar.kinds': 'معاني العلامات. لكل نوع شكل، حتى خمسة أشكال، وتظهر تحت التقويم.',
+  'WorkCalendar.onPeriod': 'يعمل في البداية وحين تُعرض أشهر أخرى، ومعه أول يوم وآخر يوم فيها، لتحميل ما يُعلَّم عليها.',
   'WorkCalendar.range': ['تُعلَّم الأيام من هنا إلى هناك، والطرفان منها.', 'Days from here to there are marked, both included.'],
   'WorkCalendar.days': ['عدة أيام منفصلة. الضغط على يوم مختار ترجعه الصفحة.', 'Several separate days. A press on a chosen one is for the page to take it back.'],
   'WorkCalendar.twoMonths': ['شهران بجانب بعضهما، وعلى الهاتف تحت بعضهما.', 'Two months beside each other, and below each other on a phone.'],

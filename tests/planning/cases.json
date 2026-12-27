@@ -1,0 +1,175 @@
+{
+ "about": "Plans with their new dates. The page and the server read this file, so that both give the same answer. 2026-12-20 is a Sunday; Friday and Saturday (5, 6) are off where daysOff says so.",
+ "cases": [
+  {
+   "name": "What follows a late task moves, and what holds stays",
+   "daysOff": [5, 6],
+   "tasks": [
+    { "id": "a", "start": "2026-12-20", "end": "2026-12-23" },
+    { "id": "b", "start": "2026-12-22", "end": "2026-12-24", "after": ["a"] },
+    { "id": "c", "start": "2026-12-25", "end": "2026-12-28", "after": ["b"] },
+    { "id": "d", "start": "2026-12-30", "end": "2026-12-31", "after": ["a"] }
+   ],
+   "plan": {
+    "circle": [],
+    "changes": [
+     { "id": "b", "start": "2026-12-24", "end": "2026-12-28", "was": { "start": "2026-12-22", "end": "2026-12-24" }, "because": "a" },
+     { "id": "c", "start": "2026-12-29", "end": "2026-12-30", "was": { "start": "2026-12-25", "end": "2026-12-28" }, "because": "b" }
+    ],
+    "problems": [],
+    "chain": ["d"]
+   }
+  },
+  {
+   "name": "All four kinds of links, with days between and an overlap",
+   "tasks": [
+    { "id": "a", "start": "2026-12-20", "end": "2026-12-23" },
+    { "id": "b", "start": "2026-12-20", "end": "2026-12-21", "after": [{ "id": "a", "kind": "endToStart", "days": 2 }] },
+    { "id": "c", "start": "2026-12-19", "end": "2026-12-20", "after": [{ "id": "a", "kind": "startToStart", "days": 1 }] },
+    { "id": "d", "start": "2026-12-20", "end": "2026-12-21", "after": [{ "id": "a", "kind": "endToEnd" }] },
+    { "id": "e", "start": "2026-12-17", "end": "2026-12-18", "after": [{ "id": "a", "kind": "startToEnd", "days": 1 }] },
+    { "id": "f", "start": "2026-12-21", "end": "2026-12-22", "after": [{ "id": "a", "days": -2 }] }
+   ],
+   "plan": {
+    "circle": [],
+    "changes": [
+     { "id": "b", "start": "2026-12-26", "end": "2026-12-27", "was": { "start": "2026-12-20", "end": "2026-12-21" }, "because": "a" },
+     { "id": "c", "start": "2026-12-21", "end": "2026-12-22", "was": { "start": "2026-12-19", "end": "2026-12-20" }, "because": "a" },
+     { "id": "d", "start": "2026-12-22", "end": "2026-12-23", "was": { "start": "2026-12-20", "end": "2026-12-21" }, "because": "a" },
+     { "id": "e", "start": "2026-12-19", "end": "2026-12-20", "was": { "start": "2026-12-17", "end": "2026-12-18" }, "because": "a" },
+     { "id": "f", "start": "2026-12-22", "end": "2026-12-23", "was": { "start": "2026-12-21", "end": "2026-12-22" }, "because": "a" }
+    ],
+    "problems": [],
+    "chain": ["a", "b"]
+   }
+  },
+  {
+   "name": "A phase that waits holds back all of its tasks, and who waits for a phase waits for its last task",
+   "tasks": [
+    { "id": "a", "start": "2026-12-20", "end": "2026-12-22" },
+    { "id": "phase", "start": "2026-01-01", "end": "2026-01-01", "after": ["a"] },
+    { "id": "b", "parent": "phase", "start": "2026-12-21", "end": "2026-12-22" },
+    { "id": "c", "parent": "phase", "start": "2026-12-20", "end": "2026-12-24" },
+    { "id": "d", "start": "2026-12-24", "end": "2026-12-24", "after": ["phase"] }
+   ],
+   "plan": {
+    "circle": [],
+    "changes": [
+     { "id": "b", "start": "2026-12-23", "end": "2026-12-24", "was": { "start": "2026-12-21", "end": "2026-12-22" }, "because": "a" },
+     { "id": "c", "start": "2026-12-23", "end": "2026-12-27", "was": { "start": "2026-12-20", "end": "2026-12-24" }, "because": "a" },
+     { "id": "d", "start": "2026-12-28", "end": "2026-12-28", "was": { "start": "2026-12-24", "end": "2026-12-24" }, "because": "phase" }
+    ],
+    "problems": [],
+    "chain": ["a", "c", "d"]
+   }
+  },
+  {
+   "name": "A link to the end of a phase holds only the task that ends last",
+   "tasks": [
+    { "id": "a", "start": "2026-12-20", "end": "2026-12-29" },
+    { "id": "phase", "start": "2026-12-20", "end": "2026-12-24", "after": [{ "id": "a", "kind": "endToEnd" }] },
+    { "id": "b", "parent": "phase", "start": "2026-12-20", "end": "2026-12-22" },
+    { "id": "c", "parent": "phase", "start": "2026-12-23", "end": "2026-12-24" }
+   ],
+   "plan": {
+    "circle": [],
+    "changes": [{ "id": "c", "start": "2026-12-28", "end": "2026-12-29", "was": { "start": "2026-12-23", "end": "2026-12-24" }, "because": "a" }],
+    "problems": [],
+    "chain": ["a"]
+   }
+  },
+  {
+   "name": "First and last days: the first one moves, a missed last one is said, also for a phase",
+   "tasks": [
+    { "id": "phase", "start": "2026-12-20", "end": "2026-12-24", "notBefore": "2026-12-21", "notAfter": "2026-12-24" },
+    { "id": "a", "parent": "phase", "start": "2026-12-20", "end": "2026-12-22" },
+    { "id": "b", "parent": "phase", "start": "2026-12-23", "end": "2026-12-24", "after": ["a"], "notAfter": "2026-12-25" },
+    { "id": "c", "start": "2026-12-22", "end": "2026-12-23", "after": ["b"], "notBefore": "2027-01-03" }
+   ],
+   "plan": {
+    "circle": [],
+    "changes": [
+     { "id": "a", "start": "2026-12-21", "end": "2026-12-23", "was": { "start": "2026-12-20", "end": "2026-12-22" }, "because": null },
+     { "id": "b", "start": "2026-12-24", "end": "2026-12-25", "was": { "start": "2026-12-23", "end": "2026-12-24" }, "because": "a" },
+     { "id": "c", "start": "2027-01-03", "end": "2027-01-04", "was": { "start": "2026-12-22", "end": "2026-12-23" }, "because": null }
+    ],
+    "problems": [{ "id": "phase", "kind": "tooLate", "day": "2026-12-24" }],
+    "chain": ["c"]
+   }
+  },
+  {
+   "name": "What is fixed or has begun stays and is named, what is done stays, and what follows goes by the real dates",
+   "tasks": [
+    { "id": "a", "start": "2026-12-20", "end": "2026-12-23" },
+    { "id": "b", "start": "2026-12-22", "end": "2026-12-23", "after": ["a"], "fixed": true },
+    { "id": "c", "start": "2026-12-22", "end": "2026-12-23", "after": ["a"], "progress": 20 },
+    { "id": "d", "start": "2026-12-22", "end": "2026-12-23", "after": ["a"], "progress": 100 },
+    { "id": "e", "start": "2026-12-23", "end": "2026-12-23", "after": ["b"] }
+   ],
+   "plan": {
+    "circle": [],
+    "changes": [{ "id": "e", "start": "2026-12-24", "end": "2026-12-24", "was": { "start": "2026-12-23", "end": "2026-12-23" }, "because": "b" }],
+    "problems": [
+     { "id": "b", "kind": "cannotMove", "day": "2026-12-24" },
+     { "id": "c", "kind": "cannotMove", "day": "2026-12-24" }
+    ],
+    "chain": ["a", "b", "e"]
+   }
+  },
+  {
+   "name": "Milestones take no day, and days off of a task go before those of the plan",
+   "daysOff": [5, 6, "2026-12-27"],
+   "tasks": [
+    { "id": "a", "start": "2026-12-20", "end": "2026-12-24" },
+    { "id": "m", "start": "2026-12-01", "end": "2026-12-23", "milestone": true, "after": [{ "id": "a", "kind": "endToEnd" }] },
+    { "id": "b", "start": "2026-12-22", "end": "2026-12-23", "after": ["m"] },
+    { "id": "c", "start": "2026-12-22", "end": "2026-12-23", "after": ["m"], "daysOff": [0] },
+    { "id": "d", "start": "2026-12-22", "end": "2026-12-23", "after": ["m"], "daysOff": [0, 1, 2, 3, 4, 5, 6] }
+   ],
+   "plan": {
+    "circle": [],
+    "changes": [
+     { "id": "m", "start": "2026-12-24", "end": "2026-12-24", "was": { "start": "2026-12-23", "end": "2026-12-23" }, "because": "a" },
+     { "id": "b", "start": "2026-12-28", "end": "2026-12-29", "was": { "start": "2026-12-22", "end": "2026-12-23" }, "because": "m" },
+     { "id": "c", "start": "2026-12-25", "end": "2026-12-26", "was": { "start": "2026-12-22", "end": "2026-12-23" }, "because": "m" },
+     { "id": "d", "start": "2026-12-25", "end": "2026-12-26", "was": { "start": "2026-12-22", "end": "2026-12-23" }, "because": "m" }
+    ],
+    "problems": [],
+    "chain": ["a", "m", "b"]
+   }
+  },
+  {
+   "name": "A circle is refused and named, without what only hangs on it",
+   "tasks": [
+    { "id": "x", "start": "2026-12-20", "end": "2026-12-20", "after": ["b"] },
+    { "id": "a", "start": "2026-12-20", "end": "2026-12-20", "after": ["c"] },
+    { "id": "b", "start": "2026-12-20", "end": "2026-12-20", "after": ["a"] },
+    { "id": "c", "start": "2026-12-20", "end": "2026-12-20", "after": ["b"] }
+   ],
+   "plan": { "circle": ["b", "a", "c"], "changes": [], "problems": [], "chain": [] }
+  },
+  {
+   "name": "A task that waits for its own phase is a circle",
+   "tasks": [
+    { "id": "phase", "start": "2026-12-20", "end": "2026-12-20" },
+    { "id": "a", "parent": "phase", "start": "2026-12-20", "end": "2026-12-20", "after": ["phase"] }
+   ],
+   "plan": { "circle": ["phase", "a"], "changes": [], "problems": [], "chain": [] }
+  },
+  {
+   "name": "Phases that lie in each other are a circle",
+   "tasks": [
+    { "id": "z", "parent": "a", "start": "2026-12-20", "end": "2026-12-20" },
+    { "id": "a", "parent": "b", "start": "2026-12-20", "end": "2026-12-20" },
+    { "id": "b", "parent": "a", "start": "2026-12-20", "end": "2026-12-20" }
+   ],
+   "plan": { "circle": ["a", "b"], "changes": [], "problems": [], "chain": [] }
+  },
+  {
+   "name": "Links and phases that there are not count for nothing, and an empty plan is one",
+   "tasks": [{ "id": "a", "parent": "gone", "start": "2026-12-22", "end": "2026-12-20", "after": ["gone"] }],
+   "plan": { "circle": [], "changes": [], "problems": [], "chain": ["a"] }
+  },
+  { "name": "No tasks", "tasks": [], "plan": { "circle": [], "changes": [], "problems": [], "chain": [] } }
+ ]
+}

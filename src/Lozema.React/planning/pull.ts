@@ -4,6 +4,8 @@ export interface Pulled {
   dy: number;
   x: number;
   y: number;
+  /** Ctrl, Alt or the command key is held, which asks for a copy. */
+  isCopy: boolean;
 }
 export interface PullListener<T> {
   /** What is taken at this element, or null when nothing there can be moved. */
@@ -22,7 +24,10 @@ const FASTEST_PX = 14;
 /** Lets something in a box that scrolls sideways be pulled with a mouse, a pen or a finger. What was taken must stay in the page until the end. Returns what ends it. */
 export function pullIn<T>(box: HTMLElement, { take, onPull, onEnd }: PullListener<T>): () => void {
   let held: { taken: T; pointer: number; isTouch: boolean; isMoving: boolean; from: { x: number; y: number }; left: number; top: number } | null = null;
-  let at = { x: 0, y: 0 };
+  let at = { x: 0, y: 0, isCopy: false };
+  const see = (event: PointerEvent) => {
+    at = { x: event.clientX, y: event.clientY, isCopy: event.ctrlKey || event.altKey || event.metaKey };
+  };
   let rest: ReturnType<typeof setTimeout> | undefined;
   let frame = 0;
 
@@ -71,13 +76,13 @@ export function pullIn<T>(box: HTMLElement, { take, onPull, onEnd }: PullListene
     const taken = take(event.target);
     if (!taken) return;
     const isTouch = event.pointerType === 'touch';
-    at = { x: event.clientX, y: event.clientY };
+    see(event);
     held = { taken, pointer: event.pointerId, isTouch, isMoving: false, from: at, left: box.scrollLeft, top: box.scrollTop };
     if (isTouch) rest = setTimeout(start, REST_MS);
   }, { signal });
   addEventListener('pointermove', event => {
     if (!held || event.pointerId !== held.pointer) return;
-    at = { x: event.clientX, y: event.clientY };
+    see(event);
     if (held.isMoving) {
       tell();
       return;
@@ -87,7 +92,10 @@ export function pullIn<T>(box: HTMLElement, { take, onPull, onEnd }: PullListene
     else if (held.isTouch && far > FINGER_PX) stop(false);
   }, { signal });
   addEventListener('pointerup', event => {
-    if (event.pointerId === held?.pointer) stop(true);
+    if (event.pointerId !== held?.pointer) return;
+    see(event);
+    if (held.isMoving) tell();
+    stop(true);
   }, { signal });
   addEventListener('pointercancel', event => {
     if (event.pointerId === held?.pointer) stop(false);

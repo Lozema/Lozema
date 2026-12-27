@@ -2,7 +2,7 @@
 /* Examples of single states that the example of a component does not show. Which state each one stands for says states.mjs. */
 import * as L from '@lozema/react';
 import * as Arranged from '@lozema/react/arrange';
-import { matches } from '@lozema/core';
+import { formatDate, matches } from '@lozema/core';
 import type * as AllIcons from '@lozema/core/icon-library';
 import { showToast } from '@lozema/react';
 import * as Choices from '@lozema/react/advanced-choices';
@@ -49,6 +49,9 @@ import * as Money from '@lozema/react/money';
 import * as Parts from '@lozema/react/page-parts';
 import * as Choice from '@lozema/react/chart-choice';
 import * as Visual from '@lozema/react/visual-filters';
+import * as Load from '@lozema/react/resource-load';
+import * as Plan from '@lozema/react/plan-dates';
+import * as Days from '@lozema/react/calendar-parts';
 import * as Explorer from '@lozema/react/chart-explorer';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
@@ -417,6 +420,29 @@ export const TimePickerClocks: Sample = ({ t }) => {
       <L.LozemaProvider language={t('ar', 'en') as 'ar' | 'en'} dates={{ hour12: false }}><L.Field label={t('24 ساعة', '24 hours')}><L.TimePicker value={time} onChange={setTime} /></L.Field></L.LozemaProvider>
       <L.LozemaProvider language={t('ar', 'en') as 'ar' | 'en'} dates={{ hour12: true }}><L.Field label={t('12 ساعة', '12 hours')}><L.TimePicker value={time} onChange={setTime} /></L.Field></L.LozemaProvider>
     </div>
+  );
+};
+
+export const EventCalendarMoves: Sample = ({ t }) => {
+  const [view, setView] = useState<Events.CalendarView>('week');
+  const [date, setDate] = useState('2026-12-22');
+  const [events, setEvents] = useState<readonly Events.CalendarEvent[]>([
+    { id: 'call', title: t('مكالمة المورد', 'Call the supplier'), start: '2026-12-22T07:00:00Z', end: '2026-12-22T08:00:00Z', tone: 'info' },
+    { id: 'offer', title: t('مراجعة العرض', 'Review the offer'), start: '2026-12-22T07:30:00Z', end: '2026-12-22T09:00:00Z', tone: 'success' },
+    { id: 'team', title: t('اجتماع الفريق', 'Team meeting'), start: '2026-12-23T08:00:00Z', end: '2026-12-23T09:00:00Z', fixed: true },
+    { id: 'count', title: t('جرد المخزن', 'Count the stock'), start: '2026-12-21', tone: 'warning' },
+  ]);
+  return (
+    <Events.EventCalendar
+      label={t('أسبوع سارة', 'The week of Sara')}
+      events={events}
+      view={view}
+      onViewChange={setView}
+      date={date}
+      onDateChange={setDate}
+      onChange={({ event, start, end }) => setEvents(events.map(one => (one.id === event.id ? { ...one, start, end } : one)))}
+      onAdd={place => setEvents([...events, { id: `new-${events.length}`, title: t('موعد جديد', 'New event'), ...place }])}
+    />
   );
 };
 
@@ -928,6 +954,54 @@ export const SchedulerWeek: Sample = ({ t }) => {
   return <Plans.Scheduler label={t('حجز القاعات', 'Room bookings')} rows={rooms} events={events} view={view} onViewChange={setView} date={date} onDateChange={setDate} work={{ from: '08:00', to: '16:00', days: [0, 1, 2, 3, 4] }} onChange={({ event, start, end, row }) => setEvents(events.map(one => (one.id === event.id ? { ...one, start, end, row } : one)))} />;
 };
 
+export const SchedulerMonth: Sample = ({ t }) => {
+  const [date, setDate] = useState('2026-12-22');
+  const [view, setView] = useState<Plans.SchedulerView>('month');
+  const [events, setEvents] = useState<readonly Plans.SchedulerEvent[]>([
+    { id: 'count', title: t('جرد المخزن', 'Stock count'), row: 'sara', start: '2026-12-20T05:00:00Z', end: '2026-12-22T13:00:00Z', tone: 'info' },
+    { id: 'visit', title: t('زيارة عميل', 'Customer visit'), row: 'sara', start: '2026-12-22T09:00:00Z', end: '2026-12-22T10:00:00Z', tone: 'success' },
+    { id: 'repair', title: t('صيانة الرافعة', 'Forklift service'), row: 'omar', start: '2026-12-22T07:00:00Z', end: '2026-12-23T12:00:00Z', tone: 'warning' },
+    { id: 'move', title: t('نقل الأرفف', 'Move the shelves'), row: 'huda', start: '2026-12-23T06:00:00Z', end: '2026-12-24T12:00:00Z', tone: 'info', fixed: true },
+  ]);
+  return (
+    <Plans.Scheduler
+      label={t('خطة الفريق', 'Plan of the team')}
+      rows={[{ id: 'sara', text: t('سارة', 'Sara'), detail: t('الاستلام', 'Receiving') }, { id: 'omar', text: t('عمر', 'Omar'), detail: t('التجهيز', 'Packing') }, { id: 'huda', text: t('هدى', 'Huda'), detail: t('من الأحد إلى الأربعاء', 'Sunday to Wednesday'), work: { from: '09:00', to: '14:00', days: [0, 1, 2, 3] } }]}
+      events={events}
+      views={['day', 'week', 'month']}
+      view={view}
+      onViewChange={setView}
+      date={date}
+      onDateChange={setDate}
+      work={{ from: '08:00', to: '16:00', days: [0, 1, 2, 3, 4] }}
+      specialDays={[{ date: '2026-12-24', text: t('عطلة رسمية', 'Public holiday') }, { date: '2026-12-20', text: t('إجازة', 'Leave'), row: 'omar' }, { date: '2026-12-21', text: t('إجازة', 'Leave'), row: 'omar' }]}
+      legend={[{ tone: 'info', text: t('عمل داخلي', 'Work inside') }, { tone: 'success', text: t('مع العملاء', 'With customers') }, { tone: 'warning', text: t('صيانة', 'Service') }]}
+      onChange={({ event, start, end, row }) => setEvents(events.map(one => (one.id === event.id ? { ...one, start, end, row } : one)))}
+      onCopy={({ event, start, end, row }) => setEvents([...events, { ...event, id: `copy-${events.length}`, start, end, row, days: undefined, fixed: undefined }])}
+    />
+  );
+};
+
+export const SchedulerHours: Sample = ({ t }) => {
+  const [events, setEvents] = useState<readonly Plans.SchedulerEvent[]>([
+    { id: 'desk', title: t('استقبال الزوار', 'Front desk'), row: 'mona', start: '2026-12-22T06:00:00Z', end: '2026-12-22T09:00:00Z', tone: 'info' },
+    { id: 'calls', title: t('متابعة الاتصالات', 'Follow up calls'), row: 'ali', start: '2026-12-22T12:00:00Z', end: '2026-12-22T14:00:00Z' },
+  ]);
+  return (
+    <Plans.Scheduler
+      label={t('ورديات الاستقبال', 'Shifts of the front desk')}
+      rows={[{ id: 'mona', text: t('منى', 'Mona'), detail: t('صباحًا', 'Mornings'), work: { from: '08:00', to: '13:00' } }, { id: 'ali', text: t('علي', 'Ali'), detail: t('مساءً', 'Afternoons'), work: { from: '13:00', to: '18:00' } }, { id: 'nour', text: t('نور', 'Nour'), detail: t('طوال اليوم', 'All day') }]}
+      events={events}
+      view="day"
+      onViewChange={nothing}
+      date="2026-12-22"
+      onDateChange={nothing}
+      specialDays={[{ date: '2026-12-22', text: t('تدريب الإخلاء 11:00', 'Fire drill at 11:00'), open: true }, { date: '2026-12-22', text: t('إجازة', 'Leave'), row: 'nour' }]}
+      onChange={({ event, start, end, row }) => setEvents(events.map(one => (one.id === event.id ? { ...one, start, end, row } : one)))}
+    />
+  );
+};
+
 export const SchedulerLocked: Sample = ({ t }) => {
   const [date, setDate] = useState('2026-12-22');
   return <Plans.Scheduler readOnly label={t('حجز القاعات', 'Room bookings')} rows={[{ id: 'large', text: t('القاعة الكبيرة', 'Large room') }]} events={[{ id: 'offer', title: t('عرض للعميل', 'Offer to a customer'), row: 'large', start: '2026-12-22T10:00:00Z', end: '2026-12-22T11:30:00Z' }]} view="day" onViewChange={nothing} date={date} onDateChange={setDate} />;
@@ -945,11 +1019,88 @@ export const GanttTooEarly: Sample = ({ t }) => {
   return <Plans.GanttChart label={t('نظام المخزن', 'Stock system')} tasks={tasks} scale="days" onChange={({ id, start, end }) => setTasks(tasks.map(task => (task.id === id ? { ...task, start, end } : task)))} />;
 };
 
+export const GanttLinks: Sample = ({ t }) => {
+  const [tasks, setTasks] = useState<readonly Plans.GanttTask[]>([
+    { id: 'write', text: t('كتابة الدليل', 'Write the guide'), start: '2026-12-20', end: '2026-12-26', progress: 70, daysOff: [5] },
+    { id: 'translate', text: t('ترجمته', 'Translate it'), start: '2026-12-23', end: '2026-12-29', after: [{ id: 'write', kind: 'startToStart', days: 3 }, { id: 'write', kind: 'endToEnd', days: 2 }] },
+    { id: 'print', text: t('الطباعة', 'Printing'), start: '2027-01-01', end: '2027-01-03', after: [{ id: 'translate', days: 2 }] },
+    { id: 'support', text: t('الدعم القديم', 'The old support'), start: '2026-12-21', end: '2027-01-02', after: [{ id: 'print', kind: 'startToEnd' }] },
+  ]);
+  return <Plans.GanttChart label={t('دليل المستخدم', 'User guide')} tasks={tasks} scale="days" daysOff={[5, 6]} onChange={({ id, start, end }) => setTasks(tasks.map(task => (task.id === id ? { ...task, start, end } : task)))} onLinksChange={({ id, after }) => setTasks(tasks.map(task => (task.id === id ? { ...task, after } : task)))} />;
+};
+
+export const GanttNewDates: Sample = ({ t }) => {
+  const [tasks, setTasks] = useState<readonly (Plans.GanttTask & Plan.PlanTask)[]>([
+    { id: 'empty', text: t('إخلاء المكتب', 'Empty the office'), start: '2026-12-20', end: '2026-12-24' },
+    { id: 'paint', text: t('الطلاء', 'Paint the walls'), start: '2026-12-22', end: '2026-12-24', after: ['empty'] },
+    { id: 'desks', text: t('تركيب المكاتب', 'Set up the desks'), start: '2026-12-27', end: '2026-12-28', after: ['paint'], notAfter: '2026-12-31' },
+    { id: 'sign', text: t('لوحة المدخل', 'Sign at the door'), start: '2026-12-23', end: '2026-12-24' },
+  ]);
+  const [plan, setPlan] = useState<Plan.DatePlan | null>(null);
+  const reader = L.useReader();
+  const name = (id: string) => tasks.find(task => task.id === id)?.text ?? id;
+  const names = (ids: readonly string[]) => ids.map(name).join(t('، ثم ', ', then '));
+  const apply = () => {
+    setTasks(tasks.map(task => ({ ...task, ...plan?.changes.filter(one => one.id === task.id).map(({ start, end }) => ({ start, end }))[0] })));
+    setPlan(null);
+  };
+  return (
+    <>
+      <p><L.Button icon="calendar" onClick={() => setPlan(Plan.planDates(tasks, { daysOff: [5, 6] }))}>{t('اقترح تواريخ جديدة', 'Propose new dates')}</L.Button></p>
+      <Plans.GanttChart label={t('تجهيز المكتب', 'Setting up the office')} tasks={tasks} scale="days" daysOff={[5, 6]} onChange={({ id, start, end }) => setTasks(tasks.map(task => (task.id === id ? { ...task, start, end } : task)))} />
+      <L.Dialog
+        open={plan !== null} onClose={() => setPlan(null)} title={t('التواريخ المقترحة', 'Proposed dates')}
+        footer={<><L.CloseButton>{t('إلغاء', 'Cancel')}</L.CloseButton>{plan?.changes.length ? <L.Button variant="main" onClick={apply}>{t('انقل المهام', 'Move the tasks')}</L.Button> : null}</>}
+      >
+        {plan?.circle.length ? <p>{t('مهام ينتظر بعضها بعضًا، ولا يمكن حساب تواريخها: ', 'Tasks that wait for each other, so there are no dates for them: ')}<bdi>{names(plan.circle)}</bdi></p> : null}
+        {plan && !plan.circle.length && !plan.changes.length ? <p>{t('كل المهام في مواعيدها.', 'Every task is where it should be.')}</p> : null}
+        <ul>{plan?.changes.map(one => <li key={one.id}><strong><bdi>{name(one.id)}</bdi></strong> {t('من', 'from')} {formatDate(one.was.start, reader)} {t('إلى', 'to')} {formatDate(one.start, reader)}{t('، وتنتهي', ', and ends')} {formatDate(one.end, reader)}</li>)}</ul>
+        {plan?.problems.map(one => <p key={`${one.id} ${one.kind}`}>{one.kind === 'tooLate' ? t('تنتهي بعد آخر موعد لها: ', 'Ends after its last day: ') : t('لا يمكن نقلها: ', 'Cannot be moved: ')}<bdi>{name(one.id)}</bdi> ({formatDate(one.day, reader)})</p>)}
+        {plan?.chain.length ? <p className="lz-muted">{t('ما يحدد نهاية الخطة: ', 'What sets the end of the plan: ')}<bdi>{names(plan.chain)}</bdi></p> : null}
+      </L.Dialog>
+    </>
+  );
+};
+
 export const GanttLocked: Sample = ({ t }) => <Plans.GanttChart readOnly label={t('خطة العام', 'Plan of the year')} scale="months" tasks={[{ id: 'a', text: t('الدراسة', 'Research'), start: '2026-09-01', end: '2026-10-15', progress: 100, tone: 'success' }, { id: 'b', text: t('البناء', 'Building'), start: '2026-10-16', end: '2027-02-28', progress: 45, after: ['a'] }]} />;
 
 export const GanttLoading: Sample = ({ t }) => <Plans.GanttChart loading label={t('خطة العام', 'Plan of the year')} tasks={[]} />;
 
 export const GanttEmpty: Sample = ({ t }) => <Plans.GanttChart label={t('خطة العام', 'Plan of the year')} tasks={[]} empty={t('لا مهام في هذه الخطة بعد', 'No tasks in this plan yet')} />;
+
+export const LoadWeeks: Sample = ({ t }) => <Load.ResourceLoad label={t('عمل الفريق', 'Work of the team')} people={[{ id: 'sara', text: t('سارة', 'Sara') }, { id: 'omar', text: t('عمر', 'Omar'), hours: 6 }]} daysOff={[5, 6]} tasks={[{ id: 'a', text: t('الفحص', 'Checking'), start: '2026-12-06', end: '2026-12-17' }, { id: 'b', text: t('الإصلاح', 'Repairs'), start: '2026-12-17', end: '2027-01-07' }]} work={[{ task: 'a', person: 'sara', hours: 6 }, { task: 'b', person: 'sara', hours: 3 }, { task: 'b', person: 'omar' }]} />;
+
+export const LoadMonths: Sample = ({ t }) => <Load.ResourceLoad scale="months" label={t('عمل العام', 'Work of the year')} people={[{ id: 'sara', text: t('سارة', 'Sara') }, { id: 'omar', text: t('عمر', 'Omar'), hours: 6 }]} daysOff={[5, 6]} tasks={[{ id: 'a', text: t('الدراسة', 'Research'), start: '2026-09-01', end: '2026-10-15' }, { id: 'b', text: t('البناء', 'Building'), start: '2026-10-16', end: '2027-02-28' }]} work={[{ task: 'a', person: 'sara' }, { task: 'b', person: 'sara', hours: 2 }, { task: 'b', person: 'omar', hours: 7 }]} />;
+
+export const LoadLoading: Sample = ({ t }) => <Load.ResourceLoad loading label={t('عمل الفريق', 'Work of the team')} people={[]} tasks={[]} work={[]} />;
+
+export const LoadEmpty: Sample = ({ t }) => <Load.ResourceLoad label={t('عمل الفريق', 'Work of the team')} people={[]} tasks={[]} work={[]} empty={t('أضف أول شخص إلى الفريق', 'Add the first person to the team')} />;
+
+/* ---------- days in one row, and a month in a card ---------- */
+export const DateStripDays: Sample = ({ t }) => {
+  const [days, setDays] = useState<readonly string[]>(['2026-12-22', '2026-12-24']);
+  return <Days.DateStrip pick="days" label={t('أيام المناوبة', 'Days on duty')} value={days} onChange={setDays} />;
+};
+
+export const DateStripPeriod: Sample = ({ t }) => {
+  const [days, setDays] = useState<readonly string[]>(['2026-12-23', '2026-12-26']);
+  return <Days.DateStrip pick="period" label={t('أيام الإجازة', 'Days of the holiday')} value={days} onChange={setDays} />;
+};
+
+export const DateStripClosed: Sample = ({ t }) => {
+  const [days, setDays] = useState<readonly string[]>(['2026-12-23']);
+  return <Days.DateStrip most={7} min="2026-12-22" closed={day => (day === '2026-12-25' ? t('المخزن مغلق', 'The warehouse is closed') : false)} label={t('يوم الاستلام', 'Day to collect')} value={days} onChange={setDays} />;
+};
+
+export const CalendarCardFree: Sample = ({ t }) => {
+  const [day, setDay] = useState('2026-12-24');
+  return <Days.CalendarCard title={t('مواعيد المخزن', 'Events of the warehouse')} events={[{ id: 'count', title: t('جرد', 'Stock count'), start: '2026-12-28', end: '2026-12-30' }]} day={day} onDayChange={setDay} />;
+};
+
+export const CalendarCardBusy: Sample = ({ t }) => {
+  const [day, setDay] = useState('2026-12-24');
+  return <Days.CalendarCard busy title={t('مواعيد المخزن', 'Events of the warehouse')} events={[]} day={day} onDayChange={setDay} />;
+};
 
 /* ---------- more that a component can do ---------- */
 export const ButtonIconEnd: Sample = ({ t }) => <L.Button variant="main" iconEnd="next">{t('التالي', 'Next')}</L.Button>;
