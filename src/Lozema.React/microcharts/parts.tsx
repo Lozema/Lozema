@@ -16,11 +16,10 @@ export interface MicroStepsProps extends MicroStepsOptions, Quiet {}
 function Drawn({ micro: { width, shapes, short, text }, quiet = false }: Quiet & { micro: Micro }) {
   return (
     <span className="lz-micro">
-      <svg width={width} height={MICRO_HEIGHT} aria-hidden="true">
+      <svg width={width} height={MICRO_HEIGHT} role="img" aria-label={text}>
         {shapes.map(([tag, { class: className, ...rest }], at) => createElement(tag, { ...rest, className, key: at }))}
       </svg>
       {quiet ? null : <bdi className="lz-num" aria-hidden="true">{short}</bdi>}
-      <span className="lz-sr">{text}</span>
     </span>
   );
 }

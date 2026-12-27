@@ -85,7 +85,7 @@ const seen: Record<string, [look: Look, expected: unknown, first?: Look]> = {
     await page.mouse.move(to.x + 20, to.y + 2, { steps: 5 });
     await page.mouse.up();
   }],
-  MicroBullet: [words('.slick-row .lz-micro > .lz-sr'), '312، الهدف 280، أعلى من الهدف | 158، الهدف 200، أقل من الهدف'],
+  MicroBullet: [async page => (await page.locator('.slick-row .lz-micro > svg').evaluateAll(all => all.map(one => one.ariaLabel))).join(' | '), '312، الهدف 280، أعلى من الهدف | 158، الهدف 200، أقل من الهدف'],
   Pager: [async page => (await page.locator('.slick-row').allInnerTexts()).slice(0, 1).join(''), 'LZ-26', page => page.locator('.slick-pg-next').click()],
   Kanban: [page => page.locator('[data-cell][data-column="sent"] [data-card]').count(), 2, async page => {
     await page.route('**/Services/Purchasing/Supply/Move', route => route.fulfill({ contentType: 'application/json', body: '{}' }));

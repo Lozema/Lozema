@@ -43,6 +43,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   const toFirst = async (page: Page) => {
     await text(page).locator('p').first().click();
     await page.keyboard.press('End');
+    /* Safari tells the editor a moment later that the cursor left the picture. A key pressed before that starts from the picture. */
+    await panel(page).waitFor({ state: 'hidden' });
   };
   /** As the browser does it with files or with the text of another program. */
   const give = (page: Page, kind: 'paste' | 'drop', files: string[], html = '') => text(page).evaluate((element, all) => {
