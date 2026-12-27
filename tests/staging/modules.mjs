@@ -82,6 +82,8 @@ async function live(kind) {
     at('use');
     await card.getByRole('link', { name: w.open, exact: true }).click();
     await inside.getByRole('link', { name: w.add }).click();
+    /* A person sees that the page does not take anything yet. The browser of a test would type into nothing. */
+    await inside.locator('[data-module]:not([inert])').getByLabel(w.title).waitFor();
     await inside.getByLabel(w.title).fill(title);
     await inside.getByLabel(w.text).fill('Staging check');
     await button(inside, w.save).click();
