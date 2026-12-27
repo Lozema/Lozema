@@ -41,3 +41,8 @@
   display: inline-grid;
   justify-items: end;
 }
+/* A bold space and bold digits have other widths, by a pixel in Safari, and the points of the totals would stand beside those of the rows. So the letters of the rows are drawn heavier. */
+tfoot .lz-money {
+  font-weight: var(--lozema-body-weight);
+  -webkit-text-stroke: .03em currentColor;
+}
