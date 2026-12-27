@@ -236,6 +236,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-arriving { min-block-size: 100vh; }
 /* As high as the chart. */
 .host-chart-place { min-block-size: 20.5rem; }
+/* A figure with the link below it, also before the figure is there. */
+.host-tile-place { min-block-size: 8rem; }
 .host-figure { margin: 0; }
 .host-figure strong { font-size: var(--lozema-figure-size); line-height: var(--lozema-figure-line); }
 .host-fields > p { margin: 0; }

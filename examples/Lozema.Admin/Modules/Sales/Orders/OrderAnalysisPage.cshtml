@@ -9,8 +9,9 @@
   <link rel="stylesheet" href="~/_content/Lozema/lozema-advanced-data.css" asp-append-version="true">
   <link rel="stylesheet" href="~/_content/Lozema/lozema-filter-set.css" asp-append-version="true">
   <link rel="stylesheet" href="~/_content/Lozema/lozema-chart-choice.css" asp-append-version="true">
-  <link rel="stylesheet" href="~/_content/Lozema/lozema-visual-filters.css" asp-append-version="true">
-  <link rel="stylesheet" href="~/_content/Lozema/lozema-simple-table.css" asp-append-version="true">
+  @* Only for a wide screen, see styleOf. On a phone the filters are fields, and the orders stand under each other. *@
+  <template id="filters-style"><link rel="stylesheet" href="~/_content/Lozema/lozema-visual-filters.css" asp-append-version="true"></template>
+  <template id="table-style"><link rel="stylesheet" href="~/_content/Lozema/lozema-simple-table.css" asp-append-version="true"></template>
   <script type="application/json" id="page-data">@Html.Raw(Serenity.JSON.Stringify(Model).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
   <script type="module" src="~/pages/Sales/Orders/OrderAnalysisPage.js" asp-append-version="true"></script>
 }
