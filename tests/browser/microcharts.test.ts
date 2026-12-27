@@ -120,7 +120,13 @@ test('a hundred rows with four charts each scroll as fast as rows with numbers',
     await page.close();
     return spent;
   };
-  const [plain, charts] = [await time('?rows=100&plain'), await time('?rows=100')];
+  /* In turns, and the best of three: what else runs on the machine makes a round slower, never faster. */
+  const [plains, all]: [number[], number[]] = [[], []];
+  for (let round = 0; round < 3; round++) {
+    plains.push(await time('?rows=100&plain'));
+    all.push(await time('?rows=100'));
+  }
+  const [plain, charts] = [Math.min(...plains), Math.min(...all)];
   /* One frame more at the most. The clock of Safari counts whole milliseconds, so a frame is 17 of them. */
   expect(charts).toBeLessThanOrEqual(plain + 17);
 });
