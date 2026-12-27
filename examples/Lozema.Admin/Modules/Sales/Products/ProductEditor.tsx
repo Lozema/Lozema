@@ -29,12 +29,12 @@ function Place({ element }: { element: HTMLElement }) {
   return <div ref={box} />;
 }
 
-/** The page has a layout of its own. The fields in it, their names, limits and rights come from `ProductForm` in C#. */
 /** The categories come from their own list, and stay a plain choice however many there are. */
 const CONTROLS = {
   CategoryId: ({ field, value, choices = [], readOnly, onChange }: SmartControl) => <Select items={choices.map(one => ({ value: String(one.value), text: one.text }))} value={value ? String(value) : null} placeholder={field.placeholder ?? undefined} disabled={readOnly} onChange={next => onChange(next === null ? null : Number(next))} />,
 };
 
+/** The page has a layout of its own. The fields in it, their names, limits and rights come from `ProductForm` in C#. */
 export default function ProductEditor({ page, initial, categories, read }: { page: EditorData; initial: Product | null; categories: readonly Category[]; read: (id: number) => Promise<Product> }) {
   const description = page.Form;
   const [product, setProduct] = useState(initial);
