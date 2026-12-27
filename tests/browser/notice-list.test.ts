@@ -127,9 +127,11 @@ describe.concurrent.each(['ar', 'en'] as const)('in %s', lang => {
     const page = await open(lang);
     await button(page, 'Approve').focus();
     expect(await button(page, 'Approve').evaluate(one => document.getElementById(one.getAttribute('aria-describedby')!)?.textContent)).toBe('Order 4 waits');
-    await button(page, 'Approve').evaluate(one => { (one as HTMLElement).click(); (one as HTMLElement).click(); });
-    /* Another button does nothing while the first one runs. */
-    await button(page, 'Reject').evaluate(one => (one as HTMLElement).click());
+    /* Another button does nothing while the first one runs. All in one go, or a slow browser presses it after the answer. */
+    await button(page, 'Approve').evaluate(one => {
+      const other = [...one.parentElement!.querySelectorAll('button')].find(button => button.textContent === 'Reject')!;
+      for (const pressed of [one as HTMLElement, one as HTMLElement, other]) pressed.click();
+    });
     await page.locator('.lz-notice-act > p[aria-live="polite"]', { hasText: 'Done: approve:12' }).waitFor();
     expect(await acts(page)).toEqual([['4', 'approve:12', null]]);
     expect(await page.locator('.lz-notice-act button').count()).toBe(0);
