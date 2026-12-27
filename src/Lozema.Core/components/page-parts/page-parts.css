@@ -19,6 +19,12 @@
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
+/* Safari scrolls the row when an arrow has nowhere left to go in a field, and the field would go out of view. Touch still moves it. */
+@media (hover: hover) and (pointer: fine) {
+  .lz-slides-track:has(:is(input, select, textarea, [contenteditable]):focus) {
+    overflow-x: hidden;
+  }
+}
 .lz-slides-track > li {
   min-inline-size: 0;
   scroll-snap-align: start;

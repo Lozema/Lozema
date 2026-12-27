@@ -86,9 +86,17 @@ function Beside({ label, entries, kindOf, zone }: { label: string; entries: read
     setRoom(now => (now.before === before && now.after === after ? now : { before, after }));
   }, []);
   useEffect(() => {
-    const watcher = new ResizeObserver(measure);
+    /* In the next picture: the buttons that come and go change the page while its sizes are being told, which Firefox reports as an error. */
+    let next = 0;
+    const watcher = new ResizeObserver(() => {
+      cancelAnimationFrame(next);
+      next = requestAnimationFrame(measure);
+    });
     watcher.observe(track.current!);
-    return () => watcher.disconnect();
+    return () => {
+      cancelAnimationFrame(next);
+      watcher.disconnect();
+    };
   }, [measure]);
   useEffect(measure, [measure, entries]);
   const go = (step: 1 | -1) => {

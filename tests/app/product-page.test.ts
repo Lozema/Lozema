@@ -33,8 +33,22 @@ test.each(LANGUAGES)('a product page shows its history with a search, and the st
   const history = page.getByRole('region', { name: w.history });
   const entries = history.locator('[data-lz-entry]');
   await expect.poll(() => entries.count()).toBe(20);
-  await history.getByRole('button', { name: w.more }).click();
-  await expect.poll(() => entries.count()).toBe(25);
+  /* The entries take their real height as they come into view, which moves the button. Pressed once it stands still, as a person does. */
+  const more = history.getByRole('button', { name: w.more });
+  await more.evaluate(button => new Promise<void>(done => {
+    button.scrollIntoView({ block: 'center' });
+    let [last, still] = [NaN, 0];
+    const look = () => {
+      const { top } = button.getBoundingClientRect();
+      still = top === last ? still + 1 : 0;
+      last = top;
+      if (still === 10) done();
+      else requestAnimationFrame(look);
+    };
+    look();
+  }));
+  await more.click();
+  await expect.poll(() => entries.count(), { timeout: 15_000 }).toBe(25);
   await check(page, errors);
   await page.setViewportSize({ width: 1280, height: 760 });
 
