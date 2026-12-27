@@ -1465,5 +1465,29 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-51",
+  "en": "Visual filter bar",
+  "ar": "فلاتر كرسوم",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A field says which values there are, not how many records each has. People try one after the other until the list is short enough",
+  "required": {
+   "purpose": "Filters above a list as small bars, lines and donuts with the numbers behind each value, a switch to fields and back that keeps every filter, one question to the server for each chart and change, and fields on a phone",
+   "shows": [
+    "chosen",
+    "waiting",
+    "failed"
+   ]
+  },
+  "near": "LZ-ADD-29 has the same filters as fields only, and LZ-ADD-50 chooses in any chart",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/visual-filters"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

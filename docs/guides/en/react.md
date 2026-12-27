@@ -96,6 +96,7 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/work-dialog` | A dialog that people move, resize and fill the screen with | `@lozema/core/work-dialog.css` |
 | `@lozema/react/record-marks` | Draft, locked, flagged, favorite and the states of your module, the same in every place | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | Charts for reports: columns and lines with two axes and goals, a waterfall, values against their targets, and points and bubbles | `@lozema/core/charts.css`, `@lozema/core/business-charts.css` |
+| `@lozema/react/visual-filters` | Filters as small charts above a list, with a switch to fields | `@lozema/core/visual-filters.css` |
 | `@lozema/react/chart-choice` | `ChartChoice`: people choose values in any chart inside it by press, touch or key, and `chosenFilter` turns the choice into a condition for the list | `@lozema/core/chart-choice.css` |
 | `@lozema/react/page-parts` | `Carousel`: items of any kind in one row, one to four by width, `WaitDialog`: a dialog for a long step with cancel, and `FigureTag`: a figure in a badge that opens its details | `@lozema/core/page-parts.css` |
 | `@lozema/react/money` | `MoneyText`: an amount with its currency, in a column with the points of all currencies in one line, `MoneyTotals`: one sum for each currency, and `moneyElement` for the cell of a grid | `@lozema/core/money.css` |

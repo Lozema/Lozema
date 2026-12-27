@@ -48,6 +48,7 @@ import * as Cal from '@lozema/react/work-calendar';
 import * as Money from '@lozema/react/money';
 import * as Parts from '@lozema/react/page-parts';
 import * as Choice from '@lozema/react/chart-choice';
+import * as Visual from '@lozema/react/visual-filters';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -1833,3 +1834,24 @@ export const StatusUnknown: Sample = () => {
   const statuses = Marks.defineStatuses([{ id: 'new', name: { ar: 'جديد', en: 'New' }, tone: 'info', icon: 'plus' }]);
   return <Marks.StatusMark statuses={statuses} value="archived" />;
 };
+
+/* ---------- filters as charts ---------- */
+const VisualScene = ({ t, start = [], load }: Pick<Parameters<Sample>[0], 't'> & { start?: Filters.FilterCondition[]; load?: () => Promise<readonly Visual.FilterPart[]> }) => {
+  const cities = [{ value: 'riyadh', text: t('الرياض', 'Riyadh') }, { value: 'jeddah', text: t('جدة', 'Jeddah') }, { value: 'dammam', text: t('الدمام', 'Dammam') }];
+  const fields: Filters.FilterField[] = [{ name: 'City', text: t('المدينة', 'City'), type: 'choice', items: cities }, { name: 'Day', text: t('يوم الطلب', 'Day of the order'), type: 'date' }];
+  const [conditions, setConditions] = useState<readonly Filters.FilterCondition[]>(start);
+  const [look, setLook] = useState<'charts' | 'fields'>('charts');
+  /* The marks let the tests count the questions. */
+  const asked = (name: string, answer: () => Promise<readonly Visual.FilterPart[]>) => () => {
+    performance.mark(`asked ${name}`);
+    return (load ?? answer)();
+  };
+  const charts = [
+    Visual.conditionChart(fields[0]!, fields, conditions, setConditions, { measure: t('الطلبات', 'Orders'), load: asked('City', () => Promise.resolve(cities.map(({ value, text }, at) => ({ id: value, name: text, value: [104, 59, 34][at]! })))) }),
+    Visual.conditionChart(fields[1]!, fields, conditions, setConditions, { kind: 'line', measure: t('الطلبات', 'Orders'), load: asked('Day', () => Promise.resolve([86, 27, 58, 26].map((value, at) => ({ id: `2026-12-2${at + 1}`, value })))) }),
+  ];
+  return <Visual.VisualFilterBar filters={Filters.useConditionFilters(fields, conditions, setConditions)} charts={charts} look={look} onLook={setLook} shown={['City', 'Day']} usual={['City', 'Day']} onShown={nothing} search="" onSearch={nothing} onClear={() => setConditions([])} />;
+};
+export const VisualChosen = (({ t }) => <VisualScene t={t} start={[{ field: 'City', operator: 'oneOf', value: ['jeddah', 'dammam'] }, { field: 'Day', operator: 'on', value: '2026-12-23' }]} />) satisfies Sample;
+export const VisualWaiting = (({ t }) => <VisualScene t={t} load={() => new Promise(() => {})} />) satisfies Sample;
+export const VisualFailed = (({ t }) => <VisualScene t={t} load={() => Promise.reject(new Error('offline'))} />) satisfies Sample;

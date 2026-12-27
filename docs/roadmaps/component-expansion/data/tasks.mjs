@@ -220,7 +220,7 @@ export const tasks = [
     accept: ['Choosing works by press, touch and keyboard', 'What is chosen shows without color', 'The donut has it too', 'A chosen value stays when new data comes'],
   }),
   task('CX-31', 'VisualFilterBar', '1.2', 'P2', '5', {
-    depends: ['CX-30'], files: ['src/Lozema.React/filters/FilterBar.tsx'], have: 'Nothing.', missing: 'Filters as small charts above a list.',
+    state: 'built', evidence: ['`tests/browser/visual-filters.test.ts`: switching keeps every filter, one question for each other chart and change, a phone shows fields and loads no chart, asking again after a failure', '`src/Lozema.React/visual-filters/conditionChart.test.ts`: chart and field write one condition'], depends: ['CX-30'], files: ['src/Lozema.React/visual-filters/VisualFilterBar.tsx', 'src/Lozema.React/visual-filters/FilterChart.tsx', 'src/Lozema.React/filter-set/FilterSet.tsx'], have: 'Nothing.', missing: 'Filters as small charts above a list.',
     solution: 'Small bar, line and donut charts that write into the same filters as FilterSet, with a switch between both.',
     accept: ['Switching keeps every filter', 'The number of requests for one change is one for each chart at most', 'On phones the plain filters show'],
   }),

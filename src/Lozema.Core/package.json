@@ -52,6 +52,7 @@
     "./money.css": "./dist/lozema-money.css",
     "./page-parts.css": "./dist/lozema-page-parts.css",
     "./chart-choice.css": "./dist/lozema-chart-choice.css",
+    "./visual-filters.css": "./dist/lozema-visual-filters.css",
     "./record-marks.css": "./dist/lozema-record-marks.css",
     "./business-charts.css": "./dist/lozema-business-charts.css",
     "./tour.css": "./dist/lozema-tour.css",

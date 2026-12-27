@@ -48,6 +48,7 @@ No version has been released. The packages carry the number 0.1.0 while they are
 - The files of the guided tour are no longer in the folder that modules get, because it has a size limit. A module that uses it brings `@lozema/react/tour` itself.
 - The conditions of the filter builder can be used without it, from `@lozema/react/conditions`: a new operator "ends with", and `describeCondition`, which says a condition in words.
 - `ChartChoice` from `@lozema/react/chart-choice`: people choose one or more values in the charts inside it, by press, touch or key, and see below them in words what is chosen. `chosenFilter` turns the choice into the conditions that a list sends to the server. The parts of a donut now also answer to the pointer, which the total in its middle kept from them.
+- `VisualFilterBar` from `@lozema/react/visual-filters`: the filters above a list as small bars, lines and donuts, with the number of records behind each value, and a switch to fields that loses nothing. `conditionChart` makes a chart from a field and its conditions. On a phone the fields show.
 
 - A role can open the own orders of a person, those of their teams, those of their warehouses, or all. Every role that could see orders before sees all of them until you change it. The warehouses of a person are chosen on the page of people.
 - The cost of a product has its own right, "See what products cost". **After an update only roles that may change prices see it;** give it to others on the page of roles.

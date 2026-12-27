@@ -1,0 +1,16 @@
+export const propWords = {
+  'VisualFilterBar.charts': 'الفلاتر التي لها رسم أيضًا. تبقى الأخرى حقولًا في الشكلين.',
+  'VisualFilterBar.look': ['الرسوم أو الحقول. تحفظه الصفحة.', 'Charts or fields. The page keeps it.'],
+  'VisualFilterBar.onLook': 'بدّل الشخص الشكل. احفظه له أو في عرض محفوظ.',
+  'VisualFilterBar.filters': 'كل فلاتر القائمة، حتى المخفية وما له رسم.',
+  'VisualFilterBar.shown': 'معرّفات الفلاتر الظاهرة بترتيبها، في الشكلين.',
+  'VisualFilterBar.onShown': ['بعد الحفظ في نافذة اختيار الفلاتر.', 'After saving in the dialog that chooses the filters.'],
+  'VisualFilterBar.usual': 'ما يراه من لم يختر شيئًا. زر في النافذة يعود إليه.',
+  'VisualFilterBar.search': ['نص البحث الحالي.', 'The present text of the search.'],
+  'VisualFilterBar.onSearch': 'بعد لحظة من توقف الكتابة. لا حاجة إليها مع `query`.',
+  'VisualFilterBar.query': 'بحث خاص بدل حقل البحث، مثل `QueryBar`.',
+  'VisualFilterBar.placeholder': 'ما يمكن البحث به، مثل «الرقم أو الاسم أو الهاتف».',
+  'VisualFilterBar.onClear': 'يمسح الفلاتر والبحث في خطوة واحدة.',
+  'VisualFilterBar.result': 'يُقرأ لقارئ الشاشة عند تغيره، مثل «38 طلبًا».',
+  'VisualFilterBar.tools': 'في آخر الشريط، قبل مفتاح الشكل.',
+};

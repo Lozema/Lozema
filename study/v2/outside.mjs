@@ -77,6 +77,7 @@ export const outside = [
   one('Work dialog', 'نافذة العمل', 'recommended', 'Longer work in a dialog hides the list that it is about', ''),
   one('Marks on records', 'علامات السجلات', 'recommended', 'A draft, a lock and a favorite look different on every page, because each page chooses a badge for them', ''),
   one('Chart choice', 'الاختيار من الرسم', 'recommended', 'People see the month that is too low and want its orders. Without this they read the chart, and then look for the same month in a filter', ''),
+  one('Visual filter bar', 'فلاتر كرسوم', 'recommended', 'A field says which values there are, not how many records each has. People try one after the other until the list is short enough', ''),
   one('Waterfall chart', 'رسم الشلال', 'recommended', 'Reports of sales and profit explain how one number becomes another. A table alone does not show which step matters', ''),
   one('Bullet chart', 'رسم الأداء مقابل الهدف', 'recommended', 'Branches and people are measured against targets. The meter shows one value and says no difference', ''),
   one('Scatter and bubble chart', 'رسم النقاط والفقاعات', 'recommended', 'Which products are expensive and still sell well, or which customers buy much and pay late, needs two values of one record in one picture', ''),

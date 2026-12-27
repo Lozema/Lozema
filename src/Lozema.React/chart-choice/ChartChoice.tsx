@@ -14,6 +14,8 @@ export interface ChartChoiceProps {
   onChosen: (chosen: readonly string[]) => void;
   /** One at most. A press on another value then takes its place. */
   single?: boolean | undefined;
+  /** `false` leaves out the names below the charts, where the page itself says what is chosen, such as in the filters of a list. */
+  list?: boolean | undefined;
   /** The name of an id in the list of what is chosen, when the chart shows a name and not the id. */
   nameOf?: ((id: string) => string) | undefined;
 }
@@ -24,7 +26,7 @@ const INSET = 1;
 const TICK = 16;
 
 /** Lets people choose values in the charts inside it, by press, touch or key, and says below them what is chosen. */
-export function ChartChoice({ label, children, chosen, onChosen, single = false, nameOf }: ChartChoiceProps) {
+export function ChartChoice({ label, children, chosen, onChosen, single = false, nameOf, list = true }: ChartChoiceProps) {
   const reader = useReader();
   const words = useWords();
   const box = useRef<HTMLDivElement>(null);
@@ -69,7 +71,7 @@ export function ChartChoice({ label, children, chosen, onChosen, single = false,
   return (
     <div ref={box} className="lz-chart-choice">
       <chartChoosing.Provider value={choosing}>{children}</chartChoosing.Provider>
-      <div className="lz-chart-choice-list">
+      {list ? <div className="lz-chart-choice-list">
         <span>{chosen.length ? `${label}${words.chosen}` : words.none}</span>
         {chosen.length ? (
           <>
@@ -83,7 +85,7 @@ export function ChartChoice({ label, children, chosen, onChosen, single = false,
             {chosen.length > 1 ? <Button size="sm" variant="quiet" onClick={() => release([], 0, words.cleared)}>{words.clear}</Button> : null}
           </>
         ) : null}
-      </div>
+      </div> : null}
     </div>
   );
 }

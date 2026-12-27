@@ -575,14 +575,14 @@
 - **Solution:** Small bar, line and donut charts that write into the same filters as FilterSet, with a switch between both.
 - **Release:** 1.2. **Priority:** P2
 - **Depends on:** [CX-30](IMPLEMENTATION-TASKS.md#cx-30)
-- **Where:** `src/Lozema.React/filters/FilterBar.tsx`
+- **Where:** `src/Lozema.React/visual-filters/VisualFilterBar.tsx`, `src/Lozema.React/visual-filters/FilterChart.tsx`, `src/Lozema.React/filter-set/FilterSet.tsx`
 - **Elements:** Visual Filter Bar
 - **Accepted when:**
   - Switching keeps every filter
   - The number of requests for one change is one for each chart at most
   - On phones the plain filters show
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/visual-filters.test.ts`: switching keeps every filter, one question for each other chart and change, a phone shows fields and loads no chart, asking again after a failure; `src/Lozema.React/visual-filters/conditionChart.test.ts`: chart and field write one condition
 
 <a id="cx-32"></a>
 
