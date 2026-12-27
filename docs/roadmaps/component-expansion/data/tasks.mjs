@@ -306,7 +306,8 @@ export const tasks = [
     solution: 'Maps title, text, value and marks of a record to an item.', accept: ['The same description serves SmartTable and SmartList'],
   }),
   task('CX-54', 'SmartChart', '1.4', 'P2', '5', {
-    depends: ['CX-50', 'CX-33'], files: ['src/Lozema.React/charts/Chart.tsx'], have: 'All charts by hand.', missing: 'Measures and dimensions from a description.',
+    state: 'active', evidence: ['`DataDescriptionTests`: currency and measures come from C#', '`tests/description/questions.json`: page and server allow the same questions', '`tests/browser/smart-chart.test.ts`: what is offered, the numbers of the table also after a filter, currency and digits, months, a failure at 320 pixels'],
+    depends: ['CX-50', 'CX-33'], files: ['src/Lozema.React/smart-chart/SmartChart.tsx', 'src/Lozema.React/description/chart.ts', 'src/Lozema.AspNetCore/descriptions/ChartQuestion.cs'], have: 'All charts by hand.', missing: 'Measures and dimensions from a description.',
     solution: 'ChartExplorer with the description in place of properties.', accept: ['Units and formats come from the description', 'Its table has the same numbers as SmartTable'],
   }),
   task('CX-55', 'ConfigurableCard', '1.4', 'P2', '5', {

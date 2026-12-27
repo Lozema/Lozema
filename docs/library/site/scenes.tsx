@@ -38,6 +38,7 @@ import * as Marks from '@lozema/react/record-marks';
 import * as Messages from '@lozema/react/messages';
 import * as Reports from '@lozema/react/business-charts';
 import * as Frames from '@lozema/react/chart-frame';
+import * as Graph from '@lozema/react/smart-chart';
 import * as Data from '@lozema/react/smart-data';
 import * as Smart from '@lozema/react/smart-form';
 import * as Micro from '@lozema/react/microcharts';
@@ -60,13 +61,14 @@ import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
 import * as Tables from '@lozema/react/simple-table';
 import * as Special from '@lozema/react/special-charts';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { pictures } from './data/pictures';
 import { orderFiles, pageStorage } from './groups/attachments/storage';
 import { barcodeStream } from './groups/combined-fields/barcode-picture';
 import { launch, prices } from './groups/document-viewer/files';
 import { projectFiles, treeStorage } from './groups/file-manager/storage';
 import { find, productList, type Product } from './groups/smart-data/server';
+import { addUp } from './groups/smart-chart/sums';
 import type { Sample } from './samples';
 
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
@@ -2102,7 +2104,7 @@ export const SmartTableView = (({ t }) => <TableScene t={t} saved='{"version":1,
 export const SmartTablePartial = (({ t }) => <TableScene t={t} saved='{"version":1,"filters":[{"field":"Cost","operator":"more","value":50}]}' />) satisfies Sample;
 export const SmartTableNothing = (({ t }) => <TableScene t={t} saved='{"version":1,"filters":[{"field":"Price","operator":"more","value":5000}]}' />) satisfies Sample;
 export const SmartTableLoading = (({ t }) => <TableScene t={t} load={() => new Promise(nothing)} />) satisfies Sample;
-export const SmartTableFailed = (({ t }) => <TableScene t={t} load={() => Promise.reject(new Error(t('الخادم لا يرد. حاول بعد قليل.', 'The server does not answer. Try again in a moment.')))} />) satisfies Sample;
+export const SmartTableFailed = (({ t }) => <TableScene t={t} load={() => Promise.reject(new Error(t('الخادم لا يرد.', 'The server does not answer.')))} />) satisfies Sample;
 export const SmartTableTooNew = (({ t }) => <TableScene t={t} version={2} />) satisfies Sample;
 
 const boxOf = () => <L.Icon name="box" />;
@@ -2143,3 +2145,24 @@ export const SmartTableLooks: Sample = ({ t }) => {
     </>
   );
 };
+
+const TableBelow = /* @__PURE__ -- a page without the chart leaves it out */ lazy(() => import('./groups/smart-chart/Below'));
+function ChartScene({ t, value, level, load, below = false }: Parameters<Sample>[0] & { below?: boolean; value?: Graph.Exploration; level?: 2 | 3; load?: Graph.SmartChartProps<Product>['load'] }) {
+  const { language } = L.useReader();
+  const data = Data.useSmartData({
+    description: productList(t), load: request => find(t, request, language), pageSize: 3,
+    choices: { Group: [{ value: 'office', text: t('المكتب', 'Office') }, { value: 'home', text: t('المنزل', 'Home') }] },
+  });
+  return (
+    <>
+      <Graph.SmartChart data={data} label={t('المنتجات', 'Products')} value={value} level={level} load={load ?? (question => addUp(t, question))} />
+      {below ? <Suspense><TableBelow data={data} /></Suspense> : null}
+    </>
+  );
+}
+
+export const SmartChartTable = (({ t }) => <ChartScene t={t} below />) satisfies Sample;
+export const SmartChartMoney = (({ t }) => <ChartScene t={t} value={{ measure: 'average:Price', by: 'State', split: null, kind: null }} />) satisfies Sample;
+export const SmartChartTime = (({ t }) => <ChartScene t={t} value={{ measure: 'sum:Stock', by: 'Since:month', split: 'State', kind: null }} />) satisfies Sample;
+export const SmartChartFailed = (({ t }) => <ChartScene t={t} load={() => Promise.reject(new Error('offline'))} />) satisfies Sample;
+export const SmartChartLevels = (({ t }) => <><ChartScene t={t} level={2} /><ChartScene t={t} level={3} /></>) satisfies Sample;

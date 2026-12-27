@@ -60,10 +60,10 @@ public sealed class DataDescriptionTests(AdminServer server)
         [DisplayText("State"), SortOrder(1, descending: true)]
         public State? State { get; set; }
 
-        [DisplayText("Price"), DisplayFormat("#,##0.00")]
+        [DisplayText("Price"), DisplayFormat("#,##0.00"), Currency("SAR")]
         public decimal? Price { get; set; }
 
-        [DisplayText("Pieces"), DisplayFormat("#,##0"), NotFilterable]
+        [DisplayText("Pieces"), DisplayFormat("#,##0"), NotFilterable, Measure(MeasureKind.Sum, MeasureKind.Average)]
         public int? Pieces { get; set; }
 
         [DisplayText("Cost"), ReadPermission(SeeCost)]
@@ -136,6 +136,9 @@ public sealed class DataDescriptionTests(AdminServer server)
         Assert.Equal([(true, true), (true, false), (true, false), (false, false)], list.Fields.Select(field => (field.Filterable, field.FilterFirst)));
         Assert.Equal([null, null, 2, 0], list.Fields.Select(field => field.Decimals));
         Assert.Equal((FieldKind.Choice, FieldKind.Number), (list.Fields[1].Kind, list.Fields[2].Kind));
+        Assert.Equal((null, "SAR"), (list.Fields[0].Currency, list.Fields[2].Currency));
+        Assert.Null(list.Fields[2].Measures);
+        Assert.Equal([MeasureKind.Sum, MeasureKind.Average], list.Fields[3].Measures!);
         Assert.Equal([new(1, "New"), new(5, "Sold out")], list.Fields[1].Choices!);
     }
 
@@ -177,7 +180,7 @@ public sealed class DataDescriptionTests(AdminServer server)
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(folder!.FullName, "pnpm-lock.yaml"))) folder = folder.Parent;
         var file = Path.Combine(folder.FullName, "src/Lozema.React/description/types.ts");
-        var wanted = TypesOf(typeof(DescribedData), typeof(DescribedField), typeof(DescribedChoice));
+        var wanted = TypesOf(typeof(DescribedData), typeof(DescribedField), typeof(DescribedChoice), typeof(ChartQuestion), typeof(ChartPart));
         if (Environment.GetEnvironmentVariable("LOZEMA_WRITE_TYPES") == "1")
             await File.WriteAllTextAsync(file, wanted, TestContext.Current.CancellationToken);
         Assert.Equal(wanted, await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken));
@@ -200,16 +203,17 @@ public sealed class DataDescriptionTests(AdminServer server)
         return text.ToString();
     }
 
-    private static bool Same(JsonNode items, Type type) => items["properties"]!.AsObject().Select(one => one.Key).SequenceEqual(type.GetProperties().Where(one => one.Name != "EqualityContract").Select(one => JsonNamingPolicy.CamelCase.ConvertName(one.Name)));
+    private static bool Same(JsonNode node, Type type) => node["properties"] is JsonObject own && own.Select(one => one.Key).SequenceEqual(type.GetProperties().Where(one => one.Name != "EqualityContract").Select(one => JsonNamingPolicy.CamelCase.ConvertName(one.Name)));
 
     private static string TypeOf(JsonNode node, Type[] types)
     {
-        if (node["enum"] is JsonArray names) return string.Join(" | ", names.Select(name => $"'{(string)name!}'"));
+        if (node["enum"] is JsonArray names) return string.Join(" | ", names.Select(name => name is null ? "null" : $"'{(string)name!}'"));
+        if (types.FirstOrDefault(type => Same(node, type)) is { } own) return $"{own.Name}{(node["type"] is JsonArray ? " | null" : "")}";
         var kinds = node["type"] is JsonArray several ? [.. several.Select(one => (string)one!)] : new[] { (string)node["type"]! };
         return string.Join(" | ", kinds.Select(kind => kind switch
         {
             "integer" or "number" => "number",
-            "array" => $"{types.Single(type => Same(node["items"]!, type)).Name}[]",
+            "array" => node["items"]!["enum"] is null ? $"{TypeOf(node["items"]!, types).Replace(" | null", "", StringComparison.Ordinal)}[]" : $"({TypeOf(node["items"]!, types)})[]",
             "object" => "Record<string, unknown>",
             _ => kind,
         }).Distinct());

@@ -85,6 +85,7 @@ export const outside = [
   one('Smart form', 'نموذج ذكي', 'recommended', 'The server knows the fields, their limits and the rights already, and the author of a React page writes all of it again', ''),
   one('Smart table', 'جدول ذكي', 'recommended', 'Each list page of React repeats the columns, their names, formats and filters that the server knows already, with its own code for pages, views and late answers', ''),
   one('Smart list', 'قائمة ذكية', 'recommended', 'The same records are needed beside an open record or on a phone, and a second list would ask the server in its own way', ''),
+  one('Smart chart', 'رسم ذكي', 'recommended', 'People filter a list and still cannot see how the records are spread, and a chart written by hand can show other numbers than the table', ''),
   one('Chart explorer', 'مستكشف الرسوم', 'recommended', 'Reports answer the questions that somebody thought of. For the others people export the records and draw charts in a sheet, often of a kind that misleads', ''),
   one('Waterfall chart', 'رسم الشلال', 'recommended', 'Reports of sales and profit explain how one number becomes another. A table alone does not show which step matters', ''),
   one('Bullet chart', 'رسم الأداء مقابل الهدف', 'recommended', 'Branches and people are measured against targets. The meter shows one value and says no difference', ''),

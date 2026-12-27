@@ -28,7 +28,8 @@ afterAll(async () => {
   };
   const cells = (page: Page, column: number) => page.locator(`tbody tr > :nth-child(${column})`).allTextContents();
   const button = (page: Page, ar: string, en: string) => page.getByRole('button', { name: t(ar, en), exact: true });
-  const numbers = (texts: string[]) => texts.map(text => Number(text.replaceAll(',', '')));
+  /* The Arabic sign of the riyal has a full stop too. */
+  const numbers = (texts: string[]) => texts.map(text => Number(/[\d,]+(?:\.\d+)?/.exec(text)![0].replaceAll(',', '')));
 
   test('the columns, their names, formats and first order come from the server', async ({ expect }) => {
     const page = await open('SmartTable');
@@ -36,7 +37,7 @@ afterAll(async () => {
     expect(await page.locator('thead th').allTextContents()).toEqual(lang === 'ar'
       ? ['المنتج', 'المجموعة', 'الحالة', 'السعر', 'المخزون', 'يُباع منذ', 'في المتجر']
       : ['Product', 'Group', 'State', 'Price', 'Stock', 'Sold since', 'In the shop']);
-    expect((await cells(page, 4)).every(text => /^[\d,]+\.\d\d$/.test(text))).toBe(true);
+    expect((await cells(page, 4)).every(text => /[\d,]+\.\d\d/.test(text))).toBe(true);
     expect((await cells(page, 7)).every(text => [t('نعم', 'Yes'), t('لا', 'No')].includes(text))).toBe(true);
     /* The newest first, as the server says. */
     const days = (await cells(page, 6)).map(text => text.split('/').toReversed().join('-'));

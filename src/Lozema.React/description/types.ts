@@ -16,6 +16,8 @@ export interface DescribedField {
   least?: number | null;
   most?: number | null;
   decimals?: number | null;
+  currency?: string | null;
+  measures?: ('count' | 'sum' | 'average')[] | null;
   choices?: DescribedChoice[] | null;
   sortable?: boolean;
   sortOrder?: number | null;
@@ -29,4 +31,14 @@ export interface DescribedField {
 export interface DescribedChoice {
   value: number;
   text: string;
+}
+export interface ChartQuestion {
+  measure: 'count' | 'sum' | 'average';
+  of: string | null;
+  by: ChartPart;
+  split: ChartPart | null;
+}
+export interface ChartPart {
+  field: string;
+  step: 'day' | 'month' | null;
 }

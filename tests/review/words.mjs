@@ -11,7 +11,7 @@ export const SECTIONS = [
   ['التاريخ والتقويم', /^(dates|event-calendar|work-calendar|calendar-parts|planning)$/],
   ['الرسائل والنوافذ', /^(feedback|overlays|work-dialog|notice-list)$/],
   ['عرض المحتوى', /^(content|change|extras|image-manager|advanced-records|work-tree|layout|page-parts|qr-code|attachments|record-marks|quick-view|timeline|reading|overview)$/],
-  ['الرسوم والتحليل', /^(charts|advanced-charts|business-charts|resource-load|chart-explorer|visual-filters|chart-choice|microcharts|chart-frame|pivot-table)$/],
+  ['الرسوم والتحليل', /^(charts|advanced-charts|business-charts|smart-chart|resource-load|chart-explorer|visual-filters|chart-choice|microcharts|chart-frame|pivot-table)$/],
   ['الجداول', /^(data-grid|grid-.*|simple-table|money|smart-data)$/],
   ['اللوحة والمهام', /^kanban$/],
   ['صفحات كاملة', /^patterns$/],

@@ -1,0 +1,26 @@
+{
+  "about": "Questions of a chart about a list, and whether they are offered. ChartQuestion.cs and chart.ts give the same answers.",
+  "list": { "version": 1, "key": "Trial", "fields": [
+    { "name": "State", "label": "State", "kind": "choice", "filterable": true },
+    { "name": "Online", "label": "Online", "kind": "yesNo", "filterable": true },
+    { "name": "Since", "label": "Since", "kind": "date", "filterable": true },
+    { "name": "Changed", "label": "Changed", "kind": "moment" },
+    { "name": "Name", "label": "Name", "kind": "text", "filterable": true },
+    { "name": "Price", "label": "Price", "kind": "number", "filterable": true, "measures": ["average"] },
+    { "name": "Stock", "label": "Stock", "kind": "number", "measures": ["sum", "average"] }
+  ] },
+  "cases": [
+    { "question": { "measure": "count", "of": null, "by": { "field": "State", "step": null }, "split": null }, "offered": true },
+    { "question": { "measure": "sum", "of": "Stock", "by": { "field": "Since", "step": "month" }, "split": { "field": "Online", "step": null } }, "offered": true },
+    { "question": { "measure": "average", "of": "Price", "by": { "field": "Since", "step": "day" }, "split": null }, "offered": true },
+    { "question": { "measure": "sum", "of": "Price", "by": { "field": "State", "step": null }, "split": null }, "offered": false },
+    { "question": { "measure": "sum", "of": null, "by": { "field": "State", "step": null }, "split": null }, "offered": false },
+    { "question": { "measure": "count", "of": "Stock", "by": { "field": "State", "step": null }, "split": null }, "offered": false },
+    { "question": { "measure": "sum", "of": "Secret", "by": { "field": "State", "step": null }, "split": null }, "offered": false },
+    { "question": { "measure": "count", "of": null, "by": { "field": "Name", "step": null }, "split": null }, "offered": false },
+    { "question": { "measure": "count", "of": null, "by": { "field": "Changed", "step": "day" }, "split": null }, "offered": false },
+    { "question": { "measure": "count", "of": null, "by": { "field": "Since", "step": null }, "split": null }, "offered": false },
+    { "question": { "measure": "count", "of": null, "by": { "field": "State", "step": "day" }, "split": null }, "offered": false },
+    { "question": { "measure": "count", "of": null, "by": { "field": "Since", "step": "month" }, "split": { "field": "Since", "step": "day" } }, "offered": false }
+  ]
+}

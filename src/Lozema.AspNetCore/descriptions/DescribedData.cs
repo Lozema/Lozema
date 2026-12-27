@@ -61,6 +61,12 @@ public sealed record DescribedField(string Name, string Label, FieldKind Kind)
     /// <summary>The most digits after the point.</summary>
     public int? Decimals { get; init; }
 
+    /// <summary>The number is an amount of money in this currency.</summary>
+    public string? Currency { get; init; }
+
+    /// <summary>What a chart may do with the number.</summary>
+    public IReadOnlyList<MeasureKind>? Measures { get; init; }
+
     /// <summary>What can be chosen, when the server knows it already. A list that lives in the database is brought by the page, with its own rights.</summary>
     public IReadOnlyList<DescribedChoice>? Choices { get; init; }
 

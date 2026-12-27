@@ -1,5 +1,6 @@
 /* What a server would do with the questions of a smart list, for the examples: it searches, filters, sorts and cuts out one page. */
 import { compareTexts, matches, type Language } from '@lozema/core';
+import type { ChartPart, SmartChartRow, SmartQuestion } from '@lozema/react/smart-chart';
 import type { SmartAnswer, SmartRequest } from '@lozema/react/smart-data';
 import type { Product } from './server';
 
@@ -33,9 +34,12 @@ const holds = (row: object, criteria: Criteria): boolean => {
   return sign === '=' ? a === b : sign === '!=' ? a !== b : sign === '>' ? a > b : sign === '>=' ? a >= b : sign === '<' ? a < b : a <= b;
 };
 
-export const answer = (rows: readonly Product[], { search, criteria, sort, skip, take }: SmartRequest, language: Language): SmartAnswer<Product> => {
+const isFound = (row: Product, { search, criteria }: Pick<SmartRequest, 'search' | 'criteria'>) => matches(search, row.Name) && (!criteria || holds(row, criteria));
+
+export const answer = (rows: readonly Product[], request: SmartRequest, language: Language): SmartAnswer<Product> => {
+  const { sort, skip, take } = request;
   const texts = compareTexts(language);
-  const found = rows.filter(row => matches(search, row.Name) && (!criteria || holds(row, criteria))).toSorted((a, b) => {
+  const found = rows.filter(row => isFound(row, request)).toSorted((a, b) => {
     for (const one of sort) {
       const name = one.replace(/ desc$/, '') as keyof Product;
       const order = typeof a[name] === 'string' ? texts(a[name], String(b[name])) : Number(a[name]) - Number(b[name]);
@@ -44,4 +48,20 @@ export const answer = (rows: readonly Product[], { search, criteria, sort, skip,
     return a.Id - b.Id;
   });
   return { rows: found.slice(skip, skip + take), total: found.length };
+};
+
+/** One value for each part. A server checks the question with `ChartQuestion.IsOfferedBy` first. */
+export const chartOf = (rows: readonly Product[], question: SmartQuestion): SmartChartRow[] => {
+  const { measure, of, by, split } = question;
+  const partOf = (row: Product, part: ChartPart) => { const value = row[part.field as keyof Product]; return part.step === 'month' ? String(value).slice(0, 7) : value; };
+  const groups = new Map<string, Product[]>();
+  for (const row of rows.filter(one => isFound(one, question))) {
+    const key = JSON.stringify([partOf(row, by), split && partOf(row, split)]);
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+  return [...groups].map(([key, own]) => {
+    const [one, other] = JSON.parse(key) as [string, string | null];
+    const total = own.reduce((sum, row) => sum + Number(row[of as keyof Product]), 0);
+    return { by: one, split: other, value: measure === 'count' ? own.length : measure === 'sum' ? total : total / own.length };
+  });
 };

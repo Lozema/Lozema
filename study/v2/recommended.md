@@ -8,7 +8,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | --- | --- |
 | Lozema has it | 22 |
 | Essential for the core | 4 |
-| Recommended reusable part | 46 |
+| Recommended reusable part | 47 |
 | Large, ordered on 2026-12-26 | 9 |
 | Belongs to a business module | 2 |
 | Out of scope | 7 |
@@ -87,6 +87,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | **Smart form**<br>نموذج ذكي | The server knows the fields, their limits and the rights already, and the author of a React page writes all of it again | – |
 | **Smart table**<br>جدول ذكي | Each list page of React repeats the columns, their names, formats and filters that the server knows already, with its own code for pages, views and late answers | – |
 | **Smart list**<br>قائمة ذكية | The same records are needed beside an open record or on a phone, and a second list would ask the server in its own way | – |
+| **Smart chart**<br>رسم ذكي | People filter a list and still cannot see how the records are spread, and a chart written by hand can show other numbers than the table | – |
 | **Chart explorer**<br>مستكشف الرسوم | Reports answer the questions that somebody thought of. For the others people export the records and draw charts in a sheet, often of a kind that misleads | – |
 | **Waterfall chart**<br>رسم الشلال | Reports of sales and profit explain how one number becomes another. A table alone does not show which step matters | – |
 | **Bullet chart**<br>رسم الأداء مقابل الهدف | Branches and people are measured against targets. The meter shows one value and says no difference | – |

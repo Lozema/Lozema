@@ -28,7 +28,7 @@ public sealed class DataDescriptions(ITypeSource types, IPropertyItemProvider it
     /// <summary>The columns of a list as this person may see them. Null as for a form.</summary>
     public DescribedData? List(string key) => Read<ColumnsScriptAttribute>(key, one => (one.Key, one.Permission), ColumnOf);
 
-    private DescribedData? Read<TScript>(string key, Func<TScript, (string? Key, string? Permission)> read, Func<PropertyItem, DescribedField> write)
+    private DescribedData? Read<TScript>(string key, Func<TScript, (string? Key, string? Permission)> read, Func<PropertyItem, Func<Type, Attribute?>, DescribedField> write)
         where TScript : Attribute
     {
         ArgumentNullException.ThrowIfNull(key);
@@ -41,16 +41,20 @@ public sealed class DataDescriptions(ITypeSource types, IPropertyItemProvider it
             var right = script.Permission ?? type.GetCustomAttribute<BasedOnRowAttribute>()?.RowType.GetCustomAttribute<ReadPermissionAttribute>()?.Permission;
             if (right is null || !permissions.HasPermission(right))
                 return null;
-            return new(Version, key, [.. items.GetPropertyItemsFor(type, null).Where(MayRead).Select(write)]);
+            return new(Version, key, [.. items.GetPropertyItemsFor(type, null).Where(MayRead).Select(item => write(item, wanted => OwnOf(type, item.Name, wanted)))]);
         }
         return null;
     }
+
+    /// <summary>An attribute of Lozema on the property itself, or on that of its row.</summary>
+    private static Attribute? OwnOf(Type type, string name, Type wanted) =>
+        type.GetProperty(name)?.GetCustomAttribute(wanted) ?? type.GetCustomAttribute<BasedOnRowAttribute>()?.RowType.GetProperty(name)?.GetCustomAttribute(wanted);
 
     private bool MayRead(PropertyItem item) => (string.IsNullOrEmpty(item.ReadPermission) || permissions.HasPermission(item.ReadPermission)) && item.Visible != false;
 
     private bool MayChange(PropertyItem item) => item.ReadOnly != true && item.Updatable != false && (string.IsNullOrEmpty(item.UpdatePermission) || permissions.HasPermission(item.UpdatePermission));
 
-    private DescribedField FieldOf(PropertyItem item) => new(item.Name, Text(item.Title) ?? item.Name, KindOf(item.EditorType))
+    private DescribedField FieldOf(PropertyItem item, Func<Type, Attribute?> own) => new(item.Name, Text(item.Title) ?? item.Name, KindOf(item.EditorType))
     {
         Hint = Text(item.Hint),
         Section = Text(item.Tab) ?? Text(item.Category),
@@ -60,16 +64,19 @@ public sealed class DataDescriptions(ITypeSource types, IPropertyItemProvider it
         Least = NumberOf(item, "minValue"),
         Most = NumberOf(item, "maxValue"),
         Decimals = item.EditorType == "Integer" ? 0 : (int?)NumberOf(item, "decimals"),
+        Currency = (own(typeof(CurrencyAttribute)) as CurrencyAttribute)?.Code,
         Choices = ChoicesOf(item.EditorType, item.EditorParams),
         Editor = item.EditorType,
         EditorOptions = item.EditorParams is { Count: > 0 } given ? new SortedDictionary<string, object?>(given!, StringComparer.Ordinal) : null,
     };
 
-    private DescribedField ColumnOf(PropertyItem item) => new(item.Name, Text(item.Title) ?? item.Name, KindOf(item.FormatterType))
+    private DescribedField ColumnOf(PropertyItem item, Func<Type, Attribute?> own) => new(item.Name, Text(item.Title) ?? item.Name, KindOf(item.FormatterType))
     {
         Hint = Text(item.Hint),
         ReadOnly = true,
         Decimals = KindOf(item.FormatterType) == FieldKind.Number ? DecimalsOf(item.DisplayFormat) : null,
+        Currency = (own(typeof(CurrencyAttribute)) as CurrencyAttribute)?.Code,
+        Measures = KindOf(item.FormatterType) == FieldKind.Number ? (own(typeof(MeasureAttribute)) as MeasureAttribute)?.Kinds : null,
         Choices = ChoicesOf(item.FormatterType, item.FormatterParams),
         Sortable = item.Sortable != false,
         SortOrder = item.SortOrder is null or 0 ? null : item.SortOrder,

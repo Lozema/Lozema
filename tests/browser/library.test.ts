@@ -86,10 +86,12 @@ test('the code on every page can be used as it stands', () => {
   /* Stands for the outlines that an application brings for its map. */
   fs.copyFileSync(path.join(ROOT, 'docs/library/site/data/gulf.ts'), path.join(folder, 'gulf.ts'));
   /* And for the questions of its smart lists to the server. */
-  fs.writeFileSync(path.join(folder, 'products.d.ts'), `import type { DescribedData, SmartAnswer, SmartRequest } from '@lozema/react/smart-data';
+  fs.writeFileSync(path.join(folder, 'products.d.ts'), `import type { SmartChartRow, SmartQuestion } from '@lozema/react/smart-chart';
+import type { DescribedData, SmartAnswer, SmartRequest } from '@lozema/react/smart-data';
 import type { Product } from '../../site/groups/smart-data/server';
 export declare const productList: DescribedData;
 export declare const findProducts: (request: SmartRequest) => Promise<SmartAnswer<Product>>;
+export declare const addUpProducts: (question: SmartQuestion) => Promise<SmartChartRow[]>;
 `);
   for (const [name, code] of files) fs.writeFileSync(path.join(folder, name), code);
   fs.writeFileSync(path.join(folder, 'tsconfig.json'), JSON.stringify({ extends: '../../../../tsconfig.json', include: ['*.tsx'], exclude: [] }));
@@ -380,7 +382,7 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     await page.getByRole('radio', { name: lang === 'ar' ? 'الكل' : 'All' }).click();
     await within.poll(() => rows.count()).toBe(172);
     /* The second inventory stands apart: the same eighteen measures and its own entries. */
-    expect(await page.locator('[aria-labelledby="additions"] tbody').evaluateAll(all => all.map(one => (one as HTMLTableSectionElement).rows.length))).toEqual([18, 59]);
+    expect(await page.locator('[aria-labelledby="additions"] tbody').evaluateAll(all => all.map(one => (one as HTMLTableSectionElement).rows.length))).toEqual([18, 60]);
     await page.getByLabel(lang === 'ar' ? 'الحالة' : 'State', { exact: true }).selectOption('missing');
     const missing = await rows.count();
     expect(missing).toBeLessThan(172);

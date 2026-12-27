@@ -1687,5 +1687,30 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-60",
+  "en": "Smart chart",
+  "ar": "رسم ذكي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "People filter a list and still cannot see how the records are spread, and a chart written by hand can show other numbers than the table",
+  "required": {
+   "purpose": "A chart of the records in a smart table. What can be counted, by what, the currency and the digits come from the server, the filters of the table count for it too, and the server refuses a question that it did not offer",
+   "shows": [
+    "table",
+    "money",
+    "time",
+    "failed"
+   ]
+  },
+  "near": "LZ-ADD-53 gets its measures, names and formats from code in the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-chart"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

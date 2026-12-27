@@ -45,6 +45,8 @@ export interface SmartData<Row> {
   choicesOf: (field: DescribedField) => readonly SmartChoice[] | undefined;
   /** The fields that the server lets people filter by. */
   filters: readonly FilterField[];
+  /** What the server is asked for now. A chart of the same records takes its search and criteria. */
+  request: SmartRequest;
   /** What the list shows, with the parts that differ from the usual. */
   content: ViewContent;
   /** The same as a text, to be saved. */
@@ -162,7 +164,7 @@ export function useSmartData<Row extends object>({ description, load, choices = 
   }, [key]);
 
   return {
-    description, choicesOf, filters, content, saved, change,
+    description, choicesOf, filters, request, content, saved, change,
     clear: () => change({ query: undefined, filters: undefined }),
     rows: answer.rows, total: answer.total, page, pageSize,
     goTo: (next, size) => { setPageSize(size); ask({ page: next }); },

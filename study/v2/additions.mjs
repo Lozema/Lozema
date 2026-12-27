@@ -70,6 +70,7 @@ export const additions = [
   add(57, 'Smart form', 'Lozema.React/smart-form', 'whole', 'errors read-only replaced', 'A form drawn from what the server says about it for one person: sections, names, limits and rights, with the same checks in the page and on the server, and own controls in place of single fields', 'LZ-FRM-03 is the form that the admin framework draws, and only there'),
   add(58, 'Smart table', 'Lozema.React/smart-data', 'whole', 'view partial no-results loading failed', 'A whole list page from what the server says about it for one person: columns with names, formats and order, filters, saved views, choice of columns and pages, all kept in the address when wanted. A late answer is never shown', 'The grid of the framework does this only inside the framework, and LZ-LST-01 gets everything from the page'),
   add(59, 'Smart list', 'Lozema.React/smart-data', 'whole', 'grouped failed', 'The records of the smart table as a list for a narrow place: title, lines and value taken from the same description, with the same filters, order and pages', 'An ordinary list gets its items ready made and asks the server for nothing'),
+  add(60, 'Smart chart', 'Lozema.React/smart-chart', 'whole', 'table money time failed', 'A chart of the records in a smart table. What can be counted, by what, the currency and the digits come from the server, the filters of the table count for it too, and the server refuses a question that it did not offer', 'LZ-ADD-53 gets its measures, names and formats from code in the page'),
 ];
 
 /** Which of them have no counterpart in the administration framework, by id, each with a reason of its own in Arabic and English. All others need an example for the framework or for C#. */
@@ -86,6 +87,7 @@ export const withoutCounterpart = {
   'LZ-ADD-57': ['نموذج الإطار يقرأ التعريف نفسه ويرسمه في صفحاته. هذا المكوّن لصفحات React.', 'The form of the framework reads the same definition and draws it in its own pages. This one is for React pages.'],
   'LZ-ADD-58': ['جدول الإطار يقرأ التعريف نفسه ويرسمه في صفحاته. هذا المكوّن لصفحات React.', 'The grid of the framework reads the same definition and draws it in its own pages. This one is for React pages.'],
   'LZ-ADD-59': ['ليس في الإطار المجاني قائمة من وصف. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no list from a description. The component is used as in the React example.'],
+  'LZ-ADD-60': ['ليس في الإطار المجاني رسوم. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no charts. The component is used as in the React example.'],
   'LZ-ADD-31': ['نافذة الإطار تتحرك ولها مقاسها، وهي للنماذج التي يبنيها. هذا المكوّن لمحتوى صفحات React.', 'The dialog of the framework moves by itself and holds the forms that the framework makes. This one is for the content of React pages.'],
   'LZ-ADD-32': ['ليس في الإطار المجاني رسوم. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no charts. The component is used as in the React example.'],
   'LZ-ADD-34': ['ليس في الإطار المجاني رسوم. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no charts. The component is used as in the React example.'],

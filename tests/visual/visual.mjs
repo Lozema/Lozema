@@ -46,7 +46,7 @@ async function capture(root, sabotage = '', themes = THEMES) {
         }
         /* The lists of the library ask a played server, which answers after 250 ms. */
         /* A grid measures itself once more about 200 ms after it was made, and drops rows. A picture taken at that moment differs. The list of attachments comes after 120 ms, the people of the record picker after 30 ms, a folder after 100 ms, and a document is read first. The charts of a filter and of the chart explorer come with their first use. */
-        if (document.querySelector('.slick-container, .grid-demo, .lz-attach-drop, .lz-picker, .lz-fm, .lz-doc, .lz-explorer, .lz-filter-chart')) await new Promise(done => {
+        if (document.querySelector('.slick-container, .grid-demo, .lz-attach-drop, .lz-picker, .lz-fm, .lz-doc, .lz-explorer, .lz-filter-chart, .lz-smart')) await new Promise(done => {
           let timer = setTimeout(done, 500);
           new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, 500); }).observe(document.body, { childList: true, subtree: true });
         });

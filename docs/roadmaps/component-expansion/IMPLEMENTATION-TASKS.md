@@ -826,13 +826,13 @@
 - **Solution:** ChartExplorer with the description in place of properties.
 - **Release:** 1.4. **Priority:** P2
 - **Depends on:** [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-33](IMPLEMENTATION-TASKS.md#cx-33)
-- **Where:** `src/Lozema.React/charts/Chart.tsx`
+- **Where:** `src/Lozema.React/smart-chart/SmartChart.tsx`, `src/Lozema.React/description/chart.ts`, `src/Lozema.AspNetCore/descriptions/ChartQuestion.cs`
 - **Elements:** Smart Chart
 - **Accepted when:**
   - Units and formats come from the description
   - Its table has the same numbers as SmartTable
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** In progress
+- **Evidence:** `DataDescriptionTests`: currency and measures come from C#; `tests/description/questions.json`: page and server allow the same questions; `tests/browser/smart-chart.test.ts`: what is offered, the numbers of the table also after a filter, currency and digits, months, a failure at 320 pixels
 
 <a id="cx-55"></a>
 
