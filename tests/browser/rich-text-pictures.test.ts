@@ -37,7 +37,11 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   const until = (page: Page, part: string) => page.waitForFunction(wanted => document.querySelector<HTMLElement>('[data-text]')!.dataset['text']!.includes(wanted), part);
   const panel = (page: Page) => page.getByRole('group', { name: w.panel });
   const alt = (page: Page) => panel(page).getByLabel(w.alt);
-  const press = (page: Page, name: string) => panel(page).getByRole('button', { name }).click();
+  const press = (page: Page, name: string) => panel(page).getByRole('button', { name }).click().catch(async (error: Error) => {
+    /* Whether the panel is gone, says something else, or the page does not answer at all. */
+    const said = await Promise.race([page.locator('main').innerText(), page.waitForTimeout(5000).then(() => 'no answer')]);
+    throw new Error(`${error.message}\nThe page says: ${said}`);
+  });
   const file = (page: Page) => page.locator('input[type=file]');
   /** Puts the cursor to the end of the first paragraph. */
   const toFirst = async (page: Page) => {
