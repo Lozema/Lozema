@@ -142,8 +142,8 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
         onPointerLeave={event => { if (event.pointerType === 'mouse') setActive(null); }}
         onPointerDown={event => {
           show(event);
-          /* Keeps the reading open under a finger until something else is touched. */
-          event.preventDefault();
+          /* Keeps the reading open under a finger until something else is touched. Safari would then send no click after a tap, so a chart to choose from does this itself. */
+          if (!choosing) event.preventDefault();
           slider.current?.focus({ preventScroll: true });
         }}
         onPointerUp={event => { if (event.pointerType === 'mouse') onSelect?.(show(event)); }}
@@ -179,7 +179,6 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
           ref={slider}
           type="range"
           dir={rtl ? 'rtl' : 'ltr'}
-          min={0}
           max={count - 1}
           value={active ?? start}
           aria-label={`${words.read}: ${title}`}

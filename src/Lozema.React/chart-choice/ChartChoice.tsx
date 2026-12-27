@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { formatDate } from '@lozema/core';
-import { useMemo, useRef, type ReactNode } from 'react';
+import { useMemo, useRef, type MouseEvent, type ReactNode } from 'react';
 import { announce, Button, chartChoosing, Icon, useReader, type ChartChoosing } from '../index';
 import { useWords } from './words';
 
@@ -51,8 +51,8 @@ export function ChartChoice({ label, children, chosen, onChosen, single = false,
         const half = (ids.length > 1 ? Math.abs(x(1) - x(0)) : Math.abs(to - from)) / 2;
         const start = Math.max(Math.min(from, to), x(at) - half);
         const end = Math.min(Math.max(from, to), x(at) + half);
-        /* It takes the press itself. A finger that only reads along the chart ends without a click. */
-        const room = (inset: number) => ({ x: start + inset, y: top, width: Math.max(0, end - start - 2 * inset), height: bottom - top, onClick: () => press(id) });
+        /* It takes the press itself. A finger that only reads along the chart ends without a click. The focus stays where the chart put it. */
+        const room = (inset: number) => ({ x: start + inset, y: top, width: Math.max(0, end - start - 2 * inset), height: bottom - top, onClick: () => press(id), onMouseDown: (event: MouseEvent) => event.preventDefault() });
         return has(id)
           ? <g key={id} className="lz-chart-chosen"><rect {...room(INSET)} rx="4" /><path d={`M${(start + end) / 2 - TICK / 4} ${top + TICK / 2}l3 3l6 -6`} /></g>
           : <rect key={id} {...room(0)} className={chosen.length ? 'lz-chart-room lz-chart-veil' : 'lz-chart-room'} />;

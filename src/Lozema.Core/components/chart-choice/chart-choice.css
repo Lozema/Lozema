@@ -53,6 +53,10 @@ svg > .lz-chart-aside {
   color: var(--lozema-text-primary);
   font-weight: var(--lozema-weight-medium);
 }
+/* It lies over the ring, whose parts still take the press. */
+.lz-chart-choice .lz-ring > p {
+  pointer-events: none;
+}
 .lz-chart-choice :is(.lz-parts > li, .lz-ring path, .lz-shares rect) {
   cursor: pointer;
 }

@@ -42,6 +42,12 @@ afterAll(async () => {
     await within.poll(() => chosen(page)).toEqual([names[3], names[0]]);
     within(await page.locator('.lz-chart-chosen').count()).toBe(2);
     within(await page.locator('.lz-chart-veil').count()).toBe(2);
+    /* A press that ends over another value chooses none. */
+    await rooms(page).nth(1).hover();
+    await page.mouse.down();
+    await rooms(page).nth(2).hover();
+    await page.mouse.up();
+    within(await chosen(page)).toEqual([names[3], names[0]]);
     await rooms(page).nth(3).click();
     await within.poll(() => chosen(page)).toEqual([names[0]]);
     await page.context().close();
