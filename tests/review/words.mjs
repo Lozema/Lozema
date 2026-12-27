@@ -6,7 +6,7 @@ export const SECTIONS = [
   ['الأساسيات', /^(base|measures|pages)$/],
   ['إطار التطبيق والتنقل', /^(shell|page-navigation)$/],
   ['الأزرار والأوامر', /^actions$/],
-  ['الحقول والنماذج', /^(fields|forms|more-forms|advanced-forms|color-picker|rich-text|combined-fields|dynamic-dates|filter-set|messages|automation)$/],
+  ['الحقول والنماذج', /^(fields|forms|more-forms|advanced-forms|color-picker|rich-text|combined-fields|dynamic-dates|filter-set|messages|automation|smart-form)$/],
   ['الاختيار من قائمة', /^(choices|advanced-choices|record-picker)$/],
   ['التاريخ والتقويم', /^(dates|event-calendar|work-calendar|calendar-parts|planning)$/],
   ['الرسائل والنوافذ', /^(feedback|overlays|work-dialog|notice-list)$/],

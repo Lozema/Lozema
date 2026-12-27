@@ -25,6 +25,7 @@ export interface SmartFormProps {
   description: DescribedData;
   /** The record, by the names of the fields. */
   values: FormValues;
+  /** The new value of a field. `isWrong`: what was typed is no value, so do not save it. */
   onChange: (name: string, value: unknown, isWrong: boolean) => void;
   /** By the names of the fields. */
   errors?: Readonly<Record<string, string>> | undefined;
@@ -80,7 +81,7 @@ export function SmartForm({ description, values, onChange, errors = {}, choices 
 
   const draw = (field: DescribedField) => {
     const { name, label, hint, kind, required } = field;
-    const control: SmartControl = { field, value: values[name], readOnly: readOnly || field.readOnly, choices: choices[name], onChange: (value, isWrong = false) => onChange(name, value, isWrong) };
+    const control: SmartControl = { field, value: values[name], readOnly: readOnly || field.readOnly === true, choices: choices[name], onChange: (value, isWrong = false) => onChange(name, value, isWrong) };
     const replaced = controls[name];
     const isYesNo = kind === 'yesNo' && !replaced;
     return (
@@ -90,13 +91,13 @@ export function SmartForm({ description, values, onChange, errors = {}, choices 
     );
   };
   /* Fields that follow each other in one section stand together. */
-  const sections: { title: string | null; fields: DescribedField[] }[] = [];
+  const sections: { title: string | null | undefined; fields: DescribedField[] }[] = [];
   for (const field of description.fields) {
     const last = sections.at(-1);
-    if (last?.title === field.section) last.fields.push(field);
+    if (last && (last.title ?? null) === (field.section ?? null)) last.fields.push(field);
     else sections.push({ title: field.section, fields: [field] });
   }
-  return sections.map(({ title, fields }) => (title === null
+  return sections.map(({ title, fields }) => (!title
     ? <div key={fields[0]!.name} className="lz-section-body">{fields.map(draw)}</div>
     : <FormSection key={fields[0]!.name} title={title}>{fields.map(draw)}</FormSection>));
 }

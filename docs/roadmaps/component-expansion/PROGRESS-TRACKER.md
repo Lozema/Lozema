@@ -6,8 +6,8 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 12 |
-| In progress | 0 |
+| Planned | 10 |
+| In progress | 2 |
 | Built, not merged | 11 |
 | Merged into develop | 27 |
 | Verified | 0 |
@@ -70,8 +70,8 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | Task | Component | State | Pull request | Evidence |
 | --- | --- | --- | --- | --- |
-| [CX-50](IMPLEMENTATION-TASKS.md#cx-50) | Description of data | Planned | - | - |
-| [CX-51](IMPLEMENTATION-TASKS.md#cx-51) | SmartForm | Planned | - | - |
+| [CX-50](IMPLEMENTATION-TASKS.md#cx-50) | Description of data | In progress | - | - |
+| [CX-51](IMPLEMENTATION-TASKS.md#cx-51) | SmartForm | In progress | - | `tests/description/cases.json`: 17 kinds of values, found the same in `checks.test.ts` and `FormChecksTests.cs`; `tests/browser/smart-form.test.ts`: sections and limits, errors with the way to the field, an own control, reading only, a newer server, 320 pixels |
 | [CX-52](IMPLEMENTATION-TASKS.md#cx-52) | SmartTable | Planned | - | - |
 | [CX-53](IMPLEMENTATION-TASKS.md#cx-53) | SmartList | Planned | - | - |
 | [CX-54](IMPLEMENTATION-TASKS.md#cx-54) | SmartChart | Planned | - | - |

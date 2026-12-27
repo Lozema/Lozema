@@ -286,12 +286,12 @@ export const tasks = [
     accept: ['A day with events says how many', 'It loads one month at a time', 'It fits the parts of the dashboard'],
   }),
   task('CX-50', 'Description of data', '1.4', 'P1', '5', {
-    files: ['src/Lozema.Bridge/forms', 'src/Lozema.Modules'], have: 'C# definitions of forms and columns feed the admin framework.', missing: 'The same description for React, with rights and texts.',
+    state: 'active', files: ['src/Lozema.AspNetCore/descriptions/DescribedData.cs', 'src/Lozema.Bridge/descriptions/DataDescriptions.cs', 'src/Lozema.React/description/types.ts'], have: 'C# definitions of forms and columns feed the admin framework.', missing: 'The same description for React, with rights and texts.',
     solution: 'First a written decision with a trial: read what C# defines already and give it as one versioned JSON, before anything new is invented.',
     accept: ['No field is described twice', 'A field that a person may not read is absent and not hidden', 'The types for TypeScript are made by a program', 'The owner has agreed to the decision'],
   }),
   task('CX-51', 'SmartForm', '1.4', 'P1', '5', {
-    depends: ['CX-50', 'CX-09'], files: ['src/Lozema.React/forms/FormSection.tsx', 'src/Lozema.React/fields/Field.tsx'], have: 'PropertyForm for the admin framework.', missing: 'The same in React.',
+    state: 'active', evidence: ['`tests/description/cases.json`: 17 kinds of values, found the same in `checks.test.ts` and `FormChecksTests.cs`', '`tests/browser/smart-form.test.ts`: sections and limits, errors with the way to the field, an own control, reading only, a newer server, 320 pixels'], depends: ['CX-50', 'CX-09'], files: ['src/Lozema.React/smart-form/SmartForm.tsx', 'src/Lozema.React/smart-form/useSmartForm.ts', 'src/Lozema.AspNetCore/descriptions/FormChecks.cs', 'src/Lozema.React/forms/FormSection.tsx', 'src/Lozema.React/fields/Field.tsx'], have: 'PropertyForm for the admin framework.', missing: 'The same in React.',
     solution: 'Draws the existing fields from the description. Any field can be replaced by the page.',
     accept: ['Checks of the server and of the page agree', 'One replaced field needs no other change', 'It looks like a form written by hand'],
   }),

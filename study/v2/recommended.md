@@ -8,7 +8,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | --- | --- |
 | Lozema has it | 22 |
 | Essential for the core | 4 |
-| Recommended reusable part | 43 |
+| Recommended reusable part | 44 |
 | Large, ordered on 2026-12-26 | 9 |
 | Belongs to a business module | 2 |
 | Out of scope | 7 |
@@ -84,6 +84,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | **Resource load**<br>حمل العمل على الأشخاص | A plan says when each task runs and not whether anybody has time for it. People find out when two tasks fall on one person in the same week | – |
 | **Date strip**<br>شريط الأيام | A near day is chosen again and again, for a delivery or above a list. A field needs three presses for it and a whole month takes too much room | – |
 | **Calendar card**<br>بطاقة تقويم | A dashboard shows figures and lists but not which days are busy, so people open the full calendar only to look | – |
+| **Smart form**<br>نموذج ذكي | The server knows the fields, their limits and the rights already, and the author of a React page writes all of it again | – |
 | **Chart explorer**<br>مستكشف الرسوم | Reports answer the questions that somebody thought of. For the others people export the records and draw charts in a sheet, often of a kind that misleads | – |
 | **Waterfall chart**<br>رسم الشلال | Reports of sales and profit explain how one number becomes another. A table alone does not show which step matters | – |
 | **Bullet chart**<br>رسم الأداء مقابل الهدف | Branches and people are measured against targets. The meter shows one value and says no difference | – |

@@ -8,6 +8,7 @@ No version has been released. The packages carry the number 0.1.0 while they are
 
 ### New
 
+- `SmartForm` and `useSmartForm` from `@lozema/react/smart-form`: a form from what the server says about it for one person, with sections, names, limits and rights. `DataDescriptions` in C# gives the form and columns classes that exist already, `FormChecks` finds the same problems on the server as the page, and any field can have a control of your own.
 - `planDates` from `@lozema/react/plan-dates` and `PlanDates.Propose` in C#: new dates for a plan, with the same result on both sides. What follows a late task moves to the next working day, first and last days are kept or named, a circle is refused with the tasks in it, and the chain that sets the end of the plan is given. Nothing moves by itself: a page shows the changes and asks.
 - `DateStrip` and `CalendarCard` from `@lozema/react/calendar-parts`: days in one row for one day, several or a period, as many as there is room for, and a month in a card for a dashboard that says how many events each day has and lists those of the chosen day. `WorkCalendar` tells with `onPeriod` which months are shown.
 - `ResourceLoad` from `@lozema/react/resource-load`: how much work each person has by day, week or month against the time there is, alone or below the `GanttChart` of the same tasks, where both scroll together. Too much is said in words, days off count as no time, and a task that falls wholly into a holiday is named. `loadOf` gives the same numbers to code.

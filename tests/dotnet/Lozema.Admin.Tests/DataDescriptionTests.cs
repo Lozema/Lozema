@@ -152,8 +152,11 @@ public sealed class DataDescriptionTests(AdminServer server)
         foreach (var type in types)
         {
             text.Append("export interface ").Append(type.Name).Append(" {\n");
-            foreach (var (name, one) in web.GetJsonSchemaAsNode(type)["properties"]!.AsObject())
-                text.Append("  ").Append(name).Append(": ").Append(TypeOf(one!, types)).Append(";\n");
+            var schema = web.GetJsonSchemaAsNode(type);
+            /* A server may leave out what is empty. */
+            var always = schema["required"]!.AsArray().Select(one => (string)one!).ToHashSet(StringComparer.Ordinal);
+            foreach (var (name, one) in schema["properties"]!.AsObject())
+                text.Append("  ").Append(name).Append(always.Contains(name) ? ": " : "?: ").Append(TypeOf(one!, types)).Append(";\n");
             text.Append("}\n");
         }
         return text.ToString();

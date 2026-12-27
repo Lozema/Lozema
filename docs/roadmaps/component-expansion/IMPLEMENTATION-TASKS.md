@@ -757,13 +757,13 @@
 - **Solution:** First a written decision with a trial: read what C# defines already and give it as one versioned JSON, before anything new is invented.
 - **Release:** 1.4. **Priority:** P1
 - **Depends on:** nothing
-- **Where:** `src/Lozema.Bridge/forms`, `src/Lozema.Modules`
+- **Where:** `src/Lozema.AspNetCore/descriptions/DescribedData.cs`, `src/Lozema.Bridge/descriptions/DataDescriptions.cs`, `src/Lozema.React/description/types.ts`
 - **Accepted when:**
   - No field is described twice
   - A field that a person may not read is absent and not hidden
   - The types for TypeScript are made by a program
   - The owner has agreed to the decision
-- **State:** Planned
+- **State:** In progress
 - **Evidence:** none yet
 
 <a id="cx-51"></a>
@@ -775,14 +775,14 @@
 - **Solution:** Draws the existing fields from the description. Any field can be replaced by the page.
 - **Release:** 1.4. **Priority:** P1
 - **Depends on:** [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-09](IMPLEMENTATION-TASKS.md#cx-09)
-- **Where:** `src/Lozema.React/forms/FormSection.tsx`, `src/Lozema.React/fields/Field.tsx`
+- **Where:** `src/Lozema.React/smart-form/SmartForm.tsx`, `src/Lozema.React/smart-form/useSmartForm.ts`, `src/Lozema.AspNetCore/descriptions/FormChecks.cs`, `src/Lozema.React/forms/FormSection.tsx`, `src/Lozema.React/fields/Field.tsx`
 - **Elements:** Smart Field, Smart Form
 - **Accepted when:**
   - Checks of the server and of the page agree
   - One replaced field needs no other change
   - It looks like a form written by hand
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** In progress
+- **Evidence:** `tests/description/cases.json`: 17 kinds of values, found the same in `checks.test.ts` and `FormChecksTests.cs`; `tests/browser/smart-form.test.ts`: sections and limits, errors with the way to the field, an own control, reading only, a newer server, 320 pixels
 
 <a id="cx-52"></a>
 

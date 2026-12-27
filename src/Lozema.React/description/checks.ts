@@ -18,13 +18,13 @@ const look = ({ kind, required, longest, least, most, decimals }: DescribedField
   const isText = typeof value === 'string';
   if (kind === 'number') {
     if (typeof value !== 'number' || !Number.isFinite(value)) return ['notNumber'];
-    if (decimals !== null && Number(value.toFixed(decimals)) !== value) return ['tooManyDecimals', decimals];
-    if (least !== null && value < least) return ['tooSmall', least];
-    return most !== null && value > most ? ['tooLarge', most] : null;
+    if (typeof decimals === 'number' && Number(value.toFixed(decimals)) !== value) return ['tooManyDecimals', decimals];
+    if (typeof least === 'number' && value < least) return ['tooSmall', least];
+    return typeof most === 'number' && value > most ? ['tooLarge', most] : null;
   }
   if (kind === 'date') return isText && isDay(value) ? null : ['notDate'];
   if (kind === 'moment') return isText && isMoment(value) ? null : ['notDate'];
-  return isText && longest !== null && value.length > longest ? ['tooLong', longest] : null;
+  return isText && typeof longest === 'number' && value.length > longest ? ['tooLong', longest] : null;
 };
 
 /** What stands in the way of saving, one problem for each field at most, in the order of the form. Rules that need the database stay with the server. */

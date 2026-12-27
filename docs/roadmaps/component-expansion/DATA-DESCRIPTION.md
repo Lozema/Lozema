@@ -23,7 +23,7 @@ The server reads the classes marked with `FormScript` and `ColumnsScript` and gi
 
 ## What the trial showed
 
-`src/Lozema.Bridge/descriptions`, tested in `DataDescriptionTests`, with a form for the test and the real form and list of the texts of the application:
+`src/Lozema.Bridge/descriptions` reads the classes, and `src/Lozema.AspNetCore/descriptions` holds the JSON, which knows nothing of the admin framework. Both are tested in `DataDescriptionTests`, with a form for the test and the real form and list of the texts of the application:
 
 - The form and the list came out without a line added to their classes, in Arabic and in English.
 - A field that the person may not read is absent from the answer. One that they may not change is marked as read-only.

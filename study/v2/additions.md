@@ -7,8 +7,8 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | Inventory | Entries | Built or different on purpose |
 | --- | --- | --- |
 | First | 172 | 172 |
-| Second | 56 | 56 |
-| Together, none counted twice | 228 | 228 |
+| Second | 57 | 57 |
+| Together, none counted twice | 229 | 229 |
 
 | Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -68,6 +68,7 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | **LZ-ADD-54** Resource load<br>حمل العمل على الأشخاص | Recommended | Built | The work of each person by day, week or month against the time there is, below the Gantt chart on the same scrolling days or alone. Too much is said in words with the number of days, days off count as no time, and a task that falls wholly into a holiday is named | LZ-ADD-12 shows when tasks run and not who does them, and LZ-ADD-11 plans events by the hour | [resource-load](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/resource-load) | – |
 | **LZ-ADD-55** Date strip<br>شريط الأيام | Recommended | Built | Days in one row for one day, several or a period, as many as there is room for, with the arrow keys, special days and closed days of the calendar | LZ-DAT-01 needs the place of a whole month, and a field hides the days behind a button | [calendar-parts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/calendar-parts) | – |
 | **LZ-ADD-56** Calendar card<br>بطاقة تقويم | Recommended | Built | A month in a card for a dashboard: a mark on each day that has events with their number in words, and the events of the chosen day beside or below it. It asks for one month at a time | The calendar of events is a whole page with hours, too much for a part of a dashboard | [calendar-parts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/calendar-parts) | – |
+| **LZ-ADD-57** Smart form<br>نموذج ذكي | Recommended | Built | A form drawn from what the server says about it for one person: sections, names, limits and rights, with the same checks in the page and on the server, and own controls in place of single fields | LZ-FRM-03 is the form that the admin framework draws, and only there | [smart-form](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/smart-form) | – |
 
 ## What is missing
 

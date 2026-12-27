@@ -67,6 +67,7 @@ export const additions = [
   add(54, 'Resource load', 'Lozema.React/resource-load', 'whole', 'over no-day tasks loading empty', 'The work of each person by day, week or month against the time there is, below the Gantt chart on the same scrolling days or alone. Too much is said in words with the number of days, days off count as no time, and a task that falls wholly into a holiday is named', 'LZ-ADD-12 shows when tasks run and not who does them, and LZ-ADD-11 plans events by the hour'),
   add(55, 'Date strip', 'Lozema.React/calendar-parts', 'whole', 'closed', 'Days in one row for one day, several or a period, as many as there is room for, with the arrow keys, special days and closed days of the calendar', 'LZ-DAT-01 needs the place of a whole month, and a field hides the days behind a button'),
   add(56, 'Calendar card', 'Lozema.React/calendar-parts', 'whole', 'events none busy', 'A month in a card for a dashboard: a mark on each day that has events with their number in words, and the events of the chosen day beside or below it. It asks for one month at a time', 'The calendar of events is a whole page with hours, too much for a part of a dashboard'),
+  add(57, 'Smart form', 'Lozema.React/smart-form', 'whole', 'errors read-only replaced', 'A form drawn from what the server says about it for one person: sections, names, limits and rights, with the same checks in the page and on the server, and own controls in place of single fields', 'LZ-FRM-03 is the form that the admin framework draws, and only there'),
 ];
 
 /** Which of them have no counterpart in the administration framework, by id, each with a reason of its own in Arabic and English. All others need an example for the framework or for C#. */
@@ -80,6 +81,7 @@ export const withoutCounterpart = {
   'LZ-ADD-54': ['ليس في الإطار المجاني عرض لحمل الأشخاص. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no view of the load of people. The component is used as in the React example.'],
   'LZ-ADD-55': ['ليس في الإطار المجاني أيام في صف واحد. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no days in one row. The component is used as in the React example.'],
   'LZ-ADD-56': ['ليس في الإطار المجاني بطاقة تقويم. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no calendar card. The component is used as in the React example.'],
+  'LZ-ADD-57': ['نموذج الإطار يقرأ التعريف نفسه ويرسمه في صفحاته. هذا المكوّن لصفحات React.', 'The form of the framework reads the same definition and draws it in its own pages. This one is for React pages.'],
   'LZ-ADD-31': ['نافذة الإطار تتحرك ولها مقاسها، وهي للنماذج التي يبنيها. هذا المكوّن لمحتوى صفحات React.', 'The dialog of the framework moves by itself and holds the forms that the framework makes. This one is for the content of React pages.'],
   'LZ-ADD-32': ['ليس في الإطار المجاني رسوم. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no charts. The component is used as in the React example.'],
   'LZ-ADD-34': ['ليس في الإطار المجاني رسوم. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no charts. The component is used as in the React example.'],

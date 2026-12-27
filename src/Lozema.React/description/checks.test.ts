@@ -3,7 +3,7 @@ import cases from '../../../tests/description/cases.json';
 import { formProblems } from './checks';
 import type { DescribedField } from './types';
 
-const plain: DescribedField = { name: 'it', label: 'It', kind: 'text', hint: null, section: null, required: false, readOnly: false, longest: null, least: null, most: null, decimals: null, sortable: false, width: null, format: null, editor: null, editorOptions: null };
+const plain: DescribedField = { name: 'it', label: 'It', kind: 'text' };
 
 /* FormChecksTests.cs runs the same cases on the server. */
 test.each(cases)('$what', ({ field, values, problem, limit }) => {

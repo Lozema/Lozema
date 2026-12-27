@@ -1614,5 +1614,29 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-57",
+  "en": "Smart form",
+  "ar": "نموذج ذكي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The server knows the fields, their limits and the rights already, and the author of a React page writes all of it again",
+  "required": {
+   "purpose": "A form drawn from what the server says about it for one person: sections, names, limits and rights, with the same checks in the page and on the server, and own controls in place of single fields",
+   "shows": [
+    "errors",
+    "read-only",
+    "replaced"
+   ]
+  },
+  "near": "LZ-FRM-03 is the form that the admin framework draws, and only there",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-form"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

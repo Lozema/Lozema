@@ -96,6 +96,7 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/work-dialog` | A dialog that people move, resize and fill the screen with | `@lozema/core/work-dialog.css` |
 | `@lozema/react/record-marks` | Draft, locked, flagged, favorite and the states of your module, the same in every place | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | Charts for reports: columns and lines with two axes and goals, a waterfall, values against their targets, and points and bubbles | `@lozema/core/charts.css`, `@lozema/core/business-charts.css` |
+| `@lozema/react/smart-form` | `SmartForm` draws a form from what the server says about it, and `useSmartForm` keeps and checks its values | - |
 | `@lozema/react/calendar-parts` | Days in one row, and a month in a card with the events of the chosen day | `@lozema/core/calendar-parts.css` |
 | `@lozema/react/planning` | Scheduler and Gantt chart. `@lozema/react/scheduler` and `@lozema/react/gantt` hold one of the two alone | `@lozema/core/planning.css` |
 | `@lozema/react/resource-load` | The work of people by day, below the Gantt chart or alone | `@lozema/core/resource-load.css` |

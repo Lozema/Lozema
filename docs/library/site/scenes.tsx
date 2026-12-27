@@ -38,6 +38,7 @@ import * as Marks from '@lozema/react/record-marks';
 import * as Messages from '@lozema/react/messages';
 import * as Reports from '@lozema/react/business-charts';
 import * as Frames from '@lozema/react/chart-frame';
+import * as Smart from '@lozema/react/smart-form';
 import * as Micro from '@lozema/react/microcharts';
 import * as Trees from '@lozema/react/work-tree';
 import * as Notices from '@lozema/react/notice-list';
@@ -2032,3 +2033,53 @@ export const ExplorerDivided = (({ t }) => <ExplorerScene t={t} start={{ split: 
 export const ExplorerInstead = (({ t }) => <ExplorerScene t={t} start={{ measure: 'average', by: 'city', kind: 'donut' }} />) satisfies Sample;
 export const ExplorerWaiting = (({ t }) => <ExplorerScene t={t} start={{}} load={() => new Promise(() => {})} />) satisfies Sample;
 export const ExplorerFailed = (({ t }) => <ExplorerScene t={t} start={{}} load={() => Promise.reject(new Error('offline'))} />) satisfies Sample;
+
+export const SmartFormErrors = (({ t }) => {
+  const [values, setValues] = useState<Smart.FormValues>({ Name: '', Price: -5, Code: 'CH-1042' });
+  return (
+    <Smart.SmartForm
+      description={{ version: 1, key: 'Shop.Product', fields: [
+        { name: 'Name', label: t('الاسم', 'Name'), kind: 'text', required: true },
+        { name: 'Price', label: t('السعر', 'Price'), kind: 'number', least: 0 },
+        { name: 'Code', label: t('الرمز', 'Code'), kind: 'text' },
+      ] }}
+      values={values}
+      onChange={(name, value) => setValues({ ...values, [name]: value })}
+      errors={{ Name: t('هذا الحقل مطلوب', 'This field is required'), Price: t('أقل قيمة مسموحة هي 0', 'The smallest allowed value is 0'), Code: t('هذا الرمز لمنتج آخر', 'Another product has this code') }}
+    />
+  );
+}) satisfies Sample;
+
+export const SmartFormRead = (({ t }) => (
+  <Smart.SmartForm
+    readOnly
+    description={{ version: 1, key: 'Shop.Product', fields: [
+      { name: 'Name', label: t('الاسم', 'Name'), kind: 'text', required: true },
+      { name: 'City', label: t('المخزن', 'Warehouse'), kind: 'choice' },
+      { name: 'Price', label: t('السعر', 'Price'), kind: 'number', decimals: 2 },
+      { name: 'Since', label: t('يُباع منذ', 'Sold since'), kind: 'date' },
+      { name: 'Online', label: t('يظهر في المتجر', 'Shown in the shop'), kind: 'yesNo' },
+      { name: 'Text', label: t('الوصف', 'Description'), kind: 'longText' },
+    ] }}
+    values={{ Name: t('كرسي مكتب', 'Office chair'), City: 1, Price: 1350, Since: '2026-11-02', Online: true, Text: t('بذراعين، وارتفاعه يتغيّر.', 'With arms, and its height can be changed.') }}
+    choices={{ City: [{ value: 1, text: t('الرياض', 'Riyadh') }, { value: 2, text: t('جدة', 'Jeddah') }] }}
+    onChange={nothing}
+  />
+)) satisfies Sample;
+
+export const SmartFormReplaced = (({ t }) => {
+  const [values, setValues] = useState<Smart.FormValues>({ Name: t('كرسي مكتب', 'Office chair'), Size: 'm' });
+  return (
+    <Smart.SmartForm
+      description={{ version: 1, key: 'Shop.Product', fields: [
+        { name: 'Name', label: t('الاسم', 'Name'), kind: 'text', required: true },
+        { name: 'Size', label: t('المقاس', 'Size'), kind: 'other', editor: 'SizeEditor' },
+      ] }}
+      values={values}
+      onChange={(name, value) => setValues({ ...values, [name]: value })}
+      controls={{ Size: ({ field, value, onChange }) => <L.SegmentedControl label={field.label} value={String(value)} onChange={onChange} items={[{ value: 's', text: t('صغير', 'Small') }, { value: 'm', text: t('وسط', 'Medium') }, { value: 'l', text: t('كبير', 'Large') }]} /> }}
+    />
+  );
+}) satisfies Sample;
+
+export const SmartFormTooNew = (() => <Smart.SmartForm description={{ version: 2, key: 'Shop.Product', fields: [] }} values={{}} onChange={nothing} />) satisfies Sample;
