@@ -61,7 +61,7 @@ export const tasks = [
     accept: ['A column copied from Excel with 5,000 codes is answered without a frozen page', 'Codes with Arabic digits, spaces and leading zeros are found', 'Double and unknown codes are named and can be copied', 'A code that the person may not see is reported as unknown', 'All chosen records can be looked through and removed', 'The whole way works with the keyboard', 'A list of 200,000 records opens as fast as before'],
   }),
   task('CX-07', 'TreeView', '1.1', 'P2', '4.4', {
-    state: 'built', evidence: ['`tests/browser/work-tree.test.ts`: moves by mouse, finger, keyboard and menu, a refused move, choosing with branches that are not loaded, 10,000 open nodes', '`src/Lozema.React/work-tree/branches.test.ts`'],
+    state: 'merged', pulls: [391], evidence: ['`tests/browser/work-tree.test.ts`: moves by mouse, finger, keyboard and menu, a refused move, choosing with branches that are not loaded, 10,000 open nodes', '`src/Lozema.React/work-tree/branches.test.ts`'],
     files: ['src/Lozema.React/advanced-data/records/TreeView.tsx', 'src/Lozema.React/advanced-data/records/nodes.ts', 'src/Lozema.React/shared/drag.ts'],
     have: 'Keyboard with typing ahead, and a branch that is loaded when it opens, with an error and another try.',
     missing: 'Moving a node to another parent. Choosing several, with the state of a parent. Open and close all. Drawing thousands of nodes.',
@@ -69,7 +69,7 @@ export const tasks = [
     accept: ['A node cannot be moved into itself or below itself', 'A refused move goes back and says why', 'Each move works without a mouse', 'A parent shows when only some below it are chosen, also when they are not loaded yet', '10,000 open nodes scroll without a stop', 'Rights decide for each node, and the server decides again'],
   }),
   task('CX-08', 'TreeGrid', '1.1', 'P2', '4.4', {
-    depends: ['CX-07'], state: 'built', evidence: ['`tests/browser/load-tree.test.ts`: 100,000 records with one request, each branch with one more, a long branch in parts, a branch that fails, a search with the rows above, moving with the pointer, the menu and the keys, a refusal, choosing a branch', '`TreeTests.cs`: one branch of 100,000 rows in PostgreSQL, places between two rows, circles, a missing parent, too many levels, two people, a person without the right', '`tests/app/categories.test.ts` and `SalesTests.cs`: the page of categories as before, now on the shared check', 'A row that is dragged on a phone would fight with its menu, so there the menu moves it'], files: ['src/Lozema.Bridge/rows/load-tree.ts', 'src/Lozema.Bridge/trees/TreeRows.cs', 'src/Lozema.Bridge/rows/local-tree.ts', 'src/Lozema.Bridge/rows/tree.ts'],
+    depends: ['CX-07'], state: 'merged', pulls: [391], evidence: ['`tests/browser/load-tree.test.ts`: 100,000 records with one request, each branch with one more, a long branch in parts, a branch that fails, a search with the rows above, moving with the pointer, the menu and the keys, a refusal, choosing a branch', '`TreeTests.cs`: one branch of 100,000 rows in PostgreSQL, places between two rows, circles, a missing parent, too many levels, two people, a person without the right', '`tests/app/categories.test.ts` and `SalesTests.cs`: the page of categories as before, now on the shared check', 'A row that is dragged on a phone would fight with its menu, so there the menu moves it'], files: ['src/Lozema.Bridge/rows/load-tree.ts', 'src/Lozema.Bridge/trees/TreeRows.cs', 'src/Lozema.Bridge/rows/local-tree.ts', 'src/Lozema.Bridge/rows/tree.ts'],
     have: 'All rows held in the page, search with the rows above and below, open and close all, keyboard, levels for screen readers.',
     missing: 'Loading a branch when it opens. Moving rows. Choosing a row with those below it.',
     solution: 'A second way beside `holdTree`: `loadTree`, which asks a service for one parent at a time. Moving and choosing use the rules of CX-07. A C# base handler for "children of" and "move", with a check against circles.',
@@ -90,7 +90,7 @@ export const tasks = [
     accept: ['A mark is never only a color: it has an icon and words', 'A flag is kept for the person, and a failed one goes back', 'The same mark stands in a list, a card, a page header and the record picker', 'A list can be filtered by favorites', 'A person cannot mark a record that they may not open', 'Who holds a lock is shown only to those who may see the person'],
   }),
   task('CX-11', 'NotificationCenter', '1.1', 'P2', '4.7', {
-    state: 'built', evidence: ['`tests/browser/notice-list.test.ts`: groups and their numbers, importance, one decision for two presses, a reason, a refusal, somebody who was faster, notices without the new fields, a phone', '`tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`: the bell decides with every check of the page'],
+    state: 'merged', pulls: [391], evidence: ['`tests/browser/notice-list.test.ts`: groups and their numbers, importance, one decision for two presses, a reason, a refusal, somebody who was faster, notices without the new fields, a phone', '`tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`: the bell decides with every check of the page'],
     depends: ['CX-01'], files: ['src/Lozema.React/shell/AppShell.tsx', 'src/Lozema.React/notice-list/NoticeList.tsx', 'src/Lozema.Core/components/notice-list/notice-list.css', 'examples/Lozema.Admin/Modules/Notices', 'examples/Lozema.Admin/Modules/Approvals'],
     have: 'The latest notices behind the bell, read and unread, all as read, a page with all of them, a link to the record, approvals on a page of their own.',
     missing: 'Groups, importance, buttons inside a notice such as approve and reject.',
@@ -105,7 +105,7 @@ export const tasks = [
     accept: ['The title can never be moved out of the window, also after the window shrinks', 'Moving and resizing work with the keyboard and are read out', 'The start edge is the right one in Arabic', 'Full screen and back keeps what was typed and the focus', 'The question about unsaved work comes from every way of closing', 'Dialog is unchanged'],
   }),
   task('CX-13', 'RichTextEditor', '1.1', 'P2', '4.10', {
-    state: 'built', evidence: ['`tests/browser/rich-text-pictures.test.ts`: a picture by choosing, pasting and dropping, its description, a failed one, another record, keys, undo, chosen tools, alignment, a phone', '`tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: what the editor writes passes the server unchanged'],
+    state: 'merged', pulls: [391], evidence: ['`tests/browser/rich-text-pictures.test.ts`: a picture by choosing, pasting and dropping, its description, a failed one, another record, keys, undo, chosen tools, alignment, a phone', '`tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: what the editor writes passes the server unchanged'],
     depends: ['CX-14'], files: ['src/Lozema.React/rich-text/RichTextEditor.tsx', 'src/Lozema.React/rich-text/extensions.ts', 'src/Lozema.React/rich-text/direction.ts', 'src/Lozema.React/rich-text/pictures.ts', 'src/Lozema.React/rich-text/picture-types.ts', 'src/Lozema.React/rich-text-pictures/PicturePanel.tsx'],
     have: 'Headings, bold, italic, lists, links, tables, placeholders, direction of each paragraph, a list of what is allowed.',
     missing: 'Images with upload, size, place and description. Paragraph alignment. A toolbar that the page chooses.',
@@ -113,7 +113,7 @@ export const tasks = [
     accept: ['An image cannot be saved without a description or the mark "decoration"', 'Pasted and dropped images go the same way, and none is stored inside the text', 'A failed upload can be tried again or removed', 'Arabic and English paragraphs keep their direction after saving', 'A text without images loads no more code than before', 'What the editor writes passes the cleaner of the server unchanged'],
   }),
   task('CX-14', 'RichText on the server', '1.1', 'P2', '4.10', {
-    state: 'built', evidence: ['`tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: attacks from public lists, pictures from elsewhere, and the lists of editor and server compared both ways', '`tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`: a description shows only pictures of its own task, and only to those who see it'],
+    state: 'merged', pulls: [391], evidence: ['`tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: attacks from public lists, pictures from elsewhere, and the lists of editor and server compared both ways', '`tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`: a description shows only pictures of its own task, and only to those who see it'],
     files: ['src/Lozema.AspNetCore/rich-text/RichText.cs', 'src/Lozema.React/rich-text/allowed.ts', 'src/Lozema.AspNetCore/files/LozemaFiles.cs'],
     have: 'The cleaner of formatted text (SEC-09) with the same list as the editor, inside the example application. File storage with rights.',
     missing: 'Images in the list of what is allowed. The cleaner in a package that a module can use.',
@@ -144,7 +144,7 @@ export const tasks = [
     accept: ['Groups have a shape as well as a color', 'Each point can be reached with the keyboard, in the order of the horizontal axis', 'Points that lie on each other can all be read', '1,000 points are drawn in less than 200 ms on the test machine'],
   }),
   task('CX-18', 'ChartFrame', '1.1', 'P2', '4.11', {
-    state: 'built', evidence: ['`tests/browser/chart-frame.test.ts`: the table of ten kinds of chart, steps in and out with the focus, the whole screen with the same chart, Back of the browser, a finger'],
+    state: 'merged', pulls: [391], evidence: ['`tests/browser/chart-frame.test.ts`: the table of ten kinds of chart, steps in and out with the focus, the whole screen with the same chart, Back of the browser, a finger'],
     depends: ['CX-15'], files: ['src/Lozema.React/charts/ChartTable.tsx', 'src/Lozema.React/charts/ChartLegend.tsx', 'src/Lozema.React/special-charts/TreeMap.tsx'],
     have: 'A table for each chart, and a legend that hides series.',
     missing: 'One frame with a switch between chart and table, full screen, and going into a value and back.',
@@ -152,7 +152,7 @@ export const tasks = [
     accept: ['Every chart of the library works in it', 'Escape leaves the full screen, and the focus returns to the button', 'Each step in and out is read out, and Back of the browser works when the page keeps the path in the address', 'Going in works with a finger and with the keyboard'],
   }),
   task('CX-19', 'Microcharts', '1.1', 'P2', '4.11', {
-    state: 'built', evidence: ['`tests/browser/microcharts.test.ts`: the words of each, the height of a compact row, the same picture from React and in the grid of the framework, 100 rows with and without'],
+    state: 'merged', pulls: [391], evidence: ['`tests/browser/microcharts.test.ts`: the words of each, the height of a compact row, the same picture from React and in the grid of the framework, 100 rows with and without'],
     depends: ['CX-16'], files: ['src/Lozema.React/charts/figures.tsx', 'src/Lozema.React/advanced-data/wholes.tsx', 'src/Lozema.React/content/StatusTracker.tsx'],
     have: 'Sparkline as line and columns, Meter, ShareBar, RankedList.',
     missing: 'Small bullet, difference, part of a whole and process, for a table cell. A target in the Sparkline.',
