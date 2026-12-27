@@ -20,6 +20,7 @@ const files = {
     GroupingBar: ['Modules/Shared/ListTools.tsx'],
     QueryBar: ['Modules/Shared/conditions.ts'],
     InlineEdit: ['Modules/Sales/Products/writePrices.ts'],
+    MarkToggle: ['Modules/Sales/Products/ProductMarks.tsx'],
     RecordPanel: ['Modules/Sales/Orders/OrderBeside.tsx'],
     SessionNotice: ['Modules/Administration/Account/sessionNotice.tsx'],
   },
