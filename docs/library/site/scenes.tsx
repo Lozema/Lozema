@@ -38,6 +38,7 @@ import * as Marks from '@lozema/react/record-marks';
 import * as Messages from '@lozema/react/messages';
 import * as Reports from '@lozema/react/business-charts';
 import * as Frames from '@lozema/react/chart-frame';
+import * as Cards from '@lozema/react/configurable-card';
 import * as Graph from '@lozema/react/smart-chart';
 import * as Data from '@lozema/react/smart-data';
 import * as Smart from '@lozema/react/smart-form';
@@ -2166,3 +2167,30 @@ export const SmartChartMoney = (({ t }) => <ChartScene t={t} value={{ measure: '
 export const SmartChartTime = (({ t }) => <ChartScene t={t} value={{ measure: 'sum:Stock', by: 'Since:month', split: 'State', kind: null }} />) satisfies Sample;
 export const SmartChartFailed = (({ t }) => <ChartScene t={t} load={() => Promise.reject(new Error('offline'))} />) satisfies Sample;
 export const SmartChartLevels = (({ t }) => <><ChartScene t={t} level={2} /><ChartScene t={t} level={3} /></>) satisfies Sample;
+
+export const ConfigurableCardTable = (({ t }) => (
+  <Cards.ConfigurableCard card={{
+    kind: 'table', title: t('أقل المنتجات مخزونًا', 'Lowest stock'), columns: [{ title: t('المنتج', 'Product') }, { title: t('القطع', 'Pieces'), kind: 'number' }, { title: t('السعر', 'Price'), kind: 'number', currency: 'SAR' }, { title: t('آخر توريد', 'Last delivery'), kind: 'date' }],
+    rows: [{ cells: [t('كرسي مكتب', 'Office chair'), 3, 420, '2026-12-01'], href: '#chair' }, { cells: [t('مصباح', 'Lamp'), 5, 95.5, null], href: '#lamp' }],
+  }} />
+)) satisfies Sample;
+export const ConfigurableCardChart = (({ t }) => (
+  <Cards.ConfigurableCard card={{
+    kind: 'chart', look: 'columns', title: t('طلبات الأسبوع', 'Orders of the week'), summary: t('أكثرها يوم الثلاثاء.', 'Most of them on Tuesday.'), axis: t('اليوم', 'Day'),
+    categories: [t('الأحد', 'Sunday'), t('الاثنين', 'Monday'), t('الثلاثاء', 'Tuesday')], series: [{ name: t('طلبات', 'Orders'), values: [12, 9, 21] }],
+  }} />
+)) satisfies Sample;
+export const ConfigurableCardCalendar = (({ t }) => (
+  <Cards.ConfigurableCard card={{ kind: 'calendar', title: t('مواعيد التوصيل', 'Deliveries'), day: '2026-12-22', events: [{ title: t('توصيل الطلب 1042', 'Deliver order 1042'), start: '2026-12-22T09:00:00Z', tone: 'info' }, { title: t('جرد المخزن', 'Stock count'), start: '2026-12-24', end: '2026-12-25', tone: 'warning' }] }} />
+)) satisfies Sample;
+export const ConfigurableCardTimeline = (({ t }) => (
+  <Cards.ConfigurableCard card={{ kind: 'timeline', title: t('آخر ما حدث', 'What happened last'), entries: [{ time: '2026-12-22T09:00:00Z', text: t('شُحن الطلب 1042', 'Order 1042 was shipped'), actor: t('سارة', 'Sara') }, { time: '2026-12-21T15:30:00Z', text: t('أُضيف منتج جديد', 'A product was added') }] }} />
+)) satisfies Sample;
+export const ConfigurableCardEmpty = (({ t }) => <Cards.ConfigurableCard card={{ kind: 'list', title: t('طلبات متأخرة', 'Late orders'), items: [] }} />) satisfies Sample;
+export const ConfigurableCardError = (({ t }) => (
+  <div className="lz-cards">
+    <Cards.ConfigurableCard card={{ kind: 'list', title: t('طلبات متأخرة', 'Late orders'), items: [{ title: '1042' }, { name: '1038' }] }} />
+    <Cards.ConfigurableCard card={{ kind: 'list', title: t('طلبات جديدة', 'New orders'), items: [{ title: '1050', href: 'javascript:void 0' }] }} />
+  </div>
+)) satisfies Sample;
+export const ConfigurableCardLevels = (({ t }) => <div className="lz-cards">{([2, 3, 4] as const).map(level => <Cards.ConfigurableCard key={level} level={level} card={{ kind: 'list', title: t('طلبات جديدة', 'New orders'), items: [{ title: '1050' }] }} />)}</div>) satisfies Sample;

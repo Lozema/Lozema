@@ -1712,5 +1712,32 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-61",
+  "en": "Configurable card",
+  "ar": "بطاقة قابلة للضبط",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Every module wants a place on the dashboard, and without a shared description each brings markup and scripts of its own",
+  "required": {
+   "purpose": "A card from JSON for a dashboard that others add to: a fixed set of kinds, without scripts or markup, checked before it is drawn, with a fault shown in its own card only. A module adds one in C# without a script",
+   "shows": [
+    "table",
+    "chart",
+    "calendar",
+    "timeline",
+    "empty",
+    "error"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/configurable-card"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

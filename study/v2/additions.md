@@ -7,8 +7,8 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | Inventory | Entries | Built or different on purpose |
 | --- | --- | --- |
 | First | 172 | 172 |
-| Second | 60 | 60 |
-| Together, none counted twice | 232 | 232 |
+| Second | 61 | 61 |
+| Together, none counted twice | 233 | 233 |
 
 | Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -72,6 +72,7 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | **LZ-ADD-58** Smart table<br>جدول ذكي | Recommended | Built | A whole list page from what the server says about it for one person: columns with names, formats and order, filters, saved views, choice of columns and pages, all kept in the address when wanted. A late answer is never shown | The grid of the framework does this only inside the framework, and LZ-LST-01 gets everything from the page | [smart-data](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/smart-data) | – |
 | **LZ-ADD-59** Smart list<br>قائمة ذكية | Recommended | Built | The records of the smart table as a list for a narrow place: title, lines and value taken from the same description, with the same filters, order and pages | An ordinary list gets its items ready made and asks the server for nothing | [smart-data](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/smart-data) | – |
 | **LZ-ADD-60** Smart chart<br>رسم ذكي | Recommended | Built | A chart of the records in a smart table. What can be counted, by what, the currency and the digits come from the server, the filters of the table count for it too, and the server refuses a question that it did not offer | LZ-ADD-53 gets its measures, names and formats from code in the page | [smart-chart](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/smart-chart) | – |
+| **LZ-ADD-61** Configurable card<br>بطاقة قابلة للضبط | Recommended | Built | A card from JSON for a dashboard that others add to: a fixed set of kinds, without scripts or markup, checked before it is drawn, with a fault shown in its own card only. A module adds one in C# without a script | – | [configurable-card](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/configurable-card) | – |
 
 ## What is missing
 

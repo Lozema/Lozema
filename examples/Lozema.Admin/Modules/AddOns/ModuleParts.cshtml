@@ -4,7 +4,16 @@
     Layout = null;
     var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 }
-@foreach (var part in Model)
+@if (Model.Any(part => part.Card is not null))
+{
+  <div class="lz-cards">
+    @foreach (var part in Model.Where(part => part.Card is not null))
+    {
+      <div data-module-card="@part.Card" data-only="@(part.IsIsolated ? Url.Content($"~/m/{part.Module.Id}") : null)"></div>
+    }
+  </div>
+}
+@foreach (var part in Model.Where(part => part.Card is null))
 {
   var files = $"~/m/{part.Module.Id}/files/{part.Module.Version}/";
   <section class="host-card host-fields" data-module="@(part.Frame is null ? Url.Content($"~/m/{part.Module.Id}") : null)" data-scripts="@string.Join(' ', (part.Reply?.Scripts ?? []).Select(script => Url.Content(files + script)))" data-styles="@string.Join(' ', (part.Reply?.Styles ?? []).Select(style => Url.Content(files + style)))" data-failed="@AddOnTexts.Failed.ToString(Texts)">

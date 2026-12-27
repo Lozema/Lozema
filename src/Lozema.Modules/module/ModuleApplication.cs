@@ -19,7 +19,7 @@ public sealed class ModuleApplication
         this.module = module;
         parts = new();
         module.Configure(parts);
-        Registration = new(Entries(parts.Pages), Entries(parts.Actions), Entries(parts.Parts), [.. parts.Events.Select(one => one.Name).Distinct()]);
+        Registration = new(Entries(parts.Pages), Entries(parts.Actions), [.. parts.Parts.Select(one => new ModuleEntry(one.Key, one.Value.Right) { IsCard = parts.Cards.Contains(one.Key) })], [.. parts.Events.Select(one => one.Name).Distinct()]);
         parts.Problems.AddRange(Registration.Problems(manifest));
         if (parts.Problems.Count > 0)
             throw new ModulePackageException(parts.Problems);
@@ -49,7 +49,7 @@ public sealed class ModuleApplication
             case ModuleCallKind.Page:
                 return Drawn(await Found(parts.Pages)(call.Request, context, cancellationToken).ConfigureAwait(false));
             case ModuleCallKind.Part:
-                return Drawn(await Found(parts.Parts)(call.Request, context, cancellationToken).ConfigureAwait(false));
+                return await Found(parts.Parts)(call.Request, context, cancellationToken).ConfigureAwait(false);
             case ModuleCallKind.Action:
                 var answer = await Found(parts.Actions)(call.Request, context, cancellationToken).ConfigureAwait(false);
                 return new() { Data = JsonSerializer.SerializeToElement(answer, answer?.GetType() ?? typeof(object), ModuleJson.Options) };
@@ -84,7 +84,8 @@ public sealed class ModuleApplication
     {
         public Dictionary<string, (string? Right, ModuleViewHandler Handler)> Pages { get; } = [];
         public Dictionary<string, (string? Right, ModuleActionHandler Handler)> Actions { get; } = [];
-        public Dictionary<string, (string? Right, ModuleViewHandler Handler)> Parts { get; } = [];
+        public Dictionary<string, (string? Right, Func<ModuleRequest, IModuleContext, CancellationToken, Task<ModuleReply>> Handler)> Parts { get; } = [];
+        public HashSet<string> Cards { get; } = [];
         public List<(string Name, ModuleEventListener Hear)> Events { get; } = [];
         public List<string> Problems { get; } = [];
 
@@ -92,7 +93,18 @@ public sealed class ModuleApplication
 
         public IModuleBuilder Action(string name, string? right, ModuleActionHandler run) => Add(Actions, "action", name, right, run);
 
-        public IModuleBuilder Part(string place, string name, string? right, ModuleViewHandler draw) => Add(Parts, "part", $"{place}/{name}", right, draw);
+        public IModuleBuilder Part(string place, string name, string? right, ModuleViewHandler draw) =>
+            Add(Parts, "part", $"{place}/{name}", right, async (request, context, cancellationToken) => Drawn(await draw(request, context, cancellationToken).ConfigureAwait(false)));
+
+        public IModuleBuilder Card(string place, string name, string? right, ModuleCardHandler fill)
+        {
+            Cards.Add($"{place}/{name}");
+            return Add(Parts, "part", $"{place}/{name}", right, async (request, context, cancellationToken) =>
+            {
+                var card = await fill(request, context, cancellationToken).ConfigureAwait(false);
+                return new() { Title = card.Title, Card = JsonSerializer.SerializeToElement(card, ModuleJson.Options) };
+            });
+        }
 
         public IModuleBuilder On(string eventName, ModuleEventListener hear)
         {

@@ -843,14 +843,14 @@
 - **Solution:** A fixed set of kinds: figure, list, table, chart, calendar, timeline. No scripts and no markup in the description.
 - **Release:** 1.4. **Priority:** P2
 - **Depends on:** [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-46](IMPLEMENTATION-TASKS.md#cx-46)
-- **Where:** `src/Lozema.React/content/Card.tsx`
+- **Where:** `src/Lozema.React/configurable-card/ConfigurableCard.tsx`, `src/Lozema.React/configurable-card/cards.ts`, `src/Lozema.Modules/module/ModuleCard.cs`, `examples/Lozema.Admin/Modules/AddOns/moduleCards.tsx`
 - **Elements:** Analytical Card, Card
 - **Accepted when:**
   - A faulty description shows an error in its card only
   - An address in it is checked
   - A module adds a card to the dashboard without React code
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/cards/cards.json`: C# writes and the page reads the same cards, and 19 faults are named by their place; `cards.test.ts`: only the web, email and phone become links, and a page can allow less; `tests/browser/configurable-card.test.ts`: all six kinds, a fault beside a good card, 320 pixels; `tests/app/modules.test.ts`: a module adds a card in C#, trusted and in a closed process
 
 ## 1.5 Components for AI
 

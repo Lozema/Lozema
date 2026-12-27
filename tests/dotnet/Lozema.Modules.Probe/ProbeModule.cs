@@ -36,6 +36,8 @@ public sealed class ProbeModule : LozemaModule
                 }
             })
             .Part(ModulePlaces.Home, "part", "See", (_, _, _) => Task.FromResult(new ModuleView("Probe part", $"<p>from the module</p>")))
+            .Card(ModulePlaces.Home, "card", "See", (_, _, _) => Task.FromResult<ModuleCard>(new FigureCard("Probe <b>card</b>", 5)))
+            .Card(ModulePlaces.Home, "broken-card", "See", (_, _, _) => throw new InvalidOperationException("inner detail"))
             .Part(ModulePlaces.Home, "broken", null, (_, _, _) => throw new InvalidOperationException("inner detail"))
             .On("core/administration.role/*", (happened, context, cancellationToken) => WriteAsync(context, $"{happened.Name} {happened.Read<CoreRecordEvent>().RecordId}", cancellationToken))
             .On("test.other/told", (happened, context, cancellationToken) => WriteAsync(context, "heard", cancellationToken));

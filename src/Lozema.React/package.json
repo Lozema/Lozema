@@ -66,6 +66,7 @@
     "./smart-form": { "types": "./smart-form/smart-form.ts", "default": "./dist/lozema-react-smart-form.js" },
     "./smart-data": { "types": "./smart-data/smart-data.ts", "default": "./dist/lozema-react-smart-data.js" },
     "./smart-chart": { "types": "./smart-chart/smart-chart.ts", "default": "./dist/lozema-react-smart-chart.js" },
+    "./configurable-card": { "types": "./configurable-card/configurable-card.ts", "default": "./dist/lozema-react-configurable-card.js" },
     "./record-marks": { "types": "./record-marks/record-marks.ts", "default": "./dist/lozema-react-record-marks.js" },
     "./business-charts": { "types": "./business-charts/business-charts.ts", "default": "./dist/lozema-react-business-charts.js" },
     "./tour": { "types": "./tour/tour.ts", "default": "./dist/lozema-react-tour.js" },

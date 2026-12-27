@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 7 |
+| Planned | 6 |
 | In progress | 5 |
-| Built, not merged | 7 |
+| Built, not merged | 8 |
 | Merged into develop | 31 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -75,7 +75,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 | [CX-52](IMPLEMENTATION-TASKS.md#cx-52) | SmartTable | In progress | - | `DataDescriptionTests`: order, filters, digits and the values of enumerations come from C#; `tests/browser/smart-data.test.ts`: columns and first order, search and pages, filters, saved views, a view with too much, late answers, the address, 320 pixels |
 | [CX-53](IMPLEMENTATION-TASKS.md#cx-53) | SmartList | In progress | - | `tests/browser/smart-data.test.ts`: the same description and data as the table, order from a menu, groups |
 | [CX-54](IMPLEMENTATION-TASKS.md#cx-54) | SmartChart | In progress | - | `DataDescriptionTests`: currency and measures come from C#; `tests/description/questions.json`: page and server allow the same questions; `tests/browser/smart-chart.test.ts`: what is offered, the numbers of the table also after a filter, currency and digits, months, a failure at 320 pixels |
-| [CX-55](IMPLEMENTATION-TASKS.md#cx-55) | ConfigurableCard | Planned | - | - |
+| [CX-55](IMPLEMENTATION-TASKS.md#cx-55) | ConfigurableCard | Built, not merged | - | `tests/cards/cards.json`: C# writes and the page reads the same cards, and 19 faults are named by their place; `cards.test.ts`: only the web, email and phone become links, and a page can allow less; `tests/browser/configurable-card.test.ts`: all six kinds, a fault beside a good card, 320 pixels; `tests/app/modules.test.ts`: a module adds a card in C#, trusted and in a closed process |
 
 ## 1.5 Components for AI
 

@@ -199,6 +199,10 @@ test('a package is refused, installed, used in both languages, and removed', asy
 
   await page.goto('/dashboard');
   await page.getByRole('heading', { name: 'آخر الإعلانات' }).waitFor();
+  /* A card that the module describes in C# and the application draws. */
+  const news = page.getByRole('region', { name: 'جديد الإعلانات' });
+  await news.getByText('نُشر إعلان:').first().waitFor();
+  expect(await news.getByRole('link', { name: 'جديد الإعلانات' }).getAttribute('href')).toBe('/m/example.announcements');
   await check(page, errors);
   await page.context().close();
 
@@ -368,6 +372,10 @@ test('a module that nobody trusts works in a closed frame and reaches nothing ou
   await page.goto('/dashboard');
   await page.getByRole('heading', { name: 'آخر الإعلانات' }).waitFor();
   await page.frameLocator('.host-parts iframe').getByText('عنوان').waitFor();
+  /* Its card is data, so it stands outside of the frame. Only its own pages can be links there. */
+  const news = page.getByRole('region', { name: 'جديد الإعلانات' });
+  await news.getByText('نُشر إعلان: عنوان').waitFor();
+  expect(await news.getByRole('link', { name: 'جديد الإعلانات' }).getAttribute('href')).toBe('/m/guest.announcements');
   /* By its own address it would look like the application. */
   await page.goto('/m/guest.announcements/frame/page/edit');
   expect(new URL(page.url()).pathname).toBe('/m/guest.announcements/edit');

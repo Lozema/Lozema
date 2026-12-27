@@ -311,7 +311,8 @@ export const tasks = [
     solution: 'ChartExplorer with the description in place of properties.', accept: ['Units and formats come from the description', 'Its table has the same numbers as SmartTable'],
   }),
   task('CX-55', 'ConfigurableCard', '1.4', 'P2', '5', {
-    depends: ['CX-50', 'CX-46'], files: ['src/Lozema.React/content/Card.tsx'], have: 'Card, KpiTile and charts.', missing: 'A card from JSON.',
+    state: 'built', evidence: ['`tests/cards/cards.json`: C# writes and the page reads the same cards, and 19 faults are named by their place', '`cards.test.ts`: only the web, email and phone become links, and a page can allow less', '`tests/browser/configurable-card.test.ts`: all six kinds, a fault beside a good card, 320 pixels', '`tests/app/modules.test.ts`: a module adds a card in C#, trusted and in a closed process'],
+    depends: ['CX-50', 'CX-46'], files: ['src/Lozema.React/configurable-card/ConfigurableCard.tsx', 'src/Lozema.React/configurable-card/cards.ts', 'src/Lozema.Modules/module/ModuleCard.cs', 'examples/Lozema.Admin/Modules/AddOns/moduleCards.tsx'], have: 'Card, KpiTile and charts.', missing: 'A card from JSON.',
     solution: 'A fixed set of kinds: figure, list, table, chart, calendar, timeline. No scripts and no markup in the description.',
     accept: ['A faulty description shows an error in its card only', 'An address in it is checked', 'A module adds a card to the dashboard without React code'],
   }),
