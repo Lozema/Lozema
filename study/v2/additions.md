@@ -7,8 +7,8 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | Inventory | Entries | Built or different on purpose |
 | --- | --- | --- |
 | First | 172 | 172 |
-| Second | 51 | 51 |
-| Together, none counted twice | 223 | 223 |
+| Second | 52 | 52 |
+| Together, none counted twice | 224 | 224 |
 
 | Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -63,6 +63,7 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | **LZ-ADD-37** Chart frame<br>إطار الرسم | Recommended | Built | One frame around every chart: the picture or its table, the whole screen with the focus coming back, and going into a value and out again | Each chart has a table below it, and only the tree map opens a group | [chart-frame](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/chart-frame) | – |
 | **LZ-ADD-50** Chart choice<br>الاختيار من الرسم | Recommended | Built | Values chosen in columns, lines, bars, bullets, donuts and shares by press, touch and key, one or several, kept when new values come, shown by a frame, a tick and by name, and turned into a condition for a list | LZ-ADD-37 goes into one value and back, and LZ-ADD-29 chooses in fields | [chart-choice](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/chart-choice) | – |
 | **LZ-ADD-51** Visual filter bar<br>فلاتر كرسوم | Recommended | Built | Filters above a list as small bars, lines and donuts with the numbers behind each value, a switch to fields and back that keeps every filter, one question to the server for each chart and change, and fields on a phone | LZ-ADD-29 has the same filters as fields only, and LZ-ADD-50 chooses in any chart | [visual-filters](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/visual-filters) | – |
+| **LZ-ADD-52** Analytical page<br>لوحة تحليلية | Recommended | Built | A whole page where one set of filters rules figures, charts and the list: a press on a chart filters everything, each part loads and fails alone, every figure equals the records it leads to, and the choices stand in the address | LZ-ADM-01 shows fixed figures and LZ-ADM-13 runs a report, and neither can be narrowed from its charts | [OrderAnalysisPage.tsx](https://github.com/Lozema/Lozema/tree/develop/examples/Lozema.Admin/Modules/Sales/Orders/OrderAnalysisPage.tsx) | – |
 
 ## What is missing
 

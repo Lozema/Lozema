@@ -87,7 +87,8 @@ export const reactOf = (name, lang) => {
   }
   const body = pieces.filter(piece => used.has(piece.name)).map(piece => (piece.name === name ? piece.code : piece.code.replace(/^export /m, ''))).join('\n\n');
   const imports = importsOf(sources, body);
-  const note = imports.includes('/simple-table') ? '\n/* The page also loads the styles: lozema-simple-table.css */' : '';
+  const sheets = ['simple-table', 'filter-set', 'chart-choice', 'visual-filters'].filter(one => imports.includes(`/${one}'`)).map(one => `lozema-${one}.css`);
+  const note = sheets.length ? `\n/* The page also loads the styles: ${sheets.join(', ')} */` : '';
   return `${imports}${note}\n\n${body}\n`;
 };
 
@@ -130,6 +131,7 @@ const from = {
   ReportPattern: ['ReportPage', { csharp: ['Modules/Reports/ReportsPage.cs'] }],
   DashboardEditorPattern: ['DashboardEditor', { csharp: ['Modules/Dashboard/DashboardBoards.cs'] }],
   JobsPattern: ['JobsPage', { csharp: ['Modules/Jobs/HouseKeeping.cs'] }],
+  AnalysisPattern: ['AnalysisPage', { csharp: ['Modules/Sales/Orders/OrderAnalysis.cs'] }],
 };
 
 export const code = Object.fromEntries(Object.entries(from).map(([page, [name, { serenity, csharp }]]) => [page, {

@@ -1489,5 +1489,31 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-52",
+  "en": "Analytical page",
+  "ar": "لوحة تحليلية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "People see a figure on the dashboard, open the list and build the same filter again by hand to find out why. With one set of filters for all parts the question goes on where it began",
+  "required": {
+   "purpose": "A whole page where one set of filters rules figures, charts and the list: a press on a chart filters everything, each part loads and fails alone, every figure equals the records it leads to, and the choices stand in the address",
+   "shows": [
+    "loading",
+    "error",
+    "empty",
+    "denied",
+    "chosen"
+   ]
+  },
+  "near": "LZ-ADM-01 shows fixed figures and LZ-ADM-13 runs a report, and neither can be narrowed from its charts",
+  "build": "whole",
+  "code": [
+   "examples/Lozema.Admin/Modules/Sales/Orders/OrderAnalysisPage.tsx"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

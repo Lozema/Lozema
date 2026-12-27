@@ -8,7 +8,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | --- | --- |
 | Lozema has it | 22 |
 | Essential for the core | 4 |
-| Recommended reusable part | 38 |
+| Recommended reusable part | 39 |
 | Large, ordered on 2026-12-26 | 9 |
 | Belongs to a business module | 2 |
 | Out of scope | 7 |
@@ -80,6 +80,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | **Marks on records**<br>علامات السجلات | A draft, a lock and a favorite look different on every page, because each page chooses a badge for them | – |
 | **Chart choice**<br>الاختيار من الرسم | People see the month that is too low and want its orders. Without this they read the chart, and then look for the same month in a filter | – |
 | **Visual filter bar**<br>فلاتر كرسوم | A field says which values there are, not how many records each has. People try one after the other until the list is short enough | – |
+| **Analytical page**<br>لوحة تحليلية | People see a figure on the dashboard, open the list and build the same filter again by hand to find out why. With one set of filters for all parts the question goes on where it began | – |
 | **Waterfall chart**<br>رسم الشلال | Reports of sales and profit explain how one number becomes another. A table alone does not show which step matters | – |
 | **Bullet chart**<br>رسم الأداء مقابل الهدف | Branches and people are measured against targets. The meter shows one value and says no difference | – |
 | **Scatter and bubble chart**<br>رسم النقاط والفقاعات | Which products are expensive and still sell well, or which customers buy much and pay late, needs two values of one record in one picture | – |
