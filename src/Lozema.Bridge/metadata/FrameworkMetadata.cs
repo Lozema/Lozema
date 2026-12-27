@@ -133,6 +133,7 @@ public sealed class FrameworkMetadata(ITypeSource types, IPropertyItemProvider i
         {
             Hint = item.Hint is null || ofRow is null ? item.Hint : $"{ofRow}_Hint",
             Relation = relation,
+            Identifies = isNumber && field?.Flags.HasFlag(FieldFlags.Identity) == true,
             Currency = marks.Get<CurrencyAttribute>()?.Code,
             Control = marks.Get<ControlAttribute>()?.Name ?? (type == FieldKind.Other && relation is null ? control : null),
             Extensions = ExtensionsOf([marks.Own, marks.OfRow]),

@@ -8,7 +8,7 @@ public sealed class UserForm
 {
     public string? DisplayName { get; set; }
 
-    [WrittenIn("en")]
+    [WrittenIn("en"), Pattern(@"\s*[A-Za-z][A-Za-z0-9._@-]*\s*", "Site.Access.InvalidUsername")]
     public string? Username { get; set; }
 
     [EmailAddress]

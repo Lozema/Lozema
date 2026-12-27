@@ -22,9 +22,9 @@ public sealed class OrderDraftForm
     [Insertable(true), Updatable(true), Placeholder("اختر طريقة الدفع")]
     public string? Payment { get; set; }
 
-    [Insertable(true), Updatable(true), DecimalEditor(MinValue = "0", MaxValue = "999999999999.99"), Currency("SAR"), QuietLimits, Hint("على الطلب كله قبل الضريبة. يُوزع على المنتجات بنسبة أسعارها."), Required(false)]
+    [Insertable(true), Updatable(true), DecimalEditor(MinValue = "0", MaxValue = "999999999999.99"), Currency(SalesMoney.Currency), QuietLimits, Hint("على الطلب كله قبل الضريبة. يُوزع على المنتجات بنسبة أسعارها."), Required(false)]
     public decimal? Discount { get; set; }
 
-    [Insertable(true), Updatable(true), DecimalEditor(MinValue = "0", MaxValue = "999999999999.99"), Currency("SAR"), QuietLimits, Required(false)]
+    [Insertable(true), Updatable(true), DecimalEditor(MinValue = "0", MaxValue = "999999999999.99"), Currency(SalesMoney.Currency), QuietLimits, Required(false)]
     public decimal? Shipping { get; set; }
 }

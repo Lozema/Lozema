@@ -30,10 +30,10 @@ public sealed class ProductForm
     [TextAreaEditor, Wide]
     public string? Note { get; set; }
 
-    [DecimalEditor(MinValue = "0", MaxValue = "9999999999.99"), Currency("SAR"), QuietLimits]
+    [DecimalEditor(MinValue = "0", MaxValue = "9999999999.99"), QuietLimits]
     public decimal? Price { get; set; }
 
-    [DecimalEditor(MinValue = "0", MaxValue = "9999999999.99"), Currency("SAR"), QuietLimits]
+    [DecimalEditor(MinValue = "0", MaxValue = "9999999999.99"), QuietLimits]
     public decimal? Cost { get; set; }
 
     [EnumEditor(typeof(TaxRate)), Required]

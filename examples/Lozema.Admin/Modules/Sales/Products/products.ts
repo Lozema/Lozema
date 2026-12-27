@@ -44,7 +44,7 @@ export interface PageData { List?: DescribedData; Tones: { Statuses: Record<stri
 /** The same model for the page of one product. */
 export interface EditorData extends PageData { Form: DescribedData; ProductId?: number; History?: Names }
 
-export const CURRENCY = 'SAR';
+export { CURRENCY } from '../currency.ts';
 /** Beside the tones, which C# gives with the names of the values. */
 export const ICONS: Record<string, IconName> = { active: 'check', draft: 'edit', stopped: 'stop', low: 'alert', out: 'info' };
 

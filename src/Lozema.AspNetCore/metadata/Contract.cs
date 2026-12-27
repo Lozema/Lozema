@@ -118,6 +118,9 @@ public sealed record DescribedField(string Name, string Label, FieldKind Kind)
     /// <summary>The most digits after the point.</summary>
     public int? Decimals { get; init; }
 
+    /// <summary>The number names a record and counts nothing, so it is written as it stands: 10250, not 10,250.</summary>
+    public bool Identifies { get; init; }
+
     /// <summary>The number is an amount of money in this currency.</summary>
     public string? Currency { get; init; }
 

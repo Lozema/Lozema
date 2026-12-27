@@ -12,7 +12,7 @@ public sealed class RoleRow : LoggingRow<RoleRow.RowFields>, IIdRow, INameRow
     public int? RoleId { get => fields.RoleId[this]; set => fields.RoleId[this] = value; }
 
     /// <summary>Never changes, so rights stay right when a role gets another name.</summary>
-    [DisplayText("المفتاح"), Size(50), NotNull, Updatable(false), WrittenIn("en"), Hint("لا يتغير بعد الحفظ، مثل sales-team.")]
+    [DisplayText("المفتاح"), Size(50), NotNull, Updatable(false), WrittenIn("en"), Pattern("[a-z][a-z0-9-]{1,49}", "Site.Access.InvalidRoleKey"), Hint("لا يتغير بعد الحفظ، مثل sales-team.")]
     public string? RoleKey { get => fields.RoleKey[this]; set => fields.RoleKey[this] = value; }
 
     [DisplayText("اسم الدور"), Size(100), NotNull, QuickSearch, NameProperty]

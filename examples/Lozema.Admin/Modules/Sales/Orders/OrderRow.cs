@@ -32,7 +32,7 @@ public sealed class OrderRow : LoggingRow<OrderRow.RowFields>, IIdRow, INameRow,
     public string? Payment { get => fields.Payment[this]; set => fields.Payment[this] = value; }
 
     /// <summary>With tax, as the customer pays it.</summary>
-    [DisplayText("الإجمالي"), Size(14), Scale(2), NotNull, Insertable(false), Updatable(false)]
+    [DisplayText("الإجمالي"), Size(14), Scale(2), Currency(SalesMoney.Currency), NotNull, Insertable(false), Updatable(false)]
     public decimal? Total { get => fields.Total[this]; set => fields.Total[this] = value; }
 
     /// <summary>Of the whole order, before tax.</summary>

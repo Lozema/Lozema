@@ -57,7 +57,7 @@ public sealed class RefundRow : Row<RefundRow.RowFields>, IIdRow
     [DisplayText("إصدار الطلب"), MinSelectLevel(SelectLevel.List), Expression($"{Order}.[Version]")]
     public int? OrderVersion { get => fields.OrderVersion[this]; set => fields.OrderVersion[this] = value; }
 
-    [DisplayText("المبلغ"), Size(14), Scale(2), NotNull]
+    [DisplayText("المبلغ"), Size(14), Scale(2), Currency(SalesMoney.Currency), NotNull]
     public decimal? Amount { get => fields.Amount[this]; set => fields.Amount[this] = value; }
 
     [DisplayText("الحالة"), Size(10), NotNull]

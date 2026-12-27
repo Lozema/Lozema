@@ -3,6 +3,7 @@
    `lozema-simple-table.css`, `lozema-filter-set.css`, `lozema-advanced-data.css`, `lozema-grid-panels.css`,
    and `lozema-content.css` for the list and the cards. */
 export type { FilterCondition } from '../conditions/read';
+export { describedColumns, type DescribedColumnsOptions } from '../description/columns';
 export type { SmartChoice } from '../description/shown';
 export type { DescribedData, DescribedField } from '../description/types';
 export { SmartCards, type SmartCardsProps } from './SmartCards';

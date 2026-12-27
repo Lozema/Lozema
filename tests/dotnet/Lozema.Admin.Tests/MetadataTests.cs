@@ -306,6 +306,7 @@ public sealed class MetadataTests(AdminServer server)
         Assert.DoesNotContain("Cost", plain.List("fields").Select(one => one.Text("name")));
         Assert.Equal((false, true, true, true), (Is(Field(plain, "ArabicName"), "readOnly"), Is(Field(plain, "Price"), "readOnly"), Is(Field(plain, "TaxRate"), "readOnly"), Is(Field(plain, "LowStockLimit"), "readOnly")));
         var full = await ReadAsync(priced, "/api/metadata/v1/forms/Sales.Product");
+        Assert.True(Is(Field(await ReadAsync(admin, "/api/metadata/v1/lists/Sales.Order"), "OrderId"), "identifies"));
         Assert.Equal("حرفان لاتينيان ثم شرطة ثم 3 إلى 6 أرقام، مثل FU-1007.", Field(full, "Code").Text("hint"));
         Assert.Equal(("SAR", 2, 0, 9_999_999_999.99m), (Field(full, "Price").Text("currency"), Field(full, "Price").Number("decimals"), Field(full, "Price").Number("least"), Field(full, "Price").GetProperty("most").GetDecimal()));
         Assert.Equal([(15, "15%"), (0, "معفى")], Field(full, "TaxRate").List("choices").Select(one => (one.Number("value"), one.Text("text"))));

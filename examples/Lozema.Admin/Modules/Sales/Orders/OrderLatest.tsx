@@ -29,7 +29,7 @@ export default function OrderLatest({ request, href }: { request: object; href: 
   const all = part.answer && !part.isOld ? part.answer.TotalCount ?? 0 : null;
   return (
     <Card name={all === null ? say('Site.Orders.Title') : stringFormat(text('List'), count(all))} link={<a href={href}>{text('Open')}</a>}>
-      <Shown part={part}>{({ Entities = [] }) => (Entities.length === 0 ? <EmptyState kind="noResults" title={text('None')} /> : isWide ? <Suspense fallback={<Skeleton />}><OrderTable orders={Entities} names={page} /></Suspense> : <Rows orders={Entities} />)}</Shown>
+      <Shown part={part}>{({ Entities = [] }) => (Entities.length === 0 ? <EmptyState kind="noResults" title={text('None')} /> : isWide ? <Suspense fallback={<Skeleton />}><OrderTable orders={Entities} list={page.List!} /></Suspense> : <Rows orders={Entities} />)}</Shown>
     </Card>
   );
 }

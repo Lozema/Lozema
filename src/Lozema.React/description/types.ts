@@ -29,6 +29,7 @@ export interface DescribedField {
   least?: number | null;
   most?: number | null;
   decimals?: number | null;
+  identifies?: boolean;
   currency?: string | null;
   measures?: ('count' | 'sum' | 'average')[] | null;
   choices?: DescribedChoice[] | null;

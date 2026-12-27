@@ -48,11 +48,11 @@ public sealed class ProductRow : LoggingRow<ProductRow.RowFields>, IIdRow, IName
     [DisplayText("الحالة"), Size(10), NotNull, DefaultValue(ProductStatus.Draft)]
     public string? Status { get => fields.Status[this]; set => fields.Status[this] = value; }
 
-    [DisplayText("سعر البيع قبل الضريبة"), Size(12), Scale(2), NotNull, ModifyPermission(ProductPermissions.Price)]
+    [DisplayText("سعر البيع قبل الضريبة"), Size(12), Scale(2), Currency(SalesMoney.Currency), NotNull, ModifyPermission(ProductPermissions.Price)]
     public decimal? Price { get => fields.Price[this]; set => fields.Price[this] = value; }
 
     /// <summary>What the goods cost the company. Seeing products is not enough to read it.</summary>
-    [DisplayText("التكلفة"), Size(12), Scale(2), ReadPermission(ProductPermissions.Cost), ModifyPermission(ProductPermissions.Price)]
+    [DisplayText("التكلفة"), Size(12), Scale(2), Currency(SalesMoney.Currency), ReadPermission(ProductPermissions.Cost), ModifyPermission(ProductPermissions.Price)]
     public decimal? Cost { get => fields.Cost[this]; set => fields.Cost[this] = value; }
 
     /// <summary>In percent: 15, or 0 when exempt.</summary>

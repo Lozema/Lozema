@@ -62,6 +62,12 @@ public abstract class ProductStatus : StringEnum
     public const string Stopped = "stopped";
 }
 
+public static class SalesMoney
+{
+    /// <summary>Of every amount in the application. Pages read it with each field; <c>currency.ts</c> has it for sums that no field holds.</summary>
+    public const string Currency = "SAR";
+}
+
 /// <summary>In percent, as the row keeps it.</summary>
 [EnumKey("Sales.TaxRate")]
 public enum TaxRate
