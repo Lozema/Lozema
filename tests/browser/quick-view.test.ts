@@ -117,9 +117,15 @@ describe.concurrent.each(['ar', 'en'] as const)('in %s', lang => {
 
   test('a mouse that only passes asks for nothing', async () => {
     const page = await open(lang);
+    /* The time of the page stands still between the two moves: on a slow machine that pause is itself long enough to count as resting there. */
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
     await page.getByRole('link', { name: 'Order 1' }).hover();
+    await page.clock.runFor(50);
     await page.mouse.move(500, 5);
-    await page.waitForTimeout(600);
+    await page.clock.runFor(600);
+    await page.clock.resume();
+    await page.waitForTimeout(200);
     expect(await list(page, 'loads')).toEqual([]);
     await page.close();
   });

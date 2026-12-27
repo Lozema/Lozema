@@ -123,7 +123,9 @@ export function Playground({ data, language, t }: { data: PartData; language: La
     if (!body) return;
     /* What was chosen while the frame was loading. */
     tell(frame.current, settings);
-    const observer = new ResizeObserver(() => setHeight(Math.ceil(body.getBoundingClientRect().height)));
+    /* The frame's own watcher: one of this page looks into the frame while it is being laid out, and Safari reports the sizes in between as an error. */
+    const { ResizeObserver: Watcher } = frame.current!.contentWindow as unknown as typeof globalThis;
+    const observer = new Watcher(() => setHeight(Math.ceil(body.getBoundingClientRect().height)));
     observer.observe(body);
   };
 
