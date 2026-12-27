@@ -72,6 +72,7 @@ const PAGES = [
   { address: () => '/products', react: true },
   { address: () => `/products/${newest('Products', 'ProductId')}`, react: true },
   { address: () => '/orders', react: true },
+  { address: () => '/orders/analysis', react: true },
   { address: () => `/orders/${newest('Orders', 'OrderId')}`, react: true },
   { address: () => '/people', react: true },
   { address: () => '/roles', react: true },

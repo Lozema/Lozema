@@ -54,11 +54,11 @@ export class Refusal extends Error {
   }
 }
 
-/** Calls a service of the server. When it refuses, the error is a `Refusal`. */
-export async function ask<Response extends ServiceResponse>(service: string, request: object): Promise<Response> {
+/** Calls a service of the server. When it refuses, the error is a `Refusal`. `isAside`: the page can be used while it waits, such as for one of several parts. */
+export async function ask<Response extends ServiceResponse>(service: string, request: object, isAside = false): Promise<Response> {
   let refusal: ServiceError | undefined;
   try {
-    return await serviceCall<Response>({ service, request, errorMode: 'none', onError: response => { refusal = response?.Error; return true; } });
+    return await serviceCall<Response>({ service, request, blockUI: !isAside, errorMode: 'none', onError: response => { refusal = response?.Error; return true; } });
   } catch (error) {
     throw refusal?.Message ? new Refusal(refusal.Message, refusal.Code, refusal.Arguments, error) : error;
   }

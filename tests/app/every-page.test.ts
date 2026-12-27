@@ -108,7 +108,7 @@ const OPENERS: { address: string; more?: string | RegExp }[] = [
   { address: '/dashboard', more: '.lz-top [popovertarget]:visible, .lz-top [aria-haspopup]:visible, .lz-side-own [popovertarget]:visible' },
   { address: '/products', more: /^(استيراد منتجات|Import products)$/ },
   { address: '/products/{product}', more: /^(حذف|Delete)$/ },
-  { address: '/orders' }, { address: '/orders?order={order}' }, { address: '/orders/new', more: '#Lines' },
+  { address: '/orders' }, { address: '/orders/analysis' }, { address: '/orders?order={order}' }, { address: '/orders/new', more: '#Lines' },
   { address: '/categories', more: ADD },
   { address: '/refunds' }, { address: '/stock-movements' },
   { address: '/warehouses', more: ADD },

@@ -106,6 +106,9 @@ public sealed class ManyRowsTests(AdminServer first, ITestOutputHelper output)
         yield return ("Sales/Order/Sum", new { });
         yield return ("Sales/Order/Sum", new { ContainsText = "أحمد" });
         yield return ("Sales/Order/CountByStatus", new { });
+        foreach (var field in new[] { "Status", "Payment", "CustomerName" })
+            yield return ("Sales/OrderAnalysis/Parts", new { Field = field });
+        yield return ("Sales/OrderAnalysis/Times", new { TimeZone = "Asia/Riyadh" });
         yield return ("Sales/Order/List", new { Take = 5, Sort = new[] { "OrderDate DESC" } });
         yield return ("Sales/Product/List", new
         {

@@ -44,6 +44,7 @@ public static class MainMenu
         new(ShellTexts.Sales, ProductTexts.Title, "box", "~/products", ProductPermissions.View, "أصناف سلع مخزون بضاعة items goods stock catalog inventory"),
         new(ShellTexts.Sales, CategoryTexts.Title, "list", "~/categories", ProductPermissions.View, "تصنيفات أقسام مجموعات شجرة categories groups tree hierarchy"),
         new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View, "مبيعات عملاء فواتير شحن sales customers purchases shipping"),
+        new(ShellTexts.Sales, OrderAnalysisTexts.Title, "chart", "~/orders/analysis", OrderPermissions.View, "رسوم إحصاء مبيعات عملاء فترات charts statistics customers periods insights"),
         new(ShellTexts.Sales, RefundTexts.List, "history", "~" + RefundsPage.Address, RefundsPage.Right, "مرتجعات استرجاع رد مبالغ مدفوعات تسويات refunds returns money back payments adjustments"),
         new(ShellTexts.Sales, ReportTexts.Title, "columns", "~/reports", OrderPermissions.View, "تحليل جدول محوري مقارنة analysis pivot table compare"),
         new(InventoryTexts.Stock, InventoryTexts.Movements, "list", "~/stock-movements", InventoryPermissions.View, "بضاعة جرد استلام نقل كميات stock ledger receive count transfer quantities"),

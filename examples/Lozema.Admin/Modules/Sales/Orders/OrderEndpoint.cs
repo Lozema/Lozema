@@ -107,7 +107,7 @@ public sealed class OrderEndpoint : ServiceEndpoint
             IncludeColumns = [nameof(OrderRow.Total), nameof(OrderRow.LineCount)],
         }, cancellationToken);
         return connection.Query<OrderSumResponse>($"""
-            SELECT COALESCE(sum(q."Total"), 0) AS "Total", avg(q."Total") AS "Average", min(q."Total") AS "Smallest", max(q."Total") AS "Largest",
+            SELECT count(*) AS "Orders", COALESCE(sum(q."Total"), 0) AS "Total", avg(q."Total") AS "Average", min(q."Total") AS "Smallest", max(q."Total") AS "Largest",
                 COALESCE(sum(q."LineCount"), 0)::bigint AS "Lines", avg(q."LineCount") AS "AverageLines", min(q."LineCount")::int AS "FewestLines", max(q."LineCount")::int AS "MostLines"
             FROM ({query}) q
             """, query.Params).Single();
@@ -125,6 +125,7 @@ public sealed class OrderEndpoint : ServiceEndpoint
 
 public sealed class OrderSumResponse : ServiceResponse
 {
+    public long Orders { get; set; }
     public decimal Total { get; set; }
     /// <summary>Null without orders, like the smallest and the largest: nothing is not zero.</summary>
     public decimal? Average { get; set; }
