@@ -154,7 +154,7 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
   const wrongIn = (name: SectionName) => errors.filter(({ field }) => field && sectionOf(field) === name).length || undefined;
 
   /* Read when it is looked at, and again after each save. */
-  const pastOf = ({ ProductId, Version }: Product, names: Names) => <Suspense fallback={<Skeleton />}><RecordHistory names={names} type="Sales.Product" id={ProductId} version={Version} /></Suspense>;
+  const pastOf = ({ ProductId, Version }: Product, names: Names, level: 2 | 3) => <Suspense fallback={<Skeleton />}><RecordHistory names={names} type="Sales.Product" id={ProductId} version={Version} level={level} /></Suspense>;
   const past = product && page.History ? { product, names: page.History } : null;
 
   return (
@@ -180,9 +180,9 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
         ? <Tabs label={text('Product')} selected={tab} onSelect={open} items={[
           ...SECTION_NAMES.map(name => ({ id: name, label: text(SECTION_TEXT[name]), errors: wrongIn(name), content: <Place element={places[name]} /> })),
           { id: 'pictures', label: text('Pictures'), content: <Place element={places.pictures} /> },
-          ...(past ? [{ id: 'history', label: say('Site.Audit.History'), content: tab === 'history' ? pastOf(past.product, past.names) : null }] : []),
+          ...(past ? [{ id: 'history', label: say('Site.Audit.History'), content: tab === 'history' ? pastOf(past.product, past.names, 2) : null }] : []),
         ]} />
-        : <div className="host-fields">{SECTION_NAMES.map(name => <Place key={name} element={places[name]} />)}<Place element={places.pictures} />{past ? <FormSection title={say('Site.Audit.History')}><div className="lz-wide">{pastOf(past.product, past.names)}</div></FormSection> : null}</div>}
+        : <div className="host-fields">{SECTION_NAMES.map(name => <Place key={name} element={places[name]} />)}<Place element={places.pictures} />{past ? <FormSection title={say('Site.Audit.History')}><div className="lz-wide">{pastOf(past.product, past.names, 3)}</div></FormSection> : null}</div>}
       {SECTION_NAMES.map(name => createPortal(sections[name], places[name], name))}
       {createPortal(
         <FormSection title={text('Pictures')} description={text(product ? 'PicturesHelp' : 'PicturesLater')}>

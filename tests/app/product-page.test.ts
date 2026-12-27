@@ -9,8 +9,8 @@ beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 const WORDS = {
-  ar: { history: 'السجل', edit: 'تعديل', kind: 'النوع', period: 'الفترة: الكل', none: 'لا توجد نتائج', clear: 'مسح التصفية', more: 'عرض المزيد', failed: 'تعذّر تحميل السجل الزمني', again: 'إعادة المحاولة', favorite: 'مفضل' },
-  en: { history: 'History', edit: 'Edit', kind: 'Kind', period: 'Period: All', none: 'No results', clear: 'Clear filters', more: 'Show more', failed: 'The timeline could not be loaded', again: 'Try again', favorite: 'Favorite' },
+  ar: { history: 'السجلات', tabbed: 'تبويبات', classic: 'كلاسيكي', edit: 'تعديل', kind: 'النوع', period: 'الفترة: الكل', none: 'لا توجد نتائج', clear: 'مسح التصفية', more: 'عرض المزيد', failed: 'تعذّر تحميل السجل الزمني', again: 'إعادة المحاولة', favorite: 'مفضل' },
+  en: { history: 'Entries', tabbed: 'Tabbed', classic: 'Classic', edit: 'Edit', kind: 'Kind', period: 'Period: All', none: 'No results', clear: 'Clear filters', more: 'Show more', failed: 'The timeline could not be loaded', again: 'Try again', favorite: 'Favorite' },
 };
 
 /* CX-27. The page of a record with the new parts: the history is searched on the server, and the star of the reader stands beside the name. */
@@ -27,6 +27,9 @@ test.each(LANGUAGES)('a product page shows its history with a search, and the st
     await call(page, 'Sales/Product/Update', { EntityId, Entity: { Price: price, Version: Entity.Version } });
   }
   await page.goto(`/products/${EntityId}#history`);
+  /* The layout belongs to the person, and another test may have chosen the other one. */
+  await page.getByText(w.tabbed, { exact: true }).click();
+  await page.getByRole('tab').last().click();
   const history = page.getByRole('region', { name: w.history });
   const entries = history.locator('[data-lz-entry]');
   await expect.poll(() => entries.count()).toBe(20);
@@ -59,5 +62,20 @@ test.each(LANGUAGES)('a product page shows its history with a search, and the st
   await expect.poll(() => star.getAttribute('aria-pressed')).toBe('true');
   await expect.poll(() => sql<number>(`SELECT count(*) FROM "RecordMarks" WHERE "Subject" = 'product' AND "SubjectId" = ${EntityId}`)).toBe(1);
   expect(await page.locator('#product-Note').inputValue()).toBe('note');
+
+  /* In the other layout the history is a section below the others. Its period closes when its button leaves the window, and the focus stays with the button. */
+  await page.locator('#product-Note').fill('');
+  await page.getByText(w.classic, { exact: true }).click();
+  await expect.poll(() => entries.count()).toBe(20);
+  await check(page, errors);
+  await page.setViewportSize({ width: 1280, height: 760 });
+  const period = history.getByRole('button', { name: w.period });
+  await period.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('[role=dialog]:popover-open').waitFor();
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('[role=dialog]:popover-open').waitFor({ state: 'detached' });
+  expect(await period.evaluate(button => button === document.activeElement)).toBe(true);
+  await page.getByText(w.tabbed, { exact: true }).click();
   await page.context().close();
 });

@@ -45,7 +45,7 @@ export const useWaiting = (editor: Editor, upload: TextPictureOptions['upload'],
       if (control.signal.aborted) return;
       if (/^\/(?!\/)/.test(src)) patch(id, { state: 'done', progress: 1, src });
       else {
-        console.error(`"${src}" is not the address of a picture for a text. \`upload\` has to give a path of this site, such as "/files/…/content".`);
+        console.error(`upload: "${src}" is not a path of this site`);
         patch(id, { state: 'failed', error: failedText });
       }
     } catch (error) {

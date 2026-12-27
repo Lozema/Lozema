@@ -128,14 +128,15 @@ const swallowClick = () => {
 
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)';
 
-function PopoverPanel({ id, title, anchor, onClose, children }: { id: string; title: string; anchor: RefObject<HTMLElement | null>; onClose: (giveBack: boolean) => void; children: PopoverButtonProps['children'] }) {
+/** `onLeave` is for a focus that is elsewhere already. */
+function PopoverPanel({ id, title, anchor, onClose, onLeave, children }: { id: string; title: string; anchor: RefObject<HTMLElement | null>; onClose: () => void; onLeave: () => void; children: PopoverButtonProps['children'] }) {
   const texts = useTexts();
   const panel = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   usePopover({
     panel,
     anchor,
-    onClose: () => onClose(false),
+    onClose,
     onPressOutside: swallowClick,
     /* Without controls of its own the panel is only read; its close button takes the focus. */
     onShown: element => (body.current?.querySelector<HTMLElement>(FOCUSABLE) ?? element.querySelector<HTMLElement>(FOCUSABLE))?.focus(),
@@ -152,17 +153,17 @@ function PopoverPanel({ id, title, anchor, onClose, children }: { id: string; ti
         if (event.key !== 'Escape' || event.defaultPrevented) return;
         event.preventDefault();
         event.stopPropagation();
-        onClose(true);
+        onClose();
       }}
       onBlur={event => {
-        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && !anchor.current?.contains(event.relatedTarget)) onClose(false);
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && !anchor.current?.contains(event.relatedTarget)) onLeave();
       }}
     >
       <div className="lz-popover-head">
         <strong id={`${id}-title`}>{title}</strong>
-        <IconButton icon="x" label={texts.close} onClick={() => onClose(true)} />
+        <IconButton icon="x" label={texts.close} onClick={onClose} />
       </div>
-      <div ref={body}>{typeof children === 'function' ? children(() => onClose(true)) : children}</div>
+      <div ref={body}>{typeof children === 'function' ? children(onClose) : children}</div>
     </div>
   );
 }
@@ -197,9 +198,11 @@ export function PopoverButton({ label, icon, iconOnly = false, heading, children
           id={id}
           title={heading ?? label}
           anchor={anchor}
-          onClose={giveBack => {
+          onLeave={() => setOpen(false)}
+          onClose={() => {
             setOpen(false);
-            if (giveBack) anchor.current?.focus();
+            /* Also when the button was scrolled out of the window. That may not bring the page back. */
+            anchor.current?.focus({ preventScroll: true });
           }}
         >
           {children}

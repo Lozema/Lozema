@@ -13,8 +13,8 @@ const STEP = 20;
 /** What can happen to a record that is still there. Others can have every action. */
 const ACTIONS: Record<string, readonly string[]> = { 'Sales.Product': ['Insert', 'Update'] };
 
-/** Who changed one record, newest first, from the audit log and its archive. A new `version` of the record reads it again. */
-export const RecordHistory = ({ type, id, ...rest }: { names: Names; type: string; id: number; version: number | undefined }) => <History {...rest} type={type} of={String(id)} />;
+/** Who changed one record, newest first, from the audit log and its archive. A new `version` of the record reads it again. `level` is that of the days. */
+export const RecordHistory = ({ type, id, ...rest }: { names: Names; type: string; id: number; version: number | undefined; level?: 2 | 3 }) => <History {...rest} type={type} of={String(id)} />;
 
 /** What one person changed anywhere, newest first, with the archive. */
 export const PersonHistory = ({ names, id }: { names: Names; id: number }) => <History names={names} of={String(id)} version={undefined} />;
@@ -38,7 +38,7 @@ const entryOf = (names: Names, entry: Entry, isOfRecord: boolean): TimelineEntry
 };
 
 /** Without a `type`, `of` is the person who changed something. */
-function History({ names, type, of, version }: { names: Names; type?: string; of: string; version: number | undefined }) {
+function History({ names, type, of, version, level = 2 }: { names: Names; type?: string; of: string; version: number | undefined; level?: 2 | 3 }) {
   const [query, setQuery] = useState<TimelineQuery>({ search: '', kinds: [], period: null });
   const [most, setMost] = useState(STEP);
   const [tries, setTries] = useState(0);
@@ -64,7 +64,7 @@ function History({ names, type, of, version }: { names: Names; type?: string; of
   const total = found?.TotalCount ?? 0;
   return (
     <Timeline
-      level={2} label={say('Site.Audit.History')} entries={entries} kinds={kinds} total={total} placeholder={say('Site.Audit.SearchHint')}
+      level={level} label={say('Site.Audit.Entries')} entries={entries} kinds={kinds} total={total} placeholder={say('Site.Audit.SearchHint')}
       query={query} onQuery={next => { setQuery(next); setMost(STEP); }}
       loading={isWaiting && most === STEP} loadingMore={isWaiting} onRetry={!isWaiting && answered.hasFailed ? () => setTries(tries + 1) : undefined}
       onMore={total > entries.length ? () => setMost(most + STEP) : undefined}
