@@ -21,6 +21,8 @@ interface Taken {
 
 /** Lets the events of a scheduler be pulled to another time and row, stretched at their ends, and copied. It loads after the page is there. Returns what ends it. */
 export function pullEvents(box: HTMLElement, { now, onWish, onEnd }: PullEvents): () => void {
+  /* This file arrives a moment after the plan. The examples wait for this mark. */
+  box.dataset['pulls'] = '';
   let last: Wish | null = null;
   const placeOf = ({ taking, part, minute, sign }: Taken, { dx, x, y }: Pulled): Taking => {
     const { view, step } = now();

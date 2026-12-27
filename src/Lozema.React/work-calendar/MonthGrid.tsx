@@ -1,7 +1,8 @@
 /** @jsxImportSource react */
 import { addDays, arrowStep, daysBetween, formatLongDate, formatNumber, fromMoment, isRtl, weekStart as startOfWeek } from '@lozema/core';
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Button, IconButton, useDateSettings, useReader, useTexts, type CalendarProps } from '../index';
+import { MarkShape } from './MarkShape';
 import { gregorianMonths, hijriMonths, weeksOf } from './months';
 import { hijriDate, hijriMonthName, hijriOf } from './umalqura';
 import { useWords } from './words';
@@ -31,9 +32,10 @@ export interface WorkCalendarProps extends Omit<CalendarProps, 'onChange'> {
   marks?: readonly CalendarMark[] | undefined;
   /** What the marks mean. Each kind has its own shape, up to five, and they stand below the calendar. */
   kinds?: readonly MarkKind[] | undefined;
+  /** Runs at the start and when other months are shown, with their first and last day, to load what is marked. */
+  onPeriod?: ((period: { from: string; to: string }) => void) | undefined;
 }
 
-const SHAPES = 5;
 const formats = new Map<string, Intl.DateTimeFormat>();
 /* Making a format is slow, and a month asks for two in each cell. */
 const formatOf = (locale: string, options: Intl.DateTimeFormatOptions) => {
@@ -62,7 +64,7 @@ const useToday = (fixed: string | undefined, timeZone: string | undefined) => {
 };
 
 /** A calendar for work: a day or a whole week, special days with their meaning, and months of the Hijri or the Gregorian calendar. */
-export function WorkCalendar({ value, onChange, pick = 'day', calendar = 'gregorian', marks = [], kinds = [], range, days: chosen, twoMonths = false, min, max, closed }: WorkCalendarProps) {
+export function WorkCalendar({ value, onChange, pick = 'day', calendar = 'gregorian', marks = [], kinds = [], range, days: chosen, twoMonths = false, min, max, closed, onPeriod }: WorkCalendarProps) {
   const reader = useReader();
   const texts = useTexts();
   const words = useWords();
@@ -81,6 +83,9 @@ export function WorkCalendar({ value, onChange, pick = 'day', calendar = 'gregor
   const start = months.start(first);
   const from = shown < start ? shown : shown > months.add(start, count - 1) ? months.add(shown, 1 - count) : start;
   if (from !== first) setFirst(from);
+  const until = addDays(months.add(from, count), -1);
+  const tell = useEffectEvent((period: { from: string; to: string }) => onPeriod?.(period));
+  useEffect(() => tell({ from, to: until }), [from, until]);
   /* Set by a key: the focus goes along to the new day, also into another month. */
   const wantsFocus = useRef(false);
   useLayoutEffect(() => {
@@ -132,10 +137,7 @@ export function WorkCalendar({ value, onChange, pick = 'day', calendar = 'gregor
   const isChosen = (date: string) => picked.includes(date) || date === range?.from || date === range?.to || Boolean(chosen?.includes(date));
   const isInRange = (date: string) => Boolean(range?.from && range.to && date >= range.from && date <= range.to);
   const marksOf = (date: string) => marks.filter(mark => date >= mark.from && date <= (mark.to ?? mark.from));
-  const shapeOf = (kind: string) => {
-    const index = kinds.findIndex(one => one.id === kind);
-    return <i key={kind} className="lz-cal-mark" data-shape={Math.max(0, index) % SHAPES} data-tone={kinds[index]?.tone ?? 'accent'} />;
-  };
+  const shapeOf = (kind: string) => <MarkShape key={kind} kind={kind} kinds={kinds} />;
   const why = closed?.(day);
   const about = [...marksOf(day).map(mark => mark.text), ...(typeof why === 'string' ? [why] : [])].join(reader.language === 'ar' ? '، ' : ', ');
 

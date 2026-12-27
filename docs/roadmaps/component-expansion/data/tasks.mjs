@@ -265,7 +265,9 @@ export const tasks = [
     accept: ['Without `onChange` it is as before', 'Events that overlap stay readable', 'Events of a whole day can become events with hours'],
   }),
   task('CX-44', 'DateStrip', '1.3', 'P2', '5', {
-    depends: ['CX-24'], files: ['src/Lozema.React/dates/Calendar.tsx'], have: 'Nothing.', missing: 'Days in one row, for one day, several or a period.',
+    depends: ['CX-24'], files: ['src/Lozema.React/calendar-parts/DateStrip.tsx', 'src/Lozema.React/dates/Calendar.tsx'],
+    state: 'built', evidence: ['`tests/browser/calendar-parts.test.ts`: keys in both directions, marks, closed days, several days, a period, 320 pixels'],
+    have: 'Nothing.', missing: 'Days in one row, for one day, several or a period.',
     solution: 'One row on the rules of Calendar, with fewer days on a narrow screen.',
     accept: ['The arrows go the right way in both directions', 'Marks and closed days are those of Calendar', 'It fits 320 pixels'],
   }),
@@ -275,7 +277,9 @@ export const tasks = [
     accept: ['Shared cases give the same dates on both sides', 'A circle is refused and named', 'The person sees every change before it is made'],
   }),
   task('CX-46', 'CalendarCard', '1.3', 'P3', '5', {
-    depends: ['CX-24'], files: ['src/Lozema.React/event-calendar/EventCalendar.tsx', 'src/Lozema.React/content/Card.tsx'], have: 'Calendar, Card and the agenda.', missing: 'The three as one card for a dashboard.',
+    depends: ['CX-24'], files: ['src/Lozema.React/calendar-parts/CalendarCard.tsx', 'src/Lozema.React/event-calendar/EventCalendar.tsx', 'src/Lozema.React/content/Card.tsx'],
+    state: 'built', evidence: ['`tests/browser/calendar-parts.test.ts`: how many events a day has, one month at a time, narrow and wide cards'],
+    have: 'Calendar, Card and the agenda.', missing: 'The three as one card for a dashboard.',
     solution: 'A composition with marks on days that have events.',
     accept: ['A day with events says how many', 'It loads one month at a time', 'It fits the parts of the dashboard'],
   }),

@@ -8,7 +8,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | --- | --- |
 | Lozema has it | 22 |
 | Essential for the core | 4 |
-| Recommended reusable part | 41 |
+| Recommended reusable part | 43 |
 | Large, ordered on 2026-12-26 | 9 |
 | Belongs to a business module | 2 |
 | Out of scope | 7 |
@@ -82,6 +82,8 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | **Visual filter bar**<br>فلاتر كرسوم | A field says which values there are, not how many records each has. People try one after the other until the list is short enough | – |
 | **Analytical page**<br>لوحة تحليلية | People see a figure on the dashboard, open the list and build the same filter again by hand to find out why. With one set of filters for all parts the question goes on where it began | – |
 | **Resource load**<br>حمل العمل على الأشخاص | A plan says when each task runs and not whether anybody has time for it. People find out when two tasks fall on one person in the same week | – |
+| **Date strip**<br>شريط الأيام | A near day is chosen again and again, for a delivery or above a list. A field needs three presses for it and a whole month takes too much room | – |
+| **Calendar card**<br>بطاقة تقويم | A dashboard shows figures and lists but not which days are busy, so people open the full calendar only to look | – |
 | **Chart explorer**<br>مستكشف الرسوم | Reports answer the questions that somebody thought of. For the others people export the records and draw charts in a sheet, often of a kind that misleads | – |
 | **Waterfall chart**<br>رسم الشلال | Reports of sales and profit explain how one number becomes another. A table alone does not show which step matters | – |
 | **Bullet chart**<br>رسم الأداء مقابل الهدف | Branches and people are measured against targets. The meter shows one value and says no difference | – |

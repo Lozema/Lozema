@@ -50,6 +50,7 @@ import * as Parts from '@lozema/react/page-parts';
 import * as Choice from '@lozema/react/chart-choice';
 import * as Visual from '@lozema/react/visual-filters';
 import * as Load from '@lozema/react/resource-load';
+import * as Days from '@lozema/react/calendar-parts';
 import * as Explorer from '@lozema/react/chart-explorer';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
@@ -1040,6 +1041,32 @@ export const LoadMonths: Sample = ({ t }) => <Load.ResourceLoad scale="months" l
 export const LoadLoading: Sample = ({ t }) => <Load.ResourceLoad loading label={t('عمل الفريق', 'Work of the team')} people={[]} tasks={[]} work={[]} />;
 
 export const LoadEmpty: Sample = ({ t }) => <Load.ResourceLoad label={t('عمل الفريق', 'Work of the team')} people={[]} tasks={[]} work={[]} empty={t('أضف أول شخص إلى الفريق', 'Add the first person to the team')} />;
+
+/* ---------- days in one row, and a month in a card ---------- */
+export const DateStripDays: Sample = ({ t }) => {
+  const [days, setDays] = useState<readonly string[]>(['2026-12-22', '2026-12-24']);
+  return <Days.DateStrip pick="days" label={t('أيام المناوبة', 'Days on duty')} value={days} onChange={setDays} />;
+};
+
+export const DateStripPeriod: Sample = ({ t }) => {
+  const [days, setDays] = useState<readonly string[]>(['2026-12-23', '2026-12-26']);
+  return <Days.DateStrip pick="period" label={t('أيام الإجازة', 'Days of the holiday')} value={days} onChange={setDays} />;
+};
+
+export const DateStripClosed: Sample = ({ t }) => {
+  const [days, setDays] = useState<readonly string[]>(['2026-12-23']);
+  return <Days.DateStrip most={7} min="2026-12-22" closed={day => (day === '2026-12-25' ? t('المخزن مغلق', 'The warehouse is closed') : false)} label={t('يوم الاستلام', 'Day to collect')} value={days} onChange={setDays} />;
+};
+
+export const CalendarCardFree: Sample = ({ t }) => {
+  const [day, setDay] = useState('2026-12-24');
+  return <Days.CalendarCard title={t('مواعيد المخزن', 'Events of the warehouse')} events={[{ id: 'count', title: t('جرد', 'Stock count'), start: '2026-12-28', end: '2026-12-30' }]} day={day} onDayChange={setDay} />;
+};
+
+export const CalendarCardBusy: Sample = ({ t }) => {
+  const [day, setDay] = useState('2026-12-24');
+  return <Days.CalendarCard busy title={t('مواعيد المخزن', 'Events of the warehouse')} events={[]} day={day} onDayChange={setDay} />;
+};
 
 /* ---------- more that a component can do ---------- */
 export const ButtonIconEnd: Sample = ({ t }) => <L.Button variant="main" iconEnd="next">{t('التالي', 'Next')}</L.Button>;

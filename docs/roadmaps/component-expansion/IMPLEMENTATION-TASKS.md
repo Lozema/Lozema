@@ -701,14 +701,14 @@
 - **Solution:** One row on the rules of Calendar, with fewer days on a narrow screen.
 - **Release:** 1.3. **Priority:** P2
 - **Depends on:** [CX-24](IMPLEMENTATION-TASKS.md#cx-24)
-- **Where:** `src/Lozema.React/dates/Calendar.tsx`
+- **Where:** `src/Lozema.React/calendar-parts/DateStrip.tsx`, `src/Lozema.React/dates/Calendar.tsx`
 - **Elements:** Calendar Date Interval
 - **Accepted when:**
   - The arrows go the right way in both directions
   - Marks and closed days are those of Calendar
   - It fits 320 pixels
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/calendar-parts.test.ts`: keys in both directions, marks, closed days, several days, a period, 320 pixels
 
 <a id="cx-45"></a>
 
@@ -737,14 +737,14 @@
 - **Solution:** A composition with marks on days that have events.
 - **Release:** 1.3. **Priority:** P3
 - **Depends on:** [CX-24](IMPLEMENTATION-TASKS.md#cx-24)
-- **Where:** `src/Lozema.React/event-calendar/EventCalendar.tsx`, `src/Lozema.React/content/Card.tsx`
+- **Where:** `src/Lozema.React/calendar-parts/CalendarCard.tsx`, `src/Lozema.React/event-calendar/EventCalendar.tsx`, `src/Lozema.React/content/Card.tsx`
 - **Elements:** Calendar Card
 - **Accepted when:**
   - A day with events says how many
   - It loads one month at a time
   - It fits the parts of the dashboard
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/calendar-parts.test.ts`: how many events a day has, one month at a time, narrow and wide cards
 
 ## 1.4 Smart components
 

@@ -55,6 +55,7 @@
     "./visual-filters.css": "./dist/lozema-visual-filters.css",
     "./chart-explorer.css": "./dist/lozema-chart-explorer.css",
     "./resource-load.css": "./dist/lozema-resource-load.css",
+    "./calendar-parts.css": "./dist/lozema-calendar-parts.css",
     "./record-marks.css": "./dist/lozema-record-marks.css",
     "./business-charts.css": "./dist/lozema-business-charts.css",
     "./tour.css": "./dist/lozema-tour.css",
