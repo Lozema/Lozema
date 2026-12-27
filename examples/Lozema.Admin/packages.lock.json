@@ -13,16 +13,6 @@
           "FluentMigrator.Runner.Core": "8.0.1"
         }
       },
-      "HtmlSanitizer": {
-        "type": "Direct",
-        "requested": "[11.0.103, )",
-        "resolved": "11.0.103",
-        "contentHash": "b1fY7I03XOSLI20MF9cCl52DSV6iKOOT50VECQvr5pZLh4jPt23i8+k8ndd83aRuwmr7lXwYyRCWjuXD1DDxwg==",
-        "dependencies": {
-          "AngleSharp": "1.11.3",
-          "AngleSharp.Css": "1.6.1"
-        }
-      },
       "MailKit": {
         "type": "Direct",
         "requested": "[5.1.0, )",
@@ -274,7 +264,10 @@
         "contentHash": "+RJT4qaekpZ7DDLhf+LTjq+E48jieKiY9ulJ+BoxKmZblIJfIJT8Ufcaa/clQqnYvWs8jugfGSMu8ylS0caG0w=="
       },
       "lozema.aspnetcore": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "HtmlSanitizer": "[11.0.103, )"
+        }
       },
       "lozema.bridge": {
         "type": "Project",
@@ -300,6 +293,16 @@
         "type": "Project",
         "dependencies": {
           "Lozema.Modules": "[0.1.0, )"
+        }
+      },
+      "HtmlSanitizer": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.103, )",
+        "resolved": "11.0.103",
+        "contentHash": "b1fY7I03XOSLI20MF9cCl52DSV6iKOOT50VECQvr5pZLh4jPt23i8+k8ndd83aRuwmr7lXwYyRCWjuXD1DDxwg==",
+        "dependencies": {
+          "AngleSharp": "1.11.3",
+          "AngleSharp.Css": "1.6.1"
         }
       }
     }

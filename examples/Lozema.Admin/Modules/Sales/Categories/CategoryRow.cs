@@ -1,3 +1,4 @@
+using Lozema.Bridge.Trees;
 using Serenity.Extensions.Entities;
 
 namespace Lozema.Admin.Sales;
@@ -5,7 +6,7 @@ namespace Lozema.Admin.Sales;
 [ConnectionKey("Default"), Module("Sales"), TableName("Categories")]
 [DisplayText("الفئات"), InstanceName("فئة")]
 [DataAuditLog, ReadPermission(ProductPermissions.View), ModifyPermission(ProductPermissions.Edit)]
-public sealed class CategoryRow : LoggingRow<CategoryRow.RowFields>, IIdRow, INameRow, IConcurrencyVersionRow
+public sealed class CategoryRow : LoggingRow<CategoryRow.RowFields>, ITreeRow, INameRow, IConcurrencyVersionRow
 {
     [DisplayText("الرقم"), Identity, IdProperty]
     public int? CategoryId { get => fields.CategoryId[this]; set => fields.CategoryId[this] = value; }
@@ -25,9 +26,14 @@ public sealed class CategoryRow : LoggingRow<CategoryRow.RowFields>, IIdRow, INa
     [DisplayText("المنتجات"), MinSelectLevel(SelectLevel.Explicit), Expression("(SELECT COUNT(*) FROM [Products] p WHERE p.[CategoryId] = T0.[CategoryId])")]
     public int? Products { get => fields.Products[this]; set => fields.Products[this] = value; }
 
+    /// <summary>For who reads one branch at a time.</summary>
+    [DisplayText("تحتها فئات"), MinSelectLevel(SelectLevel.Explicit), Expression("EXISTS (SELECT 1 FROM [Categories] c WHERE c.[ParentId] = T0.[CategoryId])")]
+    public bool? HasBelow { get => fields.HasBelow[this]; set => fields.HasBelow[this] = value; }
+
     [DisplayText("الإصدار"), NotNull, Insertable(false), Updatable(false), Audited(false), MinSelectLevel(SelectLevel.List)]
     public int? Version { get => fields.Version[this]; set => fields.Version[this] = value; }
 
+    Field ITreeRow.ParentIdField => fields.ParentId;
     Field IConcurrencyVersionRow.ConcurrencyVersionField => fields.Version;
 
     public sealed class RowFields : LoggingRowFields
@@ -37,6 +43,7 @@ public sealed class CategoryRow : LoggingRow<CategoryRow.RowFields>, IIdRow, INa
         public StringField EnglishName = null!;
         public Int32Field ParentId = null!;
         public Int32Field Products = null!;
+        public BooleanField HasBelow = null!;
         public Int32Field Version = null!;
     }
 }

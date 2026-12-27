@@ -7,8 +7,8 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | Inventory | Entries | Built or different on purpose |
 | --- | --- | --- |
 | First | 172 | 172 |
-| Second | 36 | 36 |
-| Together, none counted twice | 208 | 208 |
+| Second | 40 | 40 |
+| Together, none counted twice | 212 | 212 |
 
 | Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -48,6 +48,10 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | **LZ-ADD-34** Waterfall chart<br>رسم الشلال | Recommended | Built | Steps from one value to another with totals that the chart adds up exactly, a rise and a fall told apart without color, and values below zero | LZ-CHT-03 compares values that do not build on each other | [business-charts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/business-charts) | – |
 | **LZ-ADD-35** Bullet chart<br>رسم الأداء مقابل الهدف | Recommended | Built | Many values against their targets with the period before, up to three ranges, and the difference in words | The meter shows one value with its limits | [business-charts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/business-charts) | – |
 | **LZ-ADD-36** Scatter and bubble chart<br>رسم النقاط والفقاعات | Recommended | Built | Records by two values with a third as their area, a shape for each group, every point read with the keyboard, and points in one place named together | LZ-CHT-03 shows values over categories, not two values against each other | [business-charts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/business-charts) | – |
+| **LZ-ADD-40** List of notices<br>قائمة الإشعارات | Recommended | Built | Notices in groups that close, the important ones first, with buttons that decide on the server without leaving the page, and a reason where one is needed | The list behind the bell only leads to the page | [notice-list](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/notice-list) | – |
+| **LZ-ADD-39** Work tree<br>شجرة العمل | Recommended | Built | A hierarchy that people change: nodes move by pointer, keyboard, touch and menu, several are chosen with the state of their branch, and thousands scroll | The tree only opens, closes and selects one node | [work-tree](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/work-tree) | – |
+| **LZ-ADD-38** Charts for a cell<br>رسوم الخلية | Recommended | Built | A value against its target, a change, a share and the steps of a record as high as a line of text, in React and in the grid of the framework | Only the sparkline, which has no target and is not read out | [microcharts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/microcharts) | – |
+| **LZ-ADD-37** Chart frame<br>إطار الرسم | Recommended | Built | One frame around every chart: the picture or its table, the whole screen with the focus coming back, and going into a value and out again | Each chart has a table below it, and only the tree map opens a group | [chart-frame](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/chart-frame) | – |
 
 ## What is missing
 

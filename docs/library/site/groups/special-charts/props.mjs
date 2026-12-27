@@ -10,6 +10,7 @@ export const propWords = {
   'SankeyChart.links': 'التدفقات: `from` و`to` و`value`، كلها في اتجاه واحد. يُرفض ما يعود إلى حيث بدأ.',
   'TreeMap.items': ['الأجزاء: `id` و`name` و`value`، ومعها `strength` لدرجة اللون، و`items` لما في المجموعة.', 'The parts: `id`, `name` and `value`, with `strength` for the tone and `items` for what is in a group.'],
   'TreeMap.strength': 'معنى درجة اللون: `name` و`format`. بدونها كل المساحات بدرجة واحدة.',
+  'TreeMap.onSelect': 'ضغطة على مساحة ليست مجموعة، للدخول فيها. و`ChartFrame` يعرض طريق العودة.',
   'PolarChart.axis': ['ما هي الفئات، مثل «المعيار». رأس العمود الأول في الجدول.', 'What the categories are, such as “Criterion”. The head of the first column of the table.'],
   'PolarChart.categories': ['الأسماء حول الدائرة، من الأعلى ومع عقارب الساعة.', 'The names around the circle, from the top and with the clock.'],
   'PolarChart.series': ['السلاسل، خمس على الأكثر: `id` و`name` و`values` من صفر فأكثر.', 'The series, at most five: `id`, `name` and `values` from zero up.'],

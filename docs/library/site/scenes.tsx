@@ -11,6 +11,7 @@ import * as Charts from '@lozema/react/charts';
 import * as Fields from '@lozema/react/combined-fields';
 import * as Compared from '@lozema/react/comparison';
 import * as Rich from '@lozema/react/rich-text';
+import * as RichPictures from '@lozema/react/rich-text-pictures';
 import * as Content from '@lozema/react/content';
 import * as Events from '@lozema/react/event-calendar';
 import * as Files from '@lozema/react/attachments';
@@ -36,6 +37,10 @@ import * as Filters from '@lozema/react/filter-set';
 import * as Marks from '@lozema/react/record-marks';
 import * as Messages from '@lozema/react/messages';
 import * as Reports from '@lozema/react/business-charts';
+import * as Frames from '@lozema/react/chart-frame';
+import * as Micro from '@lozema/react/microcharts';
+import * as Trees from '@lozema/react/work-tree';
+import * as Notices from '@lozema/react/notice-list';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -997,6 +1002,22 @@ export const RichTextPlaceholders: Sample = ({ t }) => {
   return <L.Field label={t('رسالة الشحن', 'Message about the delivery')}><Rich.RichTextEditor value={text} onChange={setText} placeholders={[{ name: 'customer', text: t('اسم العميل', 'Name of the customer') }, { name: 'order', text: t('رقم الطلب', 'Number of the order') }]} /></L.Field>;
 };
 
+export const RichTextPictures: Sample = ({ t }) => {
+  const address = new URL(pictures.chairFront, document.baseURI).pathname;
+  const [text, setText] = useState(`<p>${t('كرسي بظهر شبكي وارتفاع يتغير.', 'A chair with a mesh back and a height that changes.')}</p><img src="${address}" alt="${t('الكرسي من الأمام', 'The chair from the front')}" data-size="small" data-place="start"><p data-align="center">${t('الضمان سنتان.', 'Two years of warranty.')}</p>`);
+  /* The application saves the file and answers with its address. */
+  const upload = async () => {
+    await wait(600);
+    return address;
+  };
+  return <L.Field label={t('وصف المنتج', 'Description of the product')}><Rich.RichTextEditor value={text} onChange={setText} pictures={RichPictures.textPictures({ upload, maxSize: 5_242_880 })} /></L.Field>;
+};
+
+export const RichTextFewTools: Sample = ({ t }) => {
+  const [text, setText] = useState(`<p>${t('اتصل بالعميل قبل التسليم.', 'Call the customer before the delivery.')}</p>`);
+  return <L.Field label={t('ملاحظة', 'Note')}><Rich.RichTextEditor value={text} onChange={setText} tools={['bold', 'bullets', 'link', 'undo']} /></L.Field>;
+};
+
 export const CommentThreadKept: Sample = ({ t }) => {
   const [gone, setGone] = useState<string[]>(['1']);
   const said = [
@@ -1371,6 +1392,135 @@ export const ScatterMany: Sample = ({ t }) => {
 };
 
 export const ScatterEmpty: Sample = ({ t }) => <Reports.ScatterChart title={t('المنتجات', 'Products')} summary="" pointName={t('المنتج', 'Product')} x={{ title: t('السعر', 'Price') }} y={{ title: t('المبيعات', 'Sales') }} points={[]} />;
+
+/* ---------- the frame of a chart ---------- */
+/* The chart takes the height that the screen gives it. */
+export const FrameLine: Sample = ({ t }) => (
+  <Frames.ChartFrame title={t('الطلبات كل شهر', 'Orders by month')} level={2} tools={<L.Button size="sm" icon="download">{t('تصدير', 'Export')}</L.Button>}>
+    {({ height }) => (
+      <Charts.ColumnChart
+        height={height} title={t('الطلبات', 'Orders')} summary={t('ارتفعت الطلبات في مارس.', 'Orders rose in March.')} axis={t('الشهر', 'Month')} categories={[t('يناير', 'Jan'), t('فبراير', 'Feb'), t('مارس', 'Mar')]}
+        series={[{ id: 'shop', name: t('المتجر', 'Shop'), values: [120, 132, 188] }, { id: 'phone', name: t('الهاتف', 'Phone'), values: [60, 55, 70] }]}
+      />
+    )}
+  </Frames.ChartFrame>
+);
+
+/* Each step in is a step of the browser, so its Back button leads out again. */
+export const FrameLevels: Sample = ({ t }) => {
+  const [path, setPath] = useState<readonly Frames.ChartLevel[]>([]);
+  useEffect(() => {
+    const back = (event: PopStateEvent) => setPath((event.state as { path?: Frames.ChartLevel[] } | null)?.path ?? []);
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
+  const go = (next: readonly Frames.ChartLevel[]) => {
+    window.history.pushState({ path: next }, '');
+    setPath(next);
+  };
+  const levels = [
+    { title: t('المخزون حسب الفئة', 'Stock by category'), items: [{ id: 'home', name: t('المنزل', 'Home'), value: 420 }, { id: 'tech', name: t('إلكترونيات', 'Electronics'), value: 310 }, { id: 'kids', name: t('أطفال', 'Children'), value: 160 }] },
+    { title: t('حسب المستودع', 'By warehouse'), items: [{ id: 'riyadh', name: t('مستودع الرياض', 'Riyadh warehouse'), value: 260 }, { id: 'jeddah', name: t('مستودع جدة', 'Jeddah warehouse'), value: 160 }] },
+    { title: t('حسب المنتج', 'By product'), items: [{ id: 'lamp', name: t('مصباح', 'Lamp'), value: 150 }, { id: 'towel', name: t('منشفة', 'Towel'), value: 110 }] },
+  ];
+  const shown = levels[path.length]!;
+  return (
+    <Frames.ChartFrame title={t('المخزون', 'Stock')} start={t('كل الفئات', 'All categories')} path={path} onPath={go}>
+      <Special.TreeMap height={200} title={shown.title} summary={t('الأكبر أولًا.', 'The largest first.')} items={shown.items} onSelect={path.length < 2 ? id => go([...path, { id, name: shown.items.find(one => one.id === id)!.name }]) : undefined} />
+    </Frames.ChartFrame>
+  );
+};
+
+export const FrameLoading: Sample = ({ t }) => (
+  <Frames.ChartFrame loading title={t('الزيارات', 'Visits')} path={[{ id: 'may', name: t('مايو', 'May') }]} start={t('كل السنة', 'The whole year')} onPath={nothing}>
+    <Charts.BarChart title={t('الزيارات', 'Visits')} summary={t('الأسبوع الأول أعلاها.', 'The first week is the highest.')} axis={t('الأسبوع', 'Week')} categories={[t('الأول', 'First'), t('الثاني', 'Second')]} series={[{ id: 'visits', name: t('الزيارات', 'Visits'), values: [900, 720] }]} />
+  </Frames.ChartFrame>
+);
+
+/* ---------- a tree that people change ---------- */
+export const TreeOnes: Sample = ({ t }) => {
+  const [chosen, setChosen] = useState<readonly string[]>(['chairs']);
+  return <Trees.WorkTree label={t('أقسام تصلها الرسالة', 'Departments that get the message')} chooses="one" defaultOpen={['sales']} chosen={chosen} onChosen={setChosen} nodes={[{ id: 'sales', text: t('المبيعات', 'Sales'), nodes: [{ id: 'chairs', text: t('فريق الرياض', 'Riyadh team') }, { id: 'jeddah', text: t('فريق جدة', 'Jeddah team') }] }, { id: 'stock', text: t('المخازن', 'Warehouses') }]} />;
+};
+
+/* The server says no, so the page keeps the tree as it was and gives back the reason. */
+export const TreeRefuses: Sample = ({ t }) => (
+  <Trees.WorkTree
+    label={t('التصنيفات', 'Categories')} onMove={async () => t('التصنيف مقفل حتى نهاية الجرد.', 'The category is locked until the stock count ends.')}
+    nodes={[{ id: 'chairs', text: t('كراسي', 'Chairs') }, { id: 'desks', text: t('مكاتب', 'Desks') }]}
+  />
+);
+
+export const TreeLoads: Sample = ({ t }) => {
+  const [nodes, setNodes] = useState<readonly Trees.WorkNode[]>([{ id: 'cities', text: t('المدن', 'Cities'), more: true, someChosen: true }]);
+  const load = async () => setNodes(now => Trees.withBelow(now, 'cities', [{ id: 'riyadh', text: t('الرياض', 'Riyadh') }, { id: 'jeddah', text: t('جدة', 'Jeddah') }]));
+  const [chosen, setChosen] = useState<readonly string[]>(['jeddah']);
+  return <Trees.WorkTree label={t('المناطق', 'Regions')} nodes={nodes} onLoad={load} chosen={chosen} onChosen={setChosen} />;
+};
+
+export const TreeMany: Sample = ({ t }) => {
+  const [nodes] = useState(() => Array.from({ length: 100 }, (_, branch) => ({ id: `b${branch}`, text: t(`فرع ${branch + 1}`, `Branch ${branch + 1}`), nodes: Array.from({ length: 100 }, (_item, at) => ({ id: `b${branch}-${at}`, text: t(`حساب ${branch * 100 + at + 1}`, `Account ${branch * 100 + at + 1}`) })) })));
+  return <Trees.WorkTree label={t('الحسابات', 'Accounts')} nodes={nodes} height={320} />;
+};
+
+/* ---------- charts of one line ---------- */
+export const MicroTable: Sample = ({ t }) => {
+  const stages = [t('طُلب', 'Ordered'), t('شُحن', 'Shipped'), t('وصل', 'Arrived')];
+  const cities = [
+    { id: 'riyadh', name: t('الرياض', 'Riyadh'), sales: 312, goal: 280, change: 0.12, at: 2, late: false },
+    { id: 'jeddah', name: t('جدة', 'Jeddah'), sales: 158, goal: 200, change: -0.08, at: 1, late: true },
+    { id: 'dammam', name: t('الدمام', 'Dammam'), sales: 171, goal: 160, change: 0.03, at: 3, late: false },
+  ];
+  const rows = cities.map(({ id, name, sales, goal, change, at, late }) => ({
+    id, name,
+    sales: <Micro.MicroBullet value={sales} target={goal} max={320} />,
+    change: <Micro.MicroDelta value={change} most={0.12} />,
+    stage: <Micro.MicroSteps steps={stages.map((stage, index) => ({ name: stage, state: index < at ? 'done' : index > at ? 'todo' : late ? 'late' : 'current' }))} />,
+  }));
+  return (
+    <Tables.SimpleTable
+      label={t('المبيعات حسب المدينة', 'Sales by city')} hasCaption density="compact" rows={rows} rowId={row => row.id} rowName={row => row.name}
+      columns={[
+        { id: 'name', title: t('المدينة', 'City'), cell: row => row.name },
+        { id: 'sales', title: t('المبيعات والهدف', 'Sales and target'), cell: row => row.sales },
+        { id: 'change', title: t('التغير', 'Change'), cell: row => row.change },
+        { id: 'stage', title: t('آخر شحنة', 'Last delivery'), cell: row => row.stage },
+      ]}
+    />
+  );
+};
+
+export const MicroQuiet: Sample = ({ t }) => <p>{t('الزيارات: 640', 'Visits: 640')} <Micro.MicroBullet quiet value={640} max={900} /></p>;
+
+export const MicroCosts: Sample = ({ t }) => <p>{t('تكلفة الشحن', 'Shipping costs')} <Micro.MicroDelta value={-0.07} most={0.1} better="down" /></p>;
+
+/* ---------- list of notices ---------- */
+export const NoticesFail = (({ t }) => (
+  <section className="lz-notices" aria-label={t('الإشعارات', 'Notices')}>
+    <Notices.NoticeList notices={[{ id: '1', icon: 'check', href: '#order', time: '2026-12-22T11:40:00Z', unread: true, text: t('ينتظر الطلب 11077 موافقتك', 'Order 11077 waits for your approval'), actions: [{ id: 'approve:1', text: t('موافقة', 'Approve'), variant: 'main' }] }]} onAct={() => Promise.reject(new Error(t('ليس لديك صلاحية الموافقة.', 'You do not have the right to approve.')))} />
+  </section>
+)) satisfies Sample;
+
+export const NoticesLate = (({ t }) => (
+  <section className="lz-notices" aria-label={t('الإشعارات', 'Notices')}>
+    <Notices.NoticeList notices={[{ id: '1', icon: 'check', href: '#order', time: '2026-12-22T11:40:00Z', unread: true, text: t('ينتظر الطلب 11077 موافقتك', 'Order 11077 waits for your approval'), actions: [{ id: 'approve:1', text: t('موافقة', 'Approve'), variant: 'main' }] }]} onAct={() => Promise.resolve(t('سبق سامي إلى هذا القرار، ولم يتغير شيء.', 'Sami decided this before. Nothing changed.'))} />
+  </section>
+)) satisfies Sample;
+
+export const NoticesPlain = (({ t }) => (
+  <section className="lz-notices" aria-label={t('الإشعارات', 'Notices')}>
+    <Notices.NoticeList
+      notices={[
+        { id: '2', icon: 'cart', href: '#order', time: '2026-12-22T11:55:00Z', unread: true, text: t('طلب جديد من شركة النور', 'A new order from Al Noor') },
+        { id: '1', icon: 'alert', href: '#mail', time: '2026-12-22T09:00:00Z', priority: 'high', text: t('توقف إرسال البريد', 'Email is no longer sent') },
+      ]}
+    />
+  </section>
+)) satisfies Sample;
+
+export const NoticesEmpty = (({ t }) => (
+  <section className="lz-notices" aria-label={t('الإشعارات', 'Notices')}><Notices.NoticeList notices={[]} empty={t('لا شيء ينتظرك.', 'Nothing waits for you.')} /></section>
+)) satisfies Sample;
 
 /* ---------- marks on records ---------- */
 export const MarksQuiet: Sample = ({ t }) => (

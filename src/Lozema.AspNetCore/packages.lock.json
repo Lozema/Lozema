@@ -1,6 +1,30 @@
 {
   "version": 2,
   "dependencies": {
-    "net10.0": {}
+    "net10.0": {
+      "HtmlSanitizer": {
+        "type": "Direct",
+        "requested": "[11.0.103, )",
+        "resolved": "11.0.103",
+        "contentHash": "b1fY7I03XOSLI20MF9cCl52DSV6iKOOT50VECQvr5pZLh4jPt23i8+k8ndd83aRuwmr7lXwYyRCWjuXD1DDxwg==",
+        "dependencies": {
+          "AngleSharp": "1.11.3",
+          "AngleSharp.Css": "1.6.1"
+        }
+      },
+      "AngleSharp": {
+        "type": "Transitive",
+        "resolved": "1.11.3",
+        "contentHash": "VTXXf7DLTrve51pM1oXc6FyzDc+vR5mQdbQnbDV5KWiO/QzwbdwSrCSdm6TajLH4eSvIb9ss86i/tbBEH9aZcw=="
+      },
+      "AngleSharp.Css": {
+        "type": "Transitive",
+        "resolved": "1.6.1",
+        "contentHash": "Msu5W/zry7dwI/otmGvyCm+h+Ol/K9Etyjkf9XFxqyFs8wgvaJ9spF0SvlvPsLC3fLWDVpte3+LLhZUmD6XaCA==",
+        "dependencies": {
+          "AngleSharp": "[1.11.0, 2.0.0)"
+        }
+      }
+    }
   }
 }

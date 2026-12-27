@@ -5,11 +5,11 @@
   background: var(--lozema-bg-field);
   color: var(--lozema-text-field);
 }
-.lz-rich:has([contenteditable="false"]) {
+.lz-rich:has(> div > [contenteditable="false"]) {
   border-color: var(--lozema-border-subtle);
   background: none;
 }
-.lz-rich:has([aria-invalid="true"]) {
+.lz-rich:has(> div > [aria-invalid="true"]) {
   border-color: var(--lozema-danger-field);
 }
 .lz-rich:has(> div > :focus-visible) {
@@ -65,6 +65,39 @@
 }
 .lz-rich-text [dir] {
   text-align: start;
+}
+.lz-rich-text [data-align="center"] {
+  text-align: center;
+}
+.lz-rich-text [data-align="end"] {
+  text-align: end;
+}
+.lz-rich-text img {
+  display: block;
+  max-inline-size: min(100%, 24rem);
+  block-size: auto;
+  margin-inline: auto;
+  border-radius: var(--lozema-radius-md);
+}
+.lz-rich-text [data-size="small"] {
+  max-inline-size: min(100%, 12rem);
+}
+.lz-rich-text [data-size="large"] {
+  max-inline-size: min(100%, 40rem);
+}
+.lz-rich-text [data-size="full"] {
+  inline-size: 100%;
+  max-inline-size: none;
+}
+.lz-rich-text [data-place="start"] {
+  margin-inline-start: 0;
+}
+.lz-rich-text [data-place="end"] {
+  margin-inline-end: 0;
+}
+.lz-rich-text .ProseMirror-selectednode {
+  outline: var(--lozema-focus-width) solid var(--lozema-border-focus);
+  outline-offset: 2px;
 }
 .lz-rich-text :is(ul, ol) {
   padding-inline-start: var(--lozema-space-6);

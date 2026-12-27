@@ -82,6 +82,7 @@ export function Pages({ page, open, children }: { page: string; open: (href: str
 | `@lozema/react/advanced-forms` | الهاتف والوسوم والمنزلق واللون والأيقونة | `@lozema/core/advanced-forms.css` |
 | `@lozema/react/advanced-choices` | الاختيار من شجرة، وقائمتا النقل، وبناء المرشحات | `@lozema/core/advanced-forms.css` |
 | `@lozema/react/rich-text` | محرر النص المنسق | `@lozema/core/rich-text.css` |
+| `@lozema/react/rich-text-pictures` | صور داخل النص المنسق: `textPictures` | `@lozema/core/rich-text.css` و`@lozema/core/rich-text-pictures.css` |
 | `@lozema/react/event-calendar` | السجلات في شهر | `@lozema/core/event-calendar.css` |
 | `@lozema/react/advanced-charts` | الحلقة والمقياس والقمع وشريط الحصص | `@lozema/core/charts.css` و`@lozema/core/advanced-data.css` |
 | `@lozema/react/advanced-records`، `grid-tools`، `grid-import`، `pivot-table`، `record-picker`، `image-manager` | أجزاء للصفحات كثيرة البيانات | `@lozema/core/advanced-data.css` |
@@ -95,6 +96,10 @@ export function Pages({ page, open, children }: { page: string; open: (href: str
 | `@lozema/react/work-dialog` | نافذة يحركها الشخص ويغير حجمها ويملأ بها الشاشة | `@lozema/core/work-dialog.css` |
 | `@lozema/react/record-marks` | مسودة ومقفل ومعلَّم ومفضل وحالات وحدتك، بالشكل نفسه في كل مكان | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | رسوم التقارير: أعمدة وخطوط بمحورين وأهداف، ورسم الشلال، والأداء مقابل الهدف، والنقاط والفقاعات | `@lozema/core/charts.css` و`@lozema/core/business-charts.css` |
+| `@lozema/react/notice-list` | `NoticeList`: إشعارات في مجموعات، والمهم أولًا، بأزرار تقرر دون مغادرة الصفحة | `@lozema/core/notice-list.css` |
+| `@lozema/react/work-tree` | `WorkTree`: شجرة يُنقل ما فيها ويُختار منه، حتى آلاف العناصر | `@lozema/core/advanced-data.css` و`@lozema/core/work-tree.css` |
+| `@lozema/react/microcharts` | `MicroBullet` و`MicroDelta` و`MicroShare` و`MicroSteps`: رسوم بارتفاع سطر لخلية في جدول | `@lozema/core/microcharts.css` |
+| `@lozema/react/chart-frame` | إطار لأي رسم: جدول وملء الشاشة والعودة بين المستويات | `@lozema/core/chart-frame.css` |
 | `@lozema/react/view-content` | محتوى العرض المحفوظ: يُكتب نصًا للخادم ويُقرأ بأمان | - |
 | `@lozema/react/formula` | معادلات من الحقول والدوال. يحسبها الخادم بالصنف `Formula` من حزمة C# | `@lozema/core/formula.css` |
 | `@lozema/react/file-manager` | مجلدات وملفات على الخادم، انظر `MapLozemaFiles` في [دليل C#](csharp.md) | `@lozema/core/file-manager.css` |

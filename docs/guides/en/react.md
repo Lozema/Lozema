@@ -82,6 +82,7 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/advanced-forms` | Phone, tags, slider, color, icon | `@lozema/core/advanced-forms.css` |
 | `@lozema/react/advanced-choices` | Tree select, transfer list, filter builder | `@lozema/core/advanced-forms.css` |
 | `@lozema/react/rich-text` | Editor for formatted text | `@lozema/core/rich-text.css` |
+| `@lozema/react/rich-text-pictures` | Pictures inside formatted text: `textPictures` | `@lozema/core/rich-text.css`, `@lozema/core/rich-text-pictures.css` |
 | `@lozema/react/event-calendar` | Records in a month | `@lozema/core/event-calendar.css` |
 | `@lozema/react/advanced-charts` | Donut, gauge, funnel, share bar | `@lozema/core/charts.css` and `@lozema/core/advanced-data.css` |
 | `@lozema/react/advanced-records`, `grid-tools`, `grid-import`, `pivot-table`, `record-picker`, `image-manager` | Parts for pages with much data | `@lozema/core/advanced-data.css` |
@@ -95,6 +96,10 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/work-dialog` | A dialog that people move, resize and fill the screen with | `@lozema/core/work-dialog.css` |
 | `@lozema/react/record-marks` | Draft, locked, flagged, favorite and the states of your module, the same in every place | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | Charts for reports: columns and lines with two axes and goals, a waterfall, values against their targets, and points and bubbles | `@lozema/core/charts.css`, `@lozema/core/business-charts.css` |
+| `@lozema/react/notice-list` | `NoticeList`: notices in groups, the important ones first, with buttons that decide without leaving the page | `@lozema/core/notice-list.css` |
+| `@lozema/react/work-tree` | `WorkTree`: a hierarchy whose nodes are moved and chosen, up to thousands | `@lozema/core/advanced-data.css`, `@lozema/core/work-tree.css` |
+| `@lozema/react/microcharts` | `MicroBullet`, `MicroDelta`, `MicroShare`, `MicroSteps`: charts of one line for the cell of a table | `@lozema/core/microcharts.css` |
+| `@lozema/react/chart-frame` | A frame for any chart: its table, the whole screen, and the way back between levels | `@lozema/core/chart-frame.css` |
 | `@lozema/react/view-content` | What a saved view holds, written as text for the server and read back safely | - |
 | `@lozema/react/formula` | Formulas from fields and functions. The server works them out with `Formula` of the C# package | `@lozema/core/formula.css` |
 | `@lozema/react/file-manager` | Folders and files of a server, see `MapLozemaFiles` in the [C# guide](csharp.md) | `@lozema/core/file-manager.css` |

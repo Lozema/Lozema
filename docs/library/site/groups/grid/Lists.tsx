@@ -2,11 +2,13 @@
 /* What stands around the lists of these pages: search, columns, cards, the file, the chosen rows. An application writes the same around its own list. */
 import { pagersInArabic } from '@lozema/bridge/pager-digits';
 import { arrangeColumns, arrangedColumns, cardsOf, hearRowMenu, shownRows, readInOrder, tellProblem, widenColumn, type RowPress } from '@lozema/bridge/list-parts';
-import { Button, EmptyState, Field, FilterBar, Select, showToast, Skeleton, useReader } from '@lozema/react';
+import { formatNumber } from '@lozema/core';
+import { Button, EmptyState, Field, FilterBar, Select, showToast, Skeleton, useReader, type MenuAction } from '@lozema/react';
 import { ChosenBar, ChosenProblems, ColumnChooser, ExportButton, RowMenu, ViewSwitch, type ChosenProblem } from '@lozema/react/grid-panels';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Values } from '../../samples';
-import type { CategoriesGrid, Category, Filters, OrdersGrid, Product, ProductsGrid, Words } from './grids';
+import type { Account } from './accounts';
+import type { AccountsGrid, CategoriesGrid, Category, Filters, OrdersGrid, Product, ProductsGrid, Words } from './grids';
 import { ordersOf, playServer, type Order, type State, type Status } from './server';
 
 const NO_FILTERS: Filters = { q: '', status: null };
@@ -184,7 +186,10 @@ const categoriesOf = (t: Words): Category[] => [
   { id: 8, parent: 6, name: t('مصابيح السقف', 'Ceiling lamps'), products: 55 },
   { id: 9, name: t('السجاد', 'Carpets'), products: 18 },
 ];
-export const Categories = (props: { t: Words; values: Values }) => <CategoriesList key={useReader().digits + JSON.stringify(props.values)} {...props} />;
+export const Categories = (props: { t: Words; values: Values }) => {
+  const key = useReader().digits + JSON.stringify(props.values);
+  return props.values['data'] === 'server' ? <AccountsList key={key} {...props} /> : <CategoriesList key={key} {...props} />;
+};
 function CategoriesList({ t, values }: { t: Words; values: Values }) {
   const reader = useReader();
   const list = useRef<CategoriesGrid | null>(null);
@@ -194,4 +199,26 @@ function CategoriesList({ t, values }: { t: Words; values: Values }) {
   return <div className="grid-demo"><h1 className="lz-sr">{t('التصنيفات', 'Categories')}</h1>
     <FilterBar search={q} placeholder={t('اسم التصنيف', 'Name of the category')} count={0} onSearch={search} onClear={() => search('')} />
     <div ref={place} className="grid-demo-list" /></div>;
+}
+function AccountsList({ t, values }: { t: Words; values: Values }) {
+  const reader = useReader();
+  const list = useRef<AccountsGrid | null>(null);
+  const [q, setQ] = useState('');
+  const [counts, setCounts] = useState<{ shown: number; found: number } | null>(null);
+  const [chosen, setChosen] = useState(0);
+  const [pressed, setPressed] = useState<(RowPress<Account> & { items: MenuAction[] }) | null>(null);
+  const place = useList<AccountsGrid>((made, element) => {
+    const grid = new made.AccountsGrid({ element, t, reader, hasKeys: Boolean(values['cells']), hasBoxes: Boolean(values['boxes']), onChosen: setChosen });
+    hearRowMenu<Account>(grid, press => { const items = grid.tree.menuOf(press.row); if (items.length) setPressed({ ...press, items }); });
+    return list.current = grid;
+  });
+  const search = async (text: string) => { setQ(text); setCounts(await list.current?.tree.find(text) ?? null); };
+  const close = (isDone: boolean) => { if (isDone) pressed?.back(); setPressed(null); };
+  return <div className="grid-demo"><h1 className="lz-sr">{t('الحسابات', 'Accounts')}</h1>
+    <FilterBar search={q} placeholder={t('رقم الحساب، مثل 5-4-3', 'Number of the account, such as 5-4-3')} count={0} onSearch={text => void search(text)} onClear={() => void search('')}
+      result={q && counts ? t(`المعروض ${formatNumber(counts.shown, reader)} من ${formatNumber(counts.found, reader)}`, `${formatNumber(counts.shown, reader)} of ${formatNumber(counts.found, reader)} shown`) : chosen ? t(`المختار: ${formatNumber(chosen, reader)}`, `Chosen: ${formatNumber(chosen, reader)}`) : undefined}
+      tools={<Button onClick={() => list.current?.tree.closeAll()}>{t('إغلاق الكل', 'Close all')}</Button>} />
+    <div ref={place} className="grid-demo-list" />
+    {pressed ? <RowMenu label={t(`إجراءات ${pressed.row.name}`, `Actions of ${pressed.row.name}`)} items={pressed.items} at={pressed.at} onClose={close} /> : null}
+  </div>;
 }

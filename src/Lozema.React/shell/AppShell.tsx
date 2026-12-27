@@ -1,8 +1,8 @@
 /** @jsxImportSource react */
-import { formatAgo, formatNumber, startShell, themes, type AnyIcon, type Language, type SideChoice, type ThemeChoice } from '@lozema/core';
+import { formatAgo, formatNumber, showUnread, startShell, themes, type AnyIcon, type Language, type SideChoice, type ThemeChoice } from '@lozema/core';
 import type { SearchOptions } from '@lozema/core/search';
 import { Badge, Icon, useDateSettings, useReader } from '../index';
-import { use, useEffect, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, use, useEffect, useRef, useState, type ReactNode } from 'react';
 import { LookContext, lookOf, type Look } from './ThemeProvider';
 import { useWords } from './words';
 
@@ -36,6 +36,26 @@ export interface ShellNotice {
   icon: AnyIcon;
   href: string;
   unread?: boolean | undefined;
+  /** The id of one of the `noticeGroups`. */
+  group?: string | undefined;
+  /** `high` puts it first in its group and says so in a word. */
+  priority?: 'normal' | 'high' | undefined;
+  /** What can be done without opening it, such as approving. */
+  actions?: readonly NoticeAction[] | undefined;
+}
+export interface NoticeAction {
+  /** The name of a command that the server knows, never an address. */
+  id: string;
+  text: string;
+  variant?: 'main' | 'default' | 'danger' | undefined;
+  /** Asks for a reason first. `needed` does not go on without one. */
+  reason?: 'optional' | 'needed' | undefined;
+}
+export interface NoticeGroup {
+  id: string;
+  title: string;
+  /** How many are unread in all, when the list holds only the latest. */
+  unread?: number | undefined;
 }
 export interface ShellPerson {
   name: string;
@@ -68,6 +88,10 @@ export interface AppShellProps {
   notices?: readonly ShellNotice[] | undefined;
   /** How many are unread in all, when the list holds only the latest. */
   unread?: number | undefined;
+  /** The groups of the notices, in their order. */
+  noticeGroups?: readonly NoticeGroup[] | undefined;
+  /** A button of a notice was pressed. Send the id of the action to the server. The text that comes back takes the place of the buttons. */
+  onNoticeAction?: ((notice: ShellNotice, action: NoticeAction, reason: string | undefined) => Promise<string | void>) | undefined;
   /** The page with all notices. */
   allNotices?: string | undefined;
   person?: ShellPerson | undefined;
@@ -158,7 +182,7 @@ const useFrame = (state: SideChoice | 'none' | undefined, place: string, look: L
 };
 
 /** Header, side menu, drawer and the place of the content, around every page of an application. Use it once, around everything. */
-export function AppShell({ menu, current, home = '/', name = 'Lozema', logo, side, sections = true, search = true, looks = true, notices, unread, allNotices, person, tools, onLanguage, children, ...heard }: AppShellProps) {
+export function AppShell({ menu, current, home = '/', name = 'Lozema', logo, side, sections = true, search = true, looks = true, notices, unread, noticeGroups, onNoticeAction, allNotices, person, tools, onLanguage, children, ...heard }: AppShellProps) {
   const words = useWords();
   const reader = useReader();
   const { language } = reader;
@@ -201,7 +225,7 @@ export function AppShell({ menu, current, home = '/', name = 'Lozema', logo, sid
   const arrows = <button type="button" className={button} data-lz-toggle-side="" aria-expanded="true" aria-label={words.side} data-lz-name=""><Icon name="back" /><Icon name="back" /></button>;
   const own = notices || hasAccount ? (
     <div className="lz-side-own">
-      {notices ? <Notices notices={notices} unread={unread ?? notices.filter(one => one.unread).length} all={allNotices} /> : null}
+      {notices ? <Notices notices={notices} unread={unread ?? notices.filter(one => one.unread).length} all={allNotices} groups={noticeGroups} onAct={onNoticeAction} /> : null}
       {hasAccount ? list('account', person ? `${words.account} ${person.name}` : words.menu, <span className="lz-avatar" aria-hidden="true">{person?.short ?? <Icon name="gear" />}</span>, (
         <>
           {languages || choices ? <div className="lz-phone-only">{languages}{languages && choices ? <hr className="lz-menu-line" /> : null}{choices}{person ? <hr className="lz-menu-line" /> : null}</div> : null}
@@ -260,11 +284,24 @@ export function AppShell({ menu, current, home = '/', name = 'Lozema', logo, sid
   );
 }
 
-function Notices({ notices, unread, all }: { notices: readonly ShellNotice[]; unread: number; all: string | undefined }) {
+/* Few applications use groups and buttons, so they load when the bell is pressed. Until then the plain list stands there. */
+const NoticeList = lazy(async () => ({ default: (await import('../notice-list/notice-list')).NoticeList }));
+
+function Notices({ notices, unread, all, groups, onAct }: { notices: readonly ShellNotice[]; unread: number; all: string | undefined; groups: AppShellProps['noticeGroups']; onAct: AppShellProps['onNoticeAction'] }) {
   const words = useWords();
   const reader = useReader();
   const { now } = useDateSettings();
+  const [isOpened, setOpened] = useState(false);
+  /* The list says it of unread notices only, so the number is at least one. */
+  const lower = () => showUnread(Number(document.querySelector<HTMLElement>('[data-lz-unread]')!.dataset['lzUnread']) - 1);
   const number = (Part: 'span' | 'bdi') => <Part data-lz-unread={unread}>{formatNumber(unread, reader)}</Part>;
+  const plain = notices.length ? (
+    <ul>
+      {notices.map(({ id, icon, text, time, href, unread: isFresh }) => (
+        <li key={id}><a className={`lz-item lz-notice${isFresh ? ' lz-notice-new' : ''}`} data-lz-notice={id} href={href}><Icon name={icon} /><span><span>{text}</span><span className="lz-muted">{formatAgo(time, now ?? new Date(), reader)}<span className="lz-notice-state"> · {words.unread}</span></span></span></a></li>
+      ))}
+    </ul>
+  ) : <p className="lz-item lz-muted">{words.none}</p>;
   return (
     <div>
       <button type="button" className="lz-btn lz-btn-quiet lz-btn-icon lz-btn-counted lz-frame-btn" popoverTarget="shell-notices" data-lz-name="">
@@ -273,15 +310,9 @@ function Notices({ notices, unread, all }: { notices: readonly ShellNotice[]; un
         <span className="lz-count" aria-hidden="true" data-lz-when-unread="" hidden={unread === 0}>{number('span')}</span>
       </button>
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- it takes the focus when "Mark all as read" turns off */}
-      <section className="lz-pop lz-list-pop lz-notices" id="shell-notices" popover="auto" tabIndex={-1} aria-label={words.notices}>
+      <section className="lz-pop lz-list-pop lz-notices" id="shell-notices" popover="auto" tabIndex={-1} aria-label={words.notices} onToggle={() => setOpened(true)}>
         <header><h2>{words.notices}</h2><button type="button" className="lz-btn lz-btn-quiet lz-btn-sm" data-lz-read-all="" disabled={unread === 0}>{words.readAll}</button></header>
-        {notices.length ? (
-          <ul>
-            {notices.map(({ id, icon, text, time, href, unread: isFresh }) => (
-              <li key={id}><a className={`lz-item lz-notice${isFresh ? ' lz-notice-new' : ''}`} data-lz-notice={id} href={href}><Icon name={icon} /><span><span>{text}</span><span className="lz-muted">{formatAgo(time, now ?? new Date(), reader)}<span className="lz-notice-state"> · {words.unread}</span></span></span></a></li>
-            ))}
-          </ul>
-        ) : <p className="lz-item lz-muted">{words.none}</p>}
+        {isOpened && notices.some(one => one.group ?? one.priority ?? one.actions) ? <Suspense fallback={plain}><NoticeList notices={notices} groups={groups} onAct={onAct} onRead={lower} /></Suspense> : plain}
         {all ? <><hr className="lz-menu-line" /><a className="lz-item" href={all}>{words.all}</a></> : null}
       </section>
     </div>

@@ -11,6 +11,8 @@ export const propWords = {
   'AppShell.looks': '`false` يخفي اختيار المظهر.',
   'AppShell.notices': 'أحدث الإشعارات. بلا قائمة لا يظهر جرس.',
   'AppShell.unread': 'عدد غير المقروء كله، حين تحمل القائمة أحدثها فقط.',
+  'AppShell.noticeGroups': 'مجموعات الإشعارات بترتيبها.',
+  'AppShell.onNoticeAction': 'ضغط الشخص زرًا في إشعار. أرسل رقم الإجراء إلى الخادم. والنص الذي يعود يحل محل الأزرار.',
   'AppShell.allNotices': 'صفحة كل الإشعارات.',
   'AppShell.person': ['من سجّل الدخول: الاسم وحرفاه وما في قائمته.', 'Who is signed in: the name, its letters and what the list holds.'],
   'AppShell.tools': 'أزرار أخرى في الشريط العلوي، قبل أزرار الإطار.',

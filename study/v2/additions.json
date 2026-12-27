@@ -1099,5 +1099,115 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-40",
+  "en": "List of notices",
+  "ar": "قائمة الإشعارات",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "An approval or a limit of stock is decided in a second, but today the notice only leads to the page. Each module would build its own list with buttons",
+  "required": {
+   "purpose": "Notices in groups that close, the important ones first, with buttons that decide on the server without leaving the page, and a reason where one is needed",
+   "shows": [
+    "groups",
+    "closed",
+    "reason",
+    "missing",
+    "done",
+    "failed",
+    "late",
+    "empty"
+   ]
+  },
+  "near": "The list behind the bell only leads to the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/notice-list"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-39",
+  "en": "Work tree",
+  "ar": "شجرة العمل",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Categories, departments and accounts are put in order by people. Each module would write its own dragging and its own checks",
+  "required": {
+   "purpose": "A hierarchy that people change: nodes move by pointer, keyboard, touch and menu, several are chosen with the state of their branch, and thousands scroll",
+   "shows": [
+    "menu",
+    "taken",
+    "refused",
+    "load",
+    "many"
+   ]
+  },
+  "near": "The tree only opens, closes and selects one node",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/work-tree"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-38",
+  "en": "Charts for a cell",
+  "ar": "رسوم الخلية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Lists compare rows with targets and with the period before. A number alone hides it, and each module would draw its own bars",
+  "required": {
+   "purpose": "A value against its target, a change, a share and the steps of a record as high as a line of text, in React and in the grid of the framework",
+   "shows": [
+    "above",
+    "table",
+    "no-target",
+    "up",
+    "share",
+    "current",
+    "late"
+   ]
+  },
+  "near": "Only the sparkline, which has no target and is not read out",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/microcharts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-37",
+  "en": "Chart frame",
+  "ar": "إطار الرسم",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Reports need the same buttons around every chart, and a way back after going into a region or a product. Each module would build it again",
+  "required": {
+   "purpose": "One frame around every chart: the picture or its table, the whole screen with the focus coming back, and going into a value and out again",
+   "shows": [
+    "table",
+    "inside",
+    "tools",
+    "full",
+    "levels",
+    "loading"
+   ]
+  },
+  "near": "Each chart has a table below it, and only the tree map opens a group",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/chart-frame"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

@@ -43,22 +43,29 @@ const reader = { language: document.documentElement.lang, digits: document.docum
 const showTimes = place => { for (const time of place.querySelectorAll('time[data-ago]')) time.textContent = formatAgo(new Date(time.dateTime), new Date(), reader); };
 showTimes(document);
 const bell = document.getElementById('shell-notices');
+/* The list has groups and buttons, so it is a script of its own, with its style. Nobody waits for them before the first press. */
+let panel;
+const loadPanel = () => {
+  const style = document.createElement('link');
+  const styled = new Promise(done => { for (const end of ['load', 'error']) style.addEventListener(end, done); });
+  style.rel = 'stylesheet';
+  style.href = bell.dataset.style;
+  document.head.append(style);
+  return Promise.all([import('../pages/notices/noticePanel.js'), styled]).then(([{ noticePanel }]) => noticePanel({ place: bell.querySelector('[data-list]'), services: new URL('../Services/', import.meta.url), pages: new URL('../', import.meta.url), token: () => decodeURIComponent(cookie('CSRF-TOKEN') ?? ''), showUnread }));
+};
 bell?.addEventListener('toggle', async ({ newState }) => {
   if (newState !== 'open') return;
-  const list = bell.querySelector('ul');
+  const [list, wait] = [bell.querySelector('[data-list]'), bell.querySelector('[data-wait]')];
   try {
-    const answer = await fetch(bell.dataset.from);
-    /* When the session ended, the answer is the page to sign in. */
-    if (!answer.ok || answer.redirected) throw new Error(String(answer.status));
-    /* Written by this server, which encodes every value. */
-    list.innerHTML = await answer.text();
-    showTimes(list);
-    showUnread(Number(answer.headers.get('X-Unread')));
+    panel ??= loadPanel();
+    await (await panel)();
+    list.hidden = false;
+    wait.hidden = true;
   } catch {
-    const problem = document.createElement('li');
-    problem.className = 'lz-item';
-    problem.textContent = bell.dataset.failed;
-    list.replaceChildren(problem);
+    panel = undefined;
+    list.hidden = true;
+    wait.hidden = false;
+    wait.textContent = bell.dataset.failed;
   }
 });
 

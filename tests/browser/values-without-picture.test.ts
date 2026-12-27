@@ -15,7 +15,7 @@ afterAll(async () => { await stage?.close(); });
 const { unseen } = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/library/dist/site/coverage.json'), 'utf8')) as { unseen: { page: string; property: string; values: (string | number)[] }[] };
 
 /** The levels of the headings that the component writes itself, from the outside in. */
-const levels = (page: Page, name: string) => page.locator('.site-stage').evaluate((box, own) => [...box.querySelectorAll(own)].map(one => Number(one.tagName.slice(1))), { EmptyState: '.lz-empty :is(h1, h2, h3, h4)', RecordPanel: ':is(h1, h2)', Card: '.lz-card > :is(h2, h3, h4), .lz-card > header :is(h2, h3, h4)', ActivityFeed: ':is(h3, h4)', Accordion: 'summary :is(h2, h3, h4)' }[name]!);
+const levels = (page: Page, name: string) => page.locator('.site-stage').evaluate((box, own) => [...box.querySelectorAll(own)].map(one => Number(one.tagName.slice(1))), { ChartFrame: '.lz-chart-frame :is(h1, h2, h3, h4)', Timeline: '.lz-timeline :is(h1, h2, h3, h4)', EmptyState: '.lz-empty :is(h1, h2, h3, h4)', RecordPanel: ':is(h1, h2)', Card: '.lz-card > :is(h2, h3, h4), .lz-card > header :is(h2, h3, h4)', ActivityFeed: ':is(h3, h4)', Accordion: 'summary :is(h2, h3, h4)' }[name]!);
 
 const proofs: Record<string, (page: Page, value: string | number, name: string) => Promise<unknown>> = {
   level: async (page, _, name) => (await levels(page, name))[0],

@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
-import type { IconDrawing } from '@lozema/core';
 import { useId, useState } from 'react';
 import { dialogParts, IconButton, useCloseGuard, useTexts, type DialogProps } from '../index';
+import { FILL, SHRINK } from '../shared/screenIcons';
 import { classes } from '../shared/styles';
 import { useIsWide } from '../shared/useIsWide';
 import type { DialogSize } from './place';
@@ -9,8 +9,6 @@ import { usePlace } from './usePlace';
 import { useWords } from './words';
 
 const { DialogFoot, Modal } = dialogParts;
-const FILL: IconDrawing = { name: 'fullScreen', path: 'M4 8v-2a2 2 0 0 1 2 -2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2 -2v-2' };
-const SHRINK: IconDrawing = { name: 'smallScreen', path: 'M15 19v-2a2 2 0 0 1 2 -2h2M15 5v2a2 2 0 0 0 2 2h2M5 15h2a2 2 0 0 1 2 2v2M5 9h2a2 2 0 0 0 2 -2v-2' };
 
 export interface WorkDialogProps extends DialogProps {
   /** People move it by its title, to see what stands behind it. */

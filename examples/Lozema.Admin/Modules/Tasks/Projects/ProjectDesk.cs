@@ -3,6 +3,7 @@ using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Services;
 using Lozema.AspNetCore;
 using Lozema.AspNetCore.Search;
+using Lozema.AspNetCore.Text;
 using Npgsql;
 
 namespace Lozema.Admin.Tasks;

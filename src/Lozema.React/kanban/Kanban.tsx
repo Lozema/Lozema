@@ -2,8 +2,8 @@
 import { arrowStep, formatCount, formatNumber, isRtl } from '@lozema/core';
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { announce, Button, Callout, EmptyState, Icon, IconButton, MenuButton, StatusDot, useReader, useTexts, type MenuEntry } from '../index';
+import { dragItems } from '../shared/drag';
 import { KanbanCard, KanbanTitle, type CardActs } from './KanbanCard';
-import { dragCards } from './drag';
 import { isSame, keyOf, moveTo, spotsOf, type KanbanColumn, type KanbanFolded, type KanbanLane, type KanbanMove, type KanbanPlace, type KanbanSpot } from './places';
 import { cardCount, useSay } from './words';
 
@@ -70,6 +70,15 @@ const NOTHING_FOLDED: KanbanFolded = { columns: [], lanes: [] };
 const LONGEST_TITLE = 300;
 const toggled = (list: readonly string[], id: string) => (list.includes(id) ? list.filter(one => one !== id) : [...list, id]);
 const isFull = ({ isStrict, limit }: KanbanColumn, used: number) => Boolean(isStrict) && limit !== undefined && used >= limit;
+
+/** The place in a cell that a card gets at this point of the window. */
+const cardPlace = (board: HTMLElement, x: number, y: number, id: string): KanbanPlace | null => {
+  const cell = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-cell]');
+  if (!cell || !board.contains(cell)) return null;
+  const cards = [...cell.querySelectorAll<HTMLElement>('[data-card]')].filter(card => card.dataset['card'] !== id);
+  const index = cards.findIndex(card => { const { top, height } = card.getBoundingClientRect(); return y < top + height / 2; });
+  return { column: cell.dataset['column']!, lane: cell.dataset['lane']!, index: index < 0 ? cards.length : index };
+};
 
 /** What the head of a column says about its limit, in words and not only with a color. */
 function Limit({ used, most }: { used: number; most: number }) {
@@ -202,7 +211,7 @@ export function Kanban<Item>(props: KanbanProps<Item>) {
     }
   });
   const mayDrag = useEffectEvent(mayMove);
-  useEffect(() => dragCards(root.current!, { mayDrag: id => mayDrag(id), onStart: id => listener('start', id, null), onOver: place => listener('over', null, place), onEnd: place => listener('end', null, place) }), []);
+  useEffect(() => dragItems<KanbanPlace>(root.current!, { item: 'data-card', ghost: 'lz-kanban-ghost', placeAt: (x, y, id) => cardPlace(root.current!, x, y, id), mayDrag: id => mayDrag(id), onStart: id => listener('start', id, null), onOver: place => listener('over', null, place), onEnd: place => listener('end', null, place) }), []);
 
   const moves = (id: string): MenuEntry[] => {
     const from = spots.of(id);

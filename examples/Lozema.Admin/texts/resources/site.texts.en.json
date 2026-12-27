@@ -137,6 +137,7 @@
         "EnglishName": "Name in English",
         "ParentId": "Within category",
         "Products": "Products",
+        "HasBelow": "Has categories below it",
         "Version": "Version",
         "InsertDate": "Created",
         "InsertUserId": "Created by",
@@ -1857,7 +1858,15 @@
       "RefundRequestedName": "A refund waits for approval",
       "RefundRequestedText": "The refund of {0} for order {1} needs a financial approval"
     },
+    "NoticeGroups": {
+      "ApprovalsName": "Approvals",
+      "TasksName": "Tasks",
+      "SalesName": "Sales and stock",
+      "AccountName": "My account",
+      "SystemName": "System"
+    },
     "Notices": {
+      "Gone": "This notice is no longer available.",
       "Title": "Notifications",
       "New": "new:",
       "Unread": "Unread",
@@ -2430,6 +2439,11 @@
       "CannotSee": "The person you chose does not see this task. Let them see it first."
     },
     "ApprovalRules": {
+      "ApproveButton": "Approve",
+      "RejectButton": "Reject",
+      "ApprovedNow": "Approved.",
+      "RejectedNow": "Rejected. Whoever asked will read the reason.",
+      "NothingChanged": "{0} Nothing was changed.",
       "AskedName": "My approval is needed",
       "AskedText": "{1} asks for your approval: {0}",
       "DecidedName": "What I asked for is approved",

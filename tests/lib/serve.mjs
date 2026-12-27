@@ -37,5 +37,7 @@ export const serve = (root, mounts = {}, { likeStaging: isLikeStaging = false } 
       }
       return response.writeHead(200, type).end(fs.readFileSync(file));
     });
+    /* An idle connection is not cut off after five seconds, because a request may be on its way at that moment. The browser is told, and closes it before. */
+    server.keepAliveTimeout = 60_000;
     server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}`, pages, close: () => server.close() }));
   });

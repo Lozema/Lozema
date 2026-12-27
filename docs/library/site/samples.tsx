@@ -697,7 +697,7 @@ export const ChartLegend: Sample = ({ t }) => {
   return <Charts.ChartLegend kind="line" onToggle={id => setHidden(hidden === id ? '' : id)} items={[{ id: 'now', name: t('هذا العام', 'This year'), hidden: hidden === 'now' }, { id: 'before', name: t('العام السابق', 'Last year'), hidden: hidden === 'before' }]} />;
 };
 
-export const Sparkline: Sample = () => <p><bdi className="lz-num">125</bdi> <Charts.Sparkline values={[3, 5, 4, 7, 8]} /> <Charts.Sparkline type="columns" values={[3, 5, 4, 7, 8]} /></p>;
+export const Sparkline: Sample = () => <p><bdi className="lz-num">125</bdi> <Charts.Sparkline values={[3, 5, 4, 7, 8]} /> <Charts.Sparkline type="columns" values={[3, 5, 4, 7, 8]} /> <Charts.Sparkline target={6} values={[3, 5, 4, 7, 8]} /></p>;
 
 export const Meter: Sample = ({ t }) => (
   <div className="lib-form">

@@ -168,11 +168,7 @@ public sealed class TaskNoticeTests(AdminServer server)
 
     private Task<string> KindsAsync(Colleague person) => server.Database.ReadAsync<string>($"""SELECT COALESCE(string_agg("Kind", ' ' ORDER BY "NoticeId"), '') FROM "Notices" WHERE "UserId" = {person.UserId}""")!;
 
-    private static async Task<string> BellAsync(Colleague person) => WebUtility.HtmlDecode(await person.Browser.GetStringAsync(new Uri("/account/notices/latest", UriKind.Relative), TestContext.Current.CancellationToken));
+    private static async Task<string> BellAsync(Colleague person) => WebUtility.HtmlDecode(await person.Browser.GetStringAsync(new Uri("/account/notices", UriKind.Relative), TestContext.Current.CancellationToken));
 
-    private static async Task<int> UnreadAsync(Colleague person)
-    {
-        using var answer = await person.GetAsync("/account/notices/latest");
-        return int.Parse(answer.Headers.GetValues("X-Unread").Single(), System.Globalization.CultureInfo.InvariantCulture);
-    }
+    private static async Task<int> UnreadAsync(Colleague person) => (await person.OkAsync("Notices/Notice/Latest", new { })).Number("Unread");
 }

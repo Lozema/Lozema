@@ -58,7 +58,6 @@ The component library and the theme editor stand beside the application, behind 
 | Audit log retention | [/audit/retention](https://staging.lozema.com/audit/retention) | Audit log and `Audit:Retention` | Period, holds, what stands in the archive |
 | Name and email | [/account/profile](https://staging.lozema.com/account/profile) | Signed in | |
 | Notices | [/account/notices](https://staging.lozema.com/account/notices) | Signed in | What the bell holds, which kinds arrive |
-| Newest notices | /account/notices/latest | Signed in | A part for the bell, not a page |
 | Which notices arrive | [/account/notices/choices](https://staging.lozema.com/account/notices/choices) | Signed in | Each kind in the application and by email |
 | Appearance | [/account/appearance](https://staging.lozema.com/account/appearance) | Signed in | Six themes, table density, layout of records |
 | Where you are signed in | [/account/sessions](https://staging.lozema.com/account/sessions) | Signed in | Ending other sessions |

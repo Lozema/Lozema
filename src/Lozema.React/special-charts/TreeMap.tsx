@@ -28,6 +28,8 @@ export interface TreeMapProps {
   format?: ((value: number) => string) | undefined;
   /** What the darkness means, with its own way of writing. Without it every area has the same tone. */
   strength?: { name: string; format?: ((value: number) => string) | undefined } | undefined;
+  /** A press on an area that is no group, to go into it. `ChartFrame` shows the way back. */
+  onSelect?: ((id: string) => void) | undefined;
   height?: number | undefined;
 }
 type Leaf = Omit<TreeMapItem, 'items'>;
@@ -41,7 +43,7 @@ const sumOf = (item: TreeMapItem): number => (item.items ? item.items.reduce((su
 const sorted = <T extends TreeMapItem>(items: readonly T[]) => items.filter(item => sumOf(item) > 0).toSorted((a, b) => sumOf(b) - sumOf(a));
 
 /** Parts of a whole as areas, in groups that open. For many parts; for up to six use `DonutChart`. */
-export function TreeMap({ title, summary, items, format, strength, height = 320 }: TreeMapProps) {
+export function TreeMap({ title, summary, items, format, strength, onSelect, height = 320 }: TreeMapProps) {
   const reader = useReader();
   const words = useWords();
   const { box, width } = useWidth();
@@ -79,6 +81,7 @@ export function TreeMap({ title, summary, items, format, strength, height = 320 
         <bdi className={isSmall ? 'lz-sr' : undefined}>{item.name}</bdi>
         <bdi className={classes('lz-num', (isSmall || area.height < ROOM.both) && 'lz-sr')}>{facts[0]}</bdi>
         <span className="lz-sr">{facts.slice(1).join(', ')}</span>
+        {onSelect ? <button type="button" className="lz-treemap-press" aria-label={words.open.replace('#', () => item.name)} onClick={() => onSelect(item.id)} /> : null}
       </li>
     );
   };

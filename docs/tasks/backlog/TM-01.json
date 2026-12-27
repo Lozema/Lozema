@@ -96,7 +96,7 @@
         "A plain text for the search is made from the same source"
       ],
       "source": [
-        "examples/Lozema.Admin/Host/Services/RichText.cs"
+        "src/Lozema.AspNetCore/rich-text/RichText.cs"
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/TaskTests.cs"

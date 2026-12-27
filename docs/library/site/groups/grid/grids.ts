@@ -3,11 +3,13 @@ import { ListGrid } from '@lozema/bridge/list-grid';
 import { chooseWithArrows, reachTotals } from '@lozema/bridge/list-keys';
 import { holdRows, holdTree, type Held, type HeldBranches } from '@lozema/bridge/list-local';
 import { openRows, showTotals, withTotals, type OpenRows } from '@lozema/bridge/list-parts';
+import { loadTree, type LoadedBranches } from '@lozema/bridge/list-tree';
 import { ratio, showSummaries, SUMMARY_ROW, withSummaries, type Figure, type Figures, type Summary } from '@lozema/bridge/list-summaries';
 import { editCells, loadWhileScrolling, type RowProblem } from '@lozema/bridge/rows';
 import { formatDate, formatMoney, formatNumber, iconMarkup, type Reader } from '@lozema/core';
 import { addLocalText, EntityGrid, GridRowSelectionMixin, serviceCall, type ServiceResponse } from '@serenity-is/corelib';
 import type { Column, GridOptions } from '@serenity-is/sleekgrid';
+import { playAccounts, type Account } from './accounts';
 import type { Order, Status } from './server';
 
 export type Words = (ar: string, en: string) => string;
@@ -273,5 +275,38 @@ export class CategoriesGrid extends EntityGrid<Category, { t: Words; reader: Rea
     const { categories, isClosed } = this.options;
     this.held = holdTree<Category>(this, { parentOf: item => item.parent, toggle: 'name', text: item => item.name, isClosed });
     this.held.give(categories);
+  }
+}
+
+/** A tree that is too large for the page: each branch is asked for when it opens. */
+export class AccountsGrid extends EntityGrid<Account, { t: Words; reader: Reader; hasKeys: boolean; hasBoxes: boolean; onChosen: (count: number) => void }> {
+  declare tree: LoadedBranches<Account>;
+  static override [Symbol.typeInfo] = this.registerClass('Library.AccountsGrid');
+  protected override getIdProperty() { return 'id'; }
+  protected override getInitialTitle(): string { return this.options.t('الحسابات', 'Accounts'); }
+  protected override usePager() { return false; }
+  protected override getButtons() { return []; }
+  protected override createQuickSearchInput() { /* The search stands above the list. */ }
+  protected override getViewOptions() { return { ...super.getViewOptions(), url: '' }; }
+  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), enableCellNavigation: this.options.hasKeys }; }
+  protected override createColumns(): Column<Account>[] {
+    const { t, reader } = this.options;
+    return [
+      { id: 'name', field: 'name', name: t('الحساب', 'Account'), width: 320, sortable: true, format: ({ item }) => part('', item?.name ?? '', 'bdi') },
+      { id: 'entries', field: 'entries', name: t('القيود', 'Entries'), width: 140, sortable: true, format: ({ item }) => part('lz-num', item ? formatNumber(item.entries, reader) : '') },
+    ];
+  }
+  protected override afterInit() {
+    super.afterInit();
+    const { t, hasBoxes, onChosen } = this.options;
+    const { ask, move } = playAccounts(t);
+    this.tree = loadTree<Account>(this, {
+      ask, toggle: 'name', isOrdered: true,
+      parentOf: account => account.parent, hasMore: account => account.hasBelow, nameOf: account => account.name,
+      onMove: ({ row, parent }) => move(row.id, parent?.id ?? null),
+      ...(hasBoxes ? { onChosen: (keys: unknown[]) => onChosen(keys.length) } : {}),
+    });
+    /* A list with a service asks for this by itself. */
+    void ask({ Branch: {} }).then(({ Entities = [] }) => { this.view?.addData?.({ Entities: [...Entities], TotalCount: Entities.length, Skip: 0, Take: 0 }); });
   }
 }

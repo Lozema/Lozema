@@ -1,6 +1,7 @@
 using System.Data;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Services;
+using Lozema.AspNetCore.Text;
 
 namespace Lozema.Admin.Tasks;
 
@@ -379,7 +380,7 @@ public sealed class TaskDesk(TaskEvents events, TaskActors actors, AuditLog log,
         {
             if (after.Description?.Length > LongestText)
                 throw Refuse("WrongValue", F.Description, TaskRuleTexts.WrongValue);
-            after.Description = RichText.Clean(after.Description);
+            after.Description = RichText.Clean(after.Description, before?.TaskId is int task ? address => TaskFiles.IsPictureOf(connection, task, address) : null);
         }
         MustBeOneOf<TaskKind>(F.Kind, after);
         MustBeOneOf<TaskPriority>(F.Priority, after);

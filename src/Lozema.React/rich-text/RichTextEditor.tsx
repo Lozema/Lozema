@@ -1,10 +1,12 @@
 /** @jsxImportSource react */
 import { Editor } from '@tiptap/core';
-import { useEffect, useEffectEvent, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useEffectEvent, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { Button, Field, MenuButton, PopoverButton, Select, TextInput, Tooltip, useFieldLink } from '../index';
 import { useRoving } from '../shared/useRoving';
+import type { TextAlign } from './direction';
 import { extensions } from './extensions';
 import { readLink } from './link';
+import type { PictureControl, TextPictures } from './picture-types';
 import { useWords } from './words';
 
 /** A value that is filled in later, such as the name of the customer in a message. */
@@ -13,6 +15,8 @@ export interface TextPlaceholder {
   name: string;
   text: string;
 }
+const TOOLS = ['style', 'bold', 'italic', 'bullets', 'numbers', 'align', 'rtl', 'ltr', 'link', 'picture', 'table', 'placeholder', 'undo', 'redo'] as const;
+export type TextTool = (typeof TOOLS)[number];
 export interface RichTextEditorProps {
   /** HTML, as `allowedHtml` names it. Empty when nothing is written. Anything else in it is left out. */
   value: string;
@@ -22,6 +26,10 @@ export interface RichTextEditorProps {
   disabled?: boolean | undefined;
   /** For templates of messages: a menu puts one of them where the cursor stands. The server fills them in. */
   placeholders?: readonly TextPlaceholder[] | undefined;
+  /** Lets people add pictures: `textPictures({ upload })` of `@lozema/react/rich-text-pictures`. Without it those that a text has stay as they are. */
+  pictures?: TextPictures | undefined;
+  /** The tools and their order. It only chooses what is shown: the keys, such as Ctrl B, and pasted text stay as they are. `picture` shows with `pictures`, `placeholder` with `placeholders`. */
+  tools?: readonly TextTool[] | undefined;
   /** The name, when there is no `Field` around it. */
   'aria-label'?: string | undefined;
 }
@@ -36,6 +44,7 @@ const signs = {
   ltr: 'M13 4v12M17 4v12M19 4h-8.500a3.500 3.500 0 0 0 0 7H13M4 20h16M17 17l3 3-3 3',
   undo: 'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3',
   redo: 'M16 5l4 4-4 4M20 9H10a5 5 0 0 0 0 10h3',
+  picture: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9v.1',
 } as const;
 type Sign = keyof typeof signs;
 
@@ -97,7 +106,9 @@ function LinkForm({ editor, onDone }: { editor: Editor; onDone: () => void }) {
   );
 }
 
-function Tools({ editor, id, placeholders }: { editor: Editor; id: string; placeholders: readonly TextPlaceholder[] }) {
+const IN_TABLE = [['rowAfter', 'addRowAfter'], ['columnAfter', 'addColumnAfter'], ['headRow', 'toggleHeaderRow'], ['removeRow', 'deleteRow'], ['removeColumn', 'deleteColumn'], ['removeTable', 'deleteTable']] as const;
+
+function Tools({ editor, id, placeholders, tools, onPicture }: { editor: Editor; id: string; placeholders: readonly TextPlaceholder[]; tools: readonly TextTool[]; onPicture: (() => void) | undefined }) {
   const words = useWords();
   const bar = useRef<HTMLDivElement>(null);
   const roving = useRoving(bar);
@@ -105,13 +116,15 @@ function Tools({ editor, id, placeholders }: { editor: Editor; id: string; place
   const direction = editor.state.selection.$from.parent.attrs['dir'] as string | null;
   const shown = direction === 'rtl' || direction === 'ltr' ? direction : null;
   const inTable = editor.isActive('table');
-  const mark = (name: 'bold' | 'italic', toggle: () => void) => <Tool sign={name} label={words[name]} pressed={editor.isActive(name)} onPress={toggle} />;
+  const mark = (name: 'bold' | 'italic' | 'bullets' | 'numbers', kind: string, toggle: () => void) => <Tool sign={name} label={words[name]} pressed={editor.isActive(kind)} onPress={toggle} />;
+  const step = (name: 'undo' | 'redo') => <Tool sign={name} label={words[name]} off={!editor.can()[name]()} onPress={() => run()[name]().run()} />;
   const turn = (to: 'rtl' | 'ltr') => (
     /* A second press gives the choice back to the first letter of the paragraph. */
     <Tool sign={to} label={words[to]} pressed={shown === to} onPress={() => run().setDirection(shown === to ? 'auto' : to).run()} />
   );
-  return (
-    <div ref={bar} {...roving} role="toolbar" aria-label={words.tools} aria-controls={id} className="lz-rich-tools">
+  const align = (editor.state.selection.$from.parent.attrs['align'] as TextAlign | null) ?? 'start';
+  const all: Record<TextTool, ReactNode> = {
+    style: (
       <Select id={`${id}-style`} aria-label={words.style} aria-describedby={undefined} value={editor.isActive('heading', { level: 2 }) ? 'title' : editor.isActive('heading', { level: 3 }) ? 'smallTitle' : 'text'} items={[{ value: 'text', text: words.text }, { value: 'title', text: words.title }, { value: 'smallTitle', text: words.smallTitle }]}
         onChange={next => {
           /* The focus stays here, because the arrow keys change the value at once. */
@@ -119,43 +132,55 @@ function Tools({ editor, id, placeholders }: { editor: Editor; id: string; place
           else if (next) editor.chain().setHeading({ level: next === 'title' ? 2 : 3 }).run();
         }}
       />
-      {mark('bold', () => run().toggleBold().run())}
-      {mark('italic', () => run().toggleItalic().run())}
-      <Tool sign="bullets" label={words.bullets} pressed={editor.isActive('bulletList')} onPress={() => run().toggleBulletList().run()} />
-      <Tool sign="numbers" label={words.numbers} pressed={editor.isActive('orderedList')} onPress={() => run().toggleOrderedList().run()} />
-      {turn('rtl')}
-      {turn('ltr')}
+    ),
+    bold: mark('bold', 'bold', () => run().toggleBold().run()),
+    italic: mark('italic', 'italic', () => run().toggleItalic().run()),
+    bullets: mark('bullets', 'bulletList', () => run().toggleBulletList().run()),
+    numbers: mark('numbers', 'orderedList', () => run().toggleOrderedList().run()),
+    align: <MenuButton variant="quiet" label={words.align} items={(['start', 'center', 'end'] as const).map(one => ({ text: words[one], choice: 'one', checked: align === one, onSelect: () => run().setAlign(one).run() }))} />,
+    rtl: turn('rtl'),
+    ltr: turn('ltr'),
+    link: (
       <PopoverButton variant="quiet" id={`${id}-link`} aria-describedby={undefined} label={words.link} aria-pressed={editor.isActive('link')}>
         {close => <LinkForm editor={editor} onDone={() => {
           close();
           editor.commands.focus();
         }} />}
       </PopoverButton>
-      <MenuButton variant="quiet" label={words.table} items={inTable ? [
-        { text: words.rowAfter, onSelect: () => run().addRowAfter().run() },
-        { text: words.columnAfter, onSelect: () => run().addColumnAfter().run() },
-        { text: words.headRow, onSelect: () => run().toggleHeaderRow().run() },
-        { text: words.removeRow, onSelect: () => run().deleteRow().run() },
-        { text: words.removeColumn, onSelect: () => run().deleteColumn().run() },
-        { text: words.removeTable, onSelect: () => run().deleteTable().run() },
-      ] : [{ text: words.addTable, onSelect: () => run().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() }]} />
-      {placeholders.length ? <MenuButton variant="quiet" label={words.placeholder} items={placeholders.map(({ name, text }) => ({ text, onSelect: () => run().insertContent({ type: 'text', text: `{{${name}}}` }).run() }))} /> : null}
-      <Tool sign="undo" label={words.undo} off={!editor.can().undo()} onPress={() => run().undo().run()} />
-      <Tool sign="redo" label={words.redo} off={!editor.can().redo()} onPress={() => run().redo().run()} />
+    ),
+    picture: onPicture && <Tool sign="picture" label={words.picture} onPress={onPicture} />,
+    table: (
+      <MenuButton variant="quiet" label={words.table} items={inTable ? IN_TABLE.map(([name, change]) => ({ text: words[name], onSelect: () => run()[change]().run() })) : [{ text: words.addTable, onSelect: () => run().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() }]} />
+    ),
+    placeholder: (placeholders.length ? <MenuButton variant="quiet" label={words.placeholder} items={placeholders.map(({ name, text }) => ({ text, onSelect: () => run().insertContent({ type: 'text', text: `{{${name}}}` }).run() }))} /> : null),
+    undo: step('undo'),
+    redo: step('redo'),
+  };
+  return (
+    <div ref={bar} {...roving} role="toolbar" aria-label={words.tools} aria-controls={id} className="lz-rich-tools">
+      {tools.map(tool => <Fragment key={tool}>{all[tool]}</Fragment>)}
     </div>
   );
 }
 
 const htmlOf = (editor: Editor) => (editor.isEmpty ? '' : editor.getHTML());
 
+const propsOf = (names: string, picture: RefObject<PictureControl | null>) => ({
+  attributes: JSON.parse(names) as Record<string, string>,
+  handlePaste: (_: unknown, event: ClipboardEvent) => picture.current?.take(event.clipboardData, null) ?? false,
+  /* What is dragged inside the text moves as before. */
+  handleDrop: (view: Editor['view'], event: DragEvent, _: unknown, isMoved: boolean) => !isMoved && (picture.current?.take(event.dataTransfer, view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos ?? view.state.selection.to) ?? false),
+});
+
 /** A text with titles, lists, links and tables, in Arabic and English. Each paragraph follows the direction of its first letter, or the one that was chosen for it. */
-export function RichTextEditor({ value, onChange, readOnly = false, disabled = false, placeholders = [], 'aria-label': label }: RichTextEditorProps): ReactNode {
+export function RichTextEditor({ value, onChange, readOnly = false, disabled = false, placeholders = [], pictures, tools = TOOLS, 'aria-label': label }: RichTextEditorProps): ReactNode {
   const newId = useId();
   const { aria, field } = useFieldLink();
   const id = aria.id ?? newId;
   const place = useRef<HTMLDivElement>(null);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [, redraw] = useState(0);
+  const picture = useRef<PictureControl>(null);
   const last = useRef(value);
   const isEditable = !readOnly && !disabled;
   const changed = useEffectEvent((html: string) => {
@@ -169,7 +194,7 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
     'aria-invalid': aria['aria-invalid'] ? 'true' : undefined, 'aria-required': aria['aria-required'] ? 'true' : undefined, 'aria-disabled': disabled ? 'true' : undefined, 'tabindex': disabled ? undefined : '0',
   };
   const key = JSON.stringify(names);
-  const first = useEffectEvent(() => ({ content: value, editable: isEditable, editorProps: { attributes: JSON.parse(key) as Record<string, string> } }));
+  const first = useEffectEvent(() => ({ content: value, editable: isEditable, editorProps: propsOf(key, picture) }));
 
   useEffect(() => {
     const made = new Editor({
@@ -194,10 +219,11 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
   useEffect(() => {
     if (!editor || value === last.current) return;
     last.current = value;
+    picture.current?.stop();
     editor.commands.setContent(value, { emitUpdate: false });
   }, [editor, value]);
   useEffect(() => {
-    editor?.setOptions({ editorProps: { attributes: JSON.parse(key) as Record<string, string> } });
+    editor?.setOptions({ editorProps: propsOf(key, picture) });
   }, [editor, key]);
   /* A label leads the pointer only to the fields of the browser. */
   const labelId = field?.labelId;
@@ -218,8 +244,9 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- one more key for the text inside
     <div className="lz-rich" onKeyDown={toTools}>
-      {editor && isEditable ? <Tools editor={editor} id={id} placeholders={placeholders} /> : null}
+      {editor && isEditable ? <Tools editor={editor} id={id} placeholders={placeholders} tools={tools} onPicture={pictures && (() => picture.current?.open())} /> : null}
       <div ref={place} />
+      {editor && isEditable && pictures ? <pictures.Panel {...pictures.options} editor={editor} control={picture} /> : null}
     </div>
   );
 }

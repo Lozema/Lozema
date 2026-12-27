@@ -64,6 +64,21 @@
 .lz-treemap-leaf > :first-child {
   font-weight: var(--lozema-weight-medium);
 }
+/* The whole area is the button, and its words stay as they are. */
+.lz-treemap-press {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.lz-treemap-leaf:has(> .lz-treemap-press:hover) {
+  box-shadow: inset 0 0 0 var(--lozema-focus-width) var(--lozema-text-primary);
+}
+.lz-treemap-press:focus-visible {
+  outline-offset: -2px;
+}
 .lz-treemap-group {
   background: var(--lozema-bg-subtle);
 }

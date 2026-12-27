@@ -1,0 +1,79 @@
+/* A frame for any chart, in lozema-chart-frame.css. */
+.lz-chart-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lozema-space-3);
+}
+.lz-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lozema-space-2);
+}
+.lz-chart-head > :is(h2, h3, h4) {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--lozema-section-size);
+  font-weight: var(--lozema-section-weight);
+  line-height: var(--lozema-section-line);
+  overflow-wrap: anywhere;
+}
+.lz-chart-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lozema-space-2);
+}
+.lz-chart-inside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lozema-space-3);
+  outline-offset: 2px;
+}
+/* A strip above the picture, so that the figures of before stay readable. */
+.lz-chart-inside[aria-busy="true"] > .lz-chart-shown::before {
+  content: "";
+  display: block;
+  block-size: var(--lozema-space-1);
+  margin-block-end: var(--lozema-space-2);
+  border-radius: var(--lozema-radius-full);
+  background: var(--lozema-accent);
+  animation: lz-pulse var(--lozema-motion-pulse) infinite;
+}
+.lz-chart-levels {
+  display: flex;
+  align-items: center;
+  gap: var(--lozema-space-2);
+}
+.lz-chart-levels li > button {
+  max-inline-size: 16rem;
+  min-block-size: var(--lozema-target-min);
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: var(--lozema-text-link);
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* The switch of the frame shows either the picture or its table, so the link below the picture is not needed. */
+.lz-chart-inside[data-view="chart"] .lz-chart-data,
+.lz-chart-inside[data-view="table"] .lz-chart-data > summary,
+.lz-chart-inside[data-view="table"] .lz-chart:has(.lz-chart-data) > :not(.lz-chart-data, .lz-sr) {
+  display: none;
+}
+.lz-chart-full {
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.lz-chart-full .lz-chart-data > section {
+  max-block-size: none;
+}

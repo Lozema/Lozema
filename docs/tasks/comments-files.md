@@ -49,7 +49,7 @@ An archived task, or a task of an archived project, takes no comments, reactions
 
 ## What holds always
 
-- The text is cleaned by `RichText` on the server. Nothing that runs is stored.
+- The text is cleaned by `RichText` on the server. Nothing that runs is stored. A comment holds no pictures inside its text; they are files below it. The description of a task may show pictures that are files of the same task, at `/tasks/files/{id}/view`. Any other address is left out.
 - Mentions are keys that the request names, not words in the text. Only somebody who sees the comment can be mentioned, asked by `TaskAccess.WhoSees`. A test compares it with `TaskAccess.SeesTask` for each kind of visibility.
 - `T-1042` in a text becomes a link with a title only for readers who see that task.
 - An internal note is not in a count, not in the history of the task and not in the list of files for whoever may not read it, and an address of its file answers as if there were none. The audit log says only that a comment was written.

@@ -1,9 +1,13 @@
 import { arrowStep, isRtl } from '@lozema/core';
 import { press, set } from '../shared.ts';
-import { focusCell, gridOf, keepFocus, viewOf, type List } from './framework.ts';
+import { focusCell, gridOf, keepFocus, viewOf, type Item, type List } from './framework.ts';
 
 /** Makes a tree of the framework usable without a mouse, and tells screen readers the level of each row. Call it after `new TreeGridMixin(...)`. */
 export function adaptTree(list: List): void {
+  describeTree(list);
+}
+/** `each` can write more on a row. Returns what does it again for the rows that are there. */
+export function describeTree(list: List, each?: (row: HTMLElement, item: Item | undefined) => void): () => void {
   const [grid, view] = [gridOf(list), viewOf(list)];
   const container = grid.getContainerNode();
   const byCell = Boolean(grid.getOptions().enableCellNavigation);
@@ -16,6 +20,7 @@ export function adaptTree(list: List): void {
     for (const canvas of canvases)
       for (const row of canvas.querySelectorAll<HTMLElement>('.slick-row')) {
         const item = view.getItem(Number(row.dataset['row']));
+        each?.(row, item);
         const toggle = toggleOf(row);
         const isOpen = toggle ? String(toggle.classList.contains('s-TreeCollapse')) : null;
         if (byCell) {
@@ -65,4 +70,5 @@ export function adaptTree(list: List): void {
     pressed.preventDefault();
     key.stopImmediatePropagation();
   });
+  return describe;
 }

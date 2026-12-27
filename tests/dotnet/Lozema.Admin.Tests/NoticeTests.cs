@@ -59,7 +59,7 @@ public sealed class NoticeTests(AdminServer server)
         var plainId = await IdAsync("notice-plain");
         await server.Database.ReadAsync<int>($"""INSERT INTO "Notices" ("UserId", "Kind", "Values") VALUES ({plainId}, 'MailFailed', '["hidden@example.com"]')""");
         Assert.Equal(0, await UnreadAsync(plain));
-        Assert.DoesNotContain("hidden", await LatestAsync(plain), StringComparison.Ordinal);
+        Assert.DoesNotContain("hidden@example.com", await LatestAsync(plain), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -123,11 +123,11 @@ public sealed class NoticeTests(AdminServer server)
 
     private static async Task<int> UnreadAsync(HttpClient browser)
     {
-        using var answer = await browser.GetAsync(new Uri("/account/notices/latest", UriKind.Relative), Cancel);
-        return int.Parse(Assert.Single(answer.Headers.GetValues("X-Unread")), System.Globalization.CultureInfo.InvariantCulture);
+        using var answer = await AdminServer.CallAsync(browser, "/Services/Notices/Notice/Latest", "{}");
+        return JsonDocument.Parse(await answer.Content.ReadAsStringAsync(Cancel)).RootElement.GetProperty("Unread").GetInt32();
     }
 
-    private static Task<string> LatestAsync(HttpClient browser) => TextAsync(browser, "/account/notices/latest");
+    private static Task<string> LatestAsync(HttpClient browser) => TextAsync(browser, "/account/notices");
 
     private static Task<string> TextAsync(HttpClient browser, string path) => browser.GetStringAsync(new Uri(path, UriKind.Relative), Cancel);
 

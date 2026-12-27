@@ -117,6 +117,10 @@ showSummaries(list, {
 
 `@lozema/bridge/list-local` is for lists that have all their rows in the page. `holdRows` searches, filters and sorts them there and asks no server: words in any order by the Arabic rules, names in the order of the language, empty values last. `holdTree` does the same for a tree and keeps each row below its parent. Both are called in `afterInit()` of a list whose `usePager()` answers false. The pages `/warehouses` and `/categories` of the admin application use them.
 
+`@lozema/bridge/list-tree` is for a tree that is too large for that. `loadTree(list, options)` asks for the first level, and for each branch when it is first opened. `find(search)` searches on the server and shows what is found with the rows above it. With `onMove` rows are dragged, moved with Alt and the arrow keys, or with the entries of `menuOf(row)` for the menu of a row; a reason that `onMove` returns puts the row back and is shown. With `onChosen` each row has a box, and a chosen row stands for all below it. The page also loads `@lozema/bridge/list-tree.css`.
+
+On the server the namespace `Lozema.Bridge.Trees` answers it: a row implements `ITreeRow`, `TreeListHandler` reads one branch or the rows above some records, and `TreeSaveHandler` refuses a circle, a parent that is gone, too many levels, and a move without the version of the row. `TreeRows` has the same parts for handlers with another base. The queries are for PostgreSQL.
+
 ```ts
 import { holdRows } from '@lozema/bridge/list-local';
 

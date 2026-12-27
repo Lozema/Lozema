@@ -148,6 +148,8 @@ public static class AdminHost
         services.AddSingleton<InvitationService>();
         services.AddSingleton<NoticeStore>();
         services.AddSingleton<ApprovalDesk>();
+        services.AddSingleton<NoticeBell>();
+        services.AddSingleton<INoticeActions, ApprovalNoticeActions>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<SecondFactorService>();
         services.AddSingleton<AccessRules>();

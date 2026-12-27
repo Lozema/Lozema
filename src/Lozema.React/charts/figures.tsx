@@ -8,26 +8,34 @@ import { useWords } from './words';
 export interface SparklineProps {
   values: readonly (number | null)[];
   type?: 'line' | 'columns' | undefined;
+  /** A dashed line at the value to reach. Say it in the text beside the picture too, because the picture is not read out. */
+  target?: number | undefined;
 }
-const SPARK = { width: 70, height: 40, edge: 4 };
+/** How far a bar is filled. */
+const filled = (part: number, whole: number) => ({ '--lz-value': `${whole > 0 ? Math.max(0, Math.min(1, part / whole)) * 100 : 0}%` });
+/* The room of a Sparkline. */
+const WIDTH = 70;
+const HEIGHT = 40;
+const EDGE = 4;
 
 /** The course of a number in a small space. It is not read out: the number beside it holds the meaning. */
-export function Sparkline({ values, type = 'line' }: SparklineProps) {
+export function Sparkline({ values, type = 'line', target }: SparklineProps) {
   const { language } = useReader();
   const { chartsLtr = false } = useDateSettings();
-  const { width, height, edge } = SPARK;
   const known = values.filter(value => value !== null);
   if (!known.length) return null;
-  const [low, high] = [Math.min(...known, ...(type === 'columns' ? [0] : [])), Math.max(...known, ...(type === 'columns' ? [0] : []))];
-  const step = (width - 2 * edge) / Math.max(1, values.length - 1);
-  const x = (at: number) => (language === 'ar' && !chartsLtr ? width - edge - at * step : edge + at * step);
-  const y = (value: number) => (high === low ? height / 2 : edge + ((high - value) / (high - low)) * (height - 2 * edge));
+  const all = [...known, target ?? known[0]!, type === 'columns' ? 0 : known[0]!];
+  const [low, high] = [Math.min(...all), Math.max(...all)];
+  const step = (WIDTH - 2 * EDGE) / Math.max(1, values.length - 1);
+  const x = (at: number) => (language === 'ar' && !chartsLtr ? WIDTH - EDGE - at * step : EDGE + at * step);
+  const y = (value: number) => (high === low ? HEIGHT / 2 : EDGE + ((high - value) / (high - low)) * (HEIGHT - 2 * EDGE));
   const last = values.length - 1;
   const end = values[last];
   return (
-    <svg className="lz-spark" width={width} height={height} aria-hidden="true">
+    <svg className="lz-spark" width={WIDTH} height={HEIGHT} aria-hidden="true">
       {type === 'line' ? <path d={linePath(values.map((value, at) => (value === null ? null : [x(at), y(value)])))} /> : values.map((value, at) => (value === null ? null : <path key={x(at)} strokeWidth={Math.max(1, step * 0.6)} strokeLinecap="butt" d={`M${x(at)} ${y(0)}V${y(value)}`} />))}
       {type === 'line' && typeof end === 'number' ? <circle cx={x(last)} cy={y(end)} r="3" /> : null}
+      {target === undefined ? null : <path strokeDasharray="3" d={`M0 ${y(target)}H${WIDTH}`} />}
     </svg>
   );
 }
@@ -98,7 +106,6 @@ export function Meter({ label, value, min = 0, max, limits, format }: MeterProps
   const full = format ?? ((number: number) => formatNumber(number, reader));
   const sign = limits && limits.past < limits.near ? -1 : 1;
   const state = !limits ? null : value * sign >= limits.past * sign ? 'past' : value * sign >= limits.near * sign ? 'near' : null;
-  const part = max > min ? Math.max(0, Math.min(1, (value - min) / (max - min))) : 0;
   const text = `${full(value)} ${words.of} ${full(max)}`;
   return (
     <div className="lz-progress">
@@ -106,7 +113,7 @@ export function Meter({ label, value, min = 0, max, limits, format }: MeterProps
         <span>{label}</span>
         <span className="lz-muted">{state ? <strong className={state === 'past' ? 'lz-kpi-worse' : 'lz-meter-near'}>{words[state]} · </strong> : null}<bdi className="lz-num">{full(value)}</bdi> {words.of} <bdi className="lz-num">{full(max)}</bdi></span>
       </div>
-      <div className={`lz-bar${state ? (state === 'past' ? ' lz-bar-bad' : ' lz-bar-warn') : ''}`} style={{ '--lz-value': `${part * 100}%` }} aria-hidden="true" />
+      <div className={`lz-bar${state ? (state === 'past' ? ' lz-bar-bad' : ' lz-bar-warn') : ''}`} style={filled(value - min, max - min)} aria-hidden="true" />
       <meter className="lz-sr" aria-label={label} min={min} max={max} value={value} aria-valuetext={state ? `${text}, ${words[state]}` : text} />
     </div>
   );
@@ -137,7 +144,7 @@ export function RankedList({ label, items, max = Math.max(0, ...items.map(item =
         <li key={id}>
           {href ? <a href={href}><bdi>{name}</bdi></a> : <bdi>{name}</bdi>}
           <bdi className="lz-num">{format ? format(value) : formatNumber(value, reader)}</bdi>
-          <div className="lz-bar" style={{ '--lz-value': `${max > 0 ? Math.max(0, Math.min(1, value / max)) * 100 : 0}%` }} aria-hidden="true" />
+          <div className="lz-bar" style={filled(value, max)} aria-hidden="true" />
         </li>
       ))}
     </ol>

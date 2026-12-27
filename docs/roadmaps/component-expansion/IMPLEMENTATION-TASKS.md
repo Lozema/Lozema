@@ -137,10 +137,10 @@
 
 - **Status today:** Keyboard with typing ahead, and a branch that is loaded when it opens, with an error and another try.
 - **Missing:** Moving a node to another parent. Choosing several, with the state of a parent. Open and close all. Drawing thousands of nodes.
-- **Solution:** Optional `onMove` with `canMove` and `canMoveTo`, built on the dragging of the Kanban board, and the same move by a menu for keyboard and touch. `chosen` and `onChosen` for several, with "all below" or "only this". Only the nodes in view are drawn above 500.
+- **Solution:** `WorkTree` in a file of its own beside TreeView, which stays as light as it is. `onMove` with `canMove` and `canMoveTo`, built on the dragging of the Kanban board, and the same move by a menu for keyboard and touch. `chosen` and `onChosen` for several, with "all below" or "only this". Only the nodes in view are drawn above 500.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** nothing
-- **Where:** `src/Lozema.React/advanced-data/records/TreeView.tsx`, `src/Lozema.React/advanced-data/records/nodes.ts`, `src/Lozema.React/kanban/drag.ts`
+- **Where:** `src/Lozema.React/advanced-data/records/TreeView.tsx`, `src/Lozema.React/advanced-data/records/nodes.ts`, `src/Lozema.React/shared/drag.ts`
 - **Elements:** Tree, Tree Toolbar
 - **Accepted when:**
   - A node cannot be moved into itself or below itself
@@ -149,8 +149,8 @@
   - A parent shows when only some below it are chosen, also when they are not loaded yet
   - 10,000 open nodes scroll without a stop
   - Rights decide for each node, and the server decides again
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/work-tree.test.ts`: moves by mouse, finger, keyboard and menu, a refused move, choosing with branches that are not loaded, 10,000 open nodes; `src/Lozema.React/work-tree/branches.test.ts`
 
 <a id="cx-08"></a>
 
@@ -161,15 +161,15 @@
 - **Solution:** A second way beside `holdTree`: `loadTree`, which asks a service for one parent at a time. Moving and choosing use the rules of CX-07. A C# base handler for "children of" and "move", with a check against circles.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** [CX-07](IMPLEMENTATION-TASKS.md#cx-07)
-- **Where:** `src/Lozema.Bridge/rows/local-tree.ts`, `src/Lozema.Bridge/rows/tree.ts`
+- **Where:** `src/Lozema.Bridge/rows/load-tree.ts`, `src/Lozema.Bridge/trees/TreeRows.cs`, `src/Lozema.Bridge/rows/local-tree.ts`, `src/Lozema.Bridge/rows/tree.ts`
 - **Elements:** Tree Table
 - **Accepted when:**
   - A tree of 100,000 records opens with one request
   - Two people who move the same row: the second is told
   - The server refuses a circle and a move without the right
   - The page of categories works as before
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/load-tree.test.ts`: 100,000 records with one request, each branch with one more, a long branch in parts, a branch that fails, a search with the rows above, moving with the pointer, the menu and the keys, a refusal, choosing a branch; `TreeTests.cs`: one branch of 100,000 rows in PostgreSQL, places between two rows, circles, a missing parent, too many levels, two people, a person without the right; `tests/app/categories.test.ts` and `SalesTests.cs`: the page of categories as before, now on the shared check; A row that is dragged on a phone would fight with its menu, so there the menu moves it
 
 <a id="cx-09"></a>
 
@@ -189,8 +189,8 @@
   - Solved messages leave the list, and the new number is read out
   - Messages of the server and of the fields stand together
   - It works inside a dialog
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/messages.test.ts`: the number in words, the filter, a field in a closed tab, solved messages, a dialog, 320 pixels; `src/Lozema.React/messages/list.test.ts`: order, the same message once; `PageMessagesTests.cs`: the form that the page reads
+- **State:** Merged into develop
+- **Evidence:** [pull request 390](https://github.com/Lozema/Lozema/pull/390); `tests/browser/messages.test.ts`: the number in words, the filter, a field in a closed tab, solved messages, a dialog, 320 pixels; `src/Lozema.React/messages/list.test.ts`: order, the same message once; `PageMessagesTests.cs`: the form that the page reads
 
 <a id="cx-10"></a>
 
@@ -210,8 +210,8 @@
   - A list can be filtered by favorites
   - A person cannot mark a record that they may not open
   - Who holds a lock is shown only to those who may see the person
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/record-marks.test.ts`: words and shapes, the person or none, the same mark in four places, a mark that fails and goes back, names in a list, the states of a module; `RecordMarkTests.cs`: marks of one person, the filter, records that may not be opened, the limit, a deleted product; `tests/app/list-panels.test.ts`: star and flag in the product list; One table holds both kinds of marks. The name of a person stands in a mark only when the page gives it, and the guide says that the server decides that
+- **State:** Merged into develop
+- **Evidence:** [pull request 390](https://github.com/Lozema/Lozema/pull/390); `tests/browser/record-marks.test.ts`: words and shapes, the person or none, the same mark in four places, a mark that fails and goes back, names in a list, the states of a module; `RecordMarkTests.cs`: marks of one person, the filter, records that may not be opened, the limit, a deleted product; `tests/app/list-panels.test.ts`: star and flag in the product list; One table holds both kinds of marks. The name of a person stands in a mark only when the page gives it, and the guide says that the server decides that
 
 <a id="cx-11"></a>
 
@@ -222,7 +222,7 @@
 - **Solution:** `ShellNotice` gets optional `group`, `priority` and `actions`. An action names a command of the server, never an address. The approvals that exist are the first user. The panel becomes a file that is loaded when the bell is pressed, because the core is at its size limit.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** [CX-01](IMPLEMENTATION-TASKS.md#cx-01)
-- **Where:** `src/Lozema.React/shell/AppShell.tsx`, `src/Lozema.Core/components/shell/shell.ts`, `examples/Lozema.Admin/Modules/Notices`, `examples/Lozema.Admin/Modules/Approvals`
+- **Where:** `src/Lozema.React/shell/AppShell.tsx`, `src/Lozema.React/notice-list/NoticeList.tsx`, `src/Lozema.Core/components/notice-list/notice-list.css`, `examples/Lozema.Admin/Modules/Notices`, `examples/Lozema.Admin/Modules/Approvals`
 - **Elements:** Notifications
 - **Accepted when:**
   - An approval from the bell runs the same check of rights, state and second person as its page
@@ -231,8 +231,8 @@
   - Groups open and close, and their unread number is right
   - Important ones come first without hiding the time
   - Old notices without the new fields look as before
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/notice-list.test.ts`: groups and their numbers, importance, one decision for two presses, a reason, a refusal, somebody who was faster, notices without the new fields, a phone; `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`: the bell decides with every check of the page
 
 <a id="cx-12"></a>
 
@@ -252,8 +252,8 @@
   - Full screen and back keeps what was typed and the focus
   - The question about unsaved work comes from every way of closing
   - Dialog is unchanged
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/work-dialog.test.ts`: keys and pointer in both directions, the edges of the window, a window that shrinks, the whole screen and back, the question about unsaved work, a phone; `src/Lozema.React/work-dialog/place.test.ts`: limits of place and size
+- **State:** Merged into develop
+- **Evidence:** [pull request 390](https://github.com/Lozema/Lozema/pull/390); `tests/browser/work-dialog.test.ts`: keys and pointer in both directions, the edges of the window, a window that shrinks, the whole screen and back, the question about unsaved work, a phone; `src/Lozema.React/work-dialog/place.test.ts`: limits of place and size
 
 <a id="cx-13"></a>
 
@@ -261,10 +261,10 @@
 
 - **Status today:** Headings, bold, italic, lists, links, tables, placeholders, direction of each paragraph, a list of what is allowed.
 - **Missing:** Images with upload, size, place and description. Paragraph alignment. A toolbar that the page chooses.
-- **Solution:** `onUploadImage` turns images on and gives back an address; sizes are four steps and not free pixels, so a text fits every screen and needs no style attribute. `tools` chooses and orders the toolbar. Underline stays out, by the lasting rule of the owner.
+- **Solution:** `pictures={textPictures({ upload })}`, from a file of its own, turns images on and gives back an address; sizes are four steps and not free pixels, so a text fits every screen and needs no style attribute. `tools` chooses and orders the toolbar. Underline stays out, by the lasting rule of the owner.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** [CX-14](IMPLEMENTATION-TASKS.md#cx-14)
-- **Where:** `src/Lozema.React/rich-text/RichTextEditor.tsx`, `src/Lozema.React/rich-text/extensions.ts`, `src/Lozema.React/rich-text/direction.ts`
+- **Where:** `src/Lozema.React/rich-text/RichTextEditor.tsx`, `src/Lozema.React/rich-text/extensions.ts`, `src/Lozema.React/rich-text/direction.ts`, `src/Lozema.React/rich-text/pictures.ts`, `src/Lozema.React/rich-text/picture-types.ts`, `src/Lozema.React/rich-text-pictures/PicturePanel.tsx`
 - **Elements:** Rich Text Editor
 - **Accepted when:**
   - An image cannot be saved without a description or the mark "decoration"
@@ -273,8 +273,8 @@
   - Arabic and English paragraphs keep their direction after saving
   - A text without images loads no more code than before
   - What the editor writes passes the cleaner of the server unchanged
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/rich-text-pictures.test.ts`: a picture by choosing, pasting and dropping, its description, a failed one, another record, keys, undo, chosen tools, alignment, a phone; `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: what the editor writes passes the server unchanged
 
 <a id="cx-14"></a>
 
@@ -285,15 +285,15 @@
 - **Solution:** Move the cleaner into `Lozema.AspNetCore`, and allow `img` only with an address of the own file storage, a description, and one of four sizes and three places.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** nothing
-- **Where:** `examples/Lozema.Admin/Host/Services/RichText.cs`, `src/Lozema.React/rich-text/allowed.ts`, `src/Lozema.AspNetCore/files/LozemaFiles.cs`
+- **Where:** `src/Lozema.AspNetCore/rich-text/RichText.cs`, `src/Lozema.React/rich-text/allowed.ts`, `src/Lozema.AspNetCore/files/LozemaFiles.cs`
 - **Elements:** Rich Text Editor
 - **Accepted when:**
   - Attack texts from the public lists come out harmless
   - An image from another server, `data:` or SVG is left out
   - An image is shown only to those who may see its record
   - The list of the editor and that of the server are compared by a test
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: attacks from public lists, pictures from elsewhere, and the lists of editor and server compared both ways; `tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`: a description shows only pictures of its own task, and only to those who see it
 
 <a id="cx-15"></a>
 
@@ -312,8 +312,8 @@
   - It works in both directions, and with `chartsLtr`
   - A target for each month stands beside the actual value
   - Six themes, high contrast and print
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/business-charts.test.ts`: sides of the axes, units, goals, zeros at one height, time from left to right, a phone; `src/Lozema.React/business-charts/axes.test.ts` and `refuse.test.ts`: scales, and pictures that would mislead
+- **State:** Merged into develop
+- **Evidence:** [pull request 390](https://github.com/Lozema/Lozema/pull/390); `tests/browser/business-charts.test.ts`: sides of the axes, units, goals, zeros at one height, time from left to right, a phone; `src/Lozema.React/business-charts/axes.test.ts` and `refuse.test.ts`: scales, and pictures that would mislead
 
 <a id="cx-16"></a>
 
@@ -331,8 +331,8 @@
   - Gain, loss and total differ by more than color
   - Values below zero work in both
   - A bullet row says the value, the target and the difference in words
-- **State:** Built, not merged
-- **Evidence:** `src/Lozema.React/business-charts/sums.test.ts`: exact sums with decimals and below zero; `tests/browser/waterfall-bullet.test.ts`: where the bars start and end in both directions, words and patterns, the table, steps and rows that open, a phone
+- **State:** Merged into develop
+- **Evidence:** [pull request 390](https://github.com/Lozema/Lozema/pull/390); `src/Lozema.React/business-charts/sums.test.ts`: exact sums with decimals and below zero; `tests/browser/waterfall-bullet.test.ts`: where the bars start and end in both directions, words and patterns, the table, steps and rows that open, a phone
 
 <a id="cx-17"></a>
 
@@ -350,8 +350,8 @@
   - Each point can be reached with the keyboard, in the order of the horizontal axis
   - Points that lie on each other can all be read
   - 1,000 points are drawn in less than 200 ms on the test machine
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/scatter.test.ts`: order of reading, shapes, areas, points in one place, a press and Enter, a phone, 1,000 points in less than 200 ms; `src/Lozema.React/business-charts/shapes.test.ts`: the area carries the value
+- **State:** Merged into develop
+- **Evidence:** [pull request 390](https://github.com/Lozema/Lozema/pull/390); `tests/browser/scatter.test.ts`: order of reading, shapes, areas, points in one place, a press and Enter, a phone, 1,000 points in less than 200 ms; `src/Lozema.React/business-charts/shapes.test.ts`: the area carries the value
 
 <a id="cx-18"></a>
 
@@ -369,8 +369,8 @@
   - Escape leaves the full screen, and the focus returns to the button
   - Each step in and out is read out, and Back of the browser works when the page keeps the path in the address
   - Going in works with a finger and with the keyboard
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/chart-frame.test.ts`: the table of ten kinds of chart, steps in and out with the focus, the whole screen with the same chart, Back of the browser, a finger
 
 <a id="cx-19"></a>
 
@@ -388,8 +388,8 @@
   - 100 rows with a microchart scroll as well as without
   - They keep the height of a compact row
   - They work in the grid of the admin framework and in SimpleTable
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/microcharts.test.ts`: the words of each, the height of a compact row, the same picture from React and in the grid of the framework, 100 rows with and without
 
 <a id="cx-20"></a>
 

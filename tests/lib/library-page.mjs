@@ -1,4 +1,4 @@
-/* What can be wrong on a finished page of the library, whichever component it shows. tests/browser/library.test.ts looks at every page with it,
+/* What can be wrong on a finished page of the library, whichever component it shows. every-page.ts looks at every page with it,
    and proves on a planted page that each fault is found. */
 
 /** Names of things that are the same in every language. */

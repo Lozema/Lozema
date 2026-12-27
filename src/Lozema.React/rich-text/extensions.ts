@@ -12,6 +12,7 @@ import { Text } from '@tiptap/extension-text';
 import { UndoRedo } from '@tiptap/extensions';
 import { Direction } from './direction';
 import { readLink } from './link';
+import { Picture } from './pictures';
 
 export const extensions = (): Extensions => [
   Direction, Document, Paragraph, Text, HardBreak, Bold, Italic, UndoRedo, ListKeymap,
@@ -20,5 +21,5 @@ export const extensions = (): Extensions => [
   /* Pressing a link while writing must not leave the page. */
   Link.configure({ openOnClick: false, defaultProtocol: 'https', isAllowedUri: url => readLink(url) !== null, HTMLAttributes: { rel: 'noopener noreferrer nofollow', target: '_blank' } }),
   /* Without the widths that it would write into the text: a page may refuse styles there. */
-  Table.extend({ renderHTML: ({ HTMLAttributes }) => ['table', HTMLAttributes, ['tbody', 0]] }).configure({ resizable: false }), TableRow, TableHeader, TableCell,
+  Table.extend({ renderHTML: ({ HTMLAttributes }) => ['table', HTMLAttributes, ['tbody', 0]] }).configure({ resizable: false }), TableRow, TableHeader, TableCell, Picture,
 ];
