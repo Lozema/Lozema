@@ -7,7 +7,8 @@ import { hearRowMenu, type RowPress } from '@lozema/bridge/list-parts';
 import { stringFormat, type ServiceResponse } from '@serenity-is/corelib';
 import { useEffect, useState } from 'react';
 import { ask, reader, say } from '../../Shared/page.tsx';
-import { MOST_CHOSEN, type Chosen, type ProductsGrid } from './ProductsGrid.tsx';
+import { chooseAll, MOST_CHOSEN } from './chooseAll.ts';
+import type { Chosen, ProductsGrid } from './ProductsGrid.tsx';
 import { inParts, nameIn, undoOf, type Failure, type PageData, type Product, type StatusChange } from './products.ts';
 
 interface Changed extends ServiceResponse { Changed: StatusChange[]; Failed: Failure[] }
@@ -74,7 +75,7 @@ export default function ChosenProducts({ page, grid, chosen: { count, onPage }, 
 
   return (
     <>
-      <ChosenBar count={count} scope={count === grid.total ? 'all' : count > onPage ? 'several' : 'page'} total={grid.total} onAll={grid.total <= MOST_CHOSEN ? () => { grid.chooseAll().catch((error: unknown) => setProblem((error as Error).message)); } : undefined} onNone={() => grid.chooseNone()} progress={progress}>
+      <ChosenBar count={count} scope={count === grid.total ? 'all' : count > onPage ? 'several' : 'page'} total={grid.total} onAll={grid.total <= MOST_CHOSEN ? () => { chooseAll(grid).catch((error: unknown) => setProblem((error as Error).message)); } : undefined} onNone={() => grid.chooseNone()} progress={progress}>
         {page.MayEdit ? <MenuButton label={say('Site.Products.SetStatus')} items={statusItems(() => grid.chosen)} /> : null}
         {page.MayDelete ? <Button variant="danger" onClick={() => setLeaving(grid.chosen)}>{say('Site.Products.Delete')}</Button> : null}
       </ChosenBar>

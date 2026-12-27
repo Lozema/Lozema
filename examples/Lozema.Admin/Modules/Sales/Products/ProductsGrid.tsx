@@ -1,10 +1,10 @@
 /** @jsxImportSource react */
 import { formatMoney, formatNumber } from '@lozema/core';
 import { Badge } from '@lozema/react';
-import { ColumnSelection, GridRowSelectionMixin, type ListResponse } from '@serenity-is/corelib';
+import { GridRowSelectionMixin } from '@serenity-is/corelib';
 import type { Column, GridOptions } from '@serenity-is/sleekgrid';
 import { ListGrid, type ListLayout } from '@lozema/bridge/list-grid';
-import { ask, drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
+import { drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
 import { toRequest, type Filters } from './productFilters.ts';
 import { CURRENCY, nameIn, STOCK_LOOK, type PageData, type Product } from './products.ts';
@@ -21,9 +21,6 @@ export const categoryOf = (product: Product): string => nameIn(reader.language, 
 /** The columns in the language of the page. */
 export const nameField = reader.language === 'en' ? 'EnglishName' : 'ArabicName';
 const categoryField = `Category${nameField}` as const;
-
-/** The most that one read of the list gives, and more is hardly meant to change at once. */
-export const MOST_CHOSEN = 1000;
 
 /** The names of the columns, also for conditions and groups. */
 export const productTitle = (field: string): string => say(field === 'Price' ? `Site.Products.${field}` : `Db.Sales.Product.${field}`);
@@ -99,10 +96,9 @@ export class ProductsGrid extends ListGrid<Product, Filters, Options> {
   }
 
   get chosen(): number[] { return this.selection?.getSelectedAsInt32() ?? []; }
-  /** Every product of the search and the filters, on all pages. */
-  async chooseAll() {
-    const { Entities = [] } = await ask<ListResponse<Product>>('Sales/Product/List', { ...this.exportRequest(), ColumnSelection: ColumnSelection.KeyOnly, Take: MOST_CHOSEN });
-    this.selection!.setSelectedKeys(Entities.map(product => String(product.ProductId)));
+  /** Chooses these products, also those of other pages. */
+  choose(ids: readonly number[]) {
+    this.selection!.setSelectedKeys(ids.map(String));
     this.view.setItems(this.view.getItems(), true);
     this.options.onSelect(this.selection!.getSelectionState());
   }
