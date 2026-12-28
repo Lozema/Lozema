@@ -8,9 +8,9 @@
 | --- | --- | --- |
 | Designed | 71 | 73 |
 | Frontend implemented | 54 | 56 |
-| Backend implemented | 61 | 63 |
-| Database integrated | 49 | 50 |
-| Automated tests passed | 65 | 69 |
+| Backend implemented | 62 | 63 |
+| Database integrated | 50 | 50 |
+| Automated tests passed | 66 | 69 |
 | Merged into develop | 50 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
@@ -85,7 +85,7 @@
 | TM-18.3 Own fields and categories | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-18.4 Settings page | ✓ | · | · | – | · | · | · | · | · | [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-19.1 Invented data in four sizes | ✓ | – | ✓ | – | ✓ | · | · | · | – |  |
-| TM-19.2 Measure and repair | ✓ | ✓ | · | · | · | · | · | · | yes |  |
+| TM-19.2 Measure and repair | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
 | TM-19.3 Accessibility, themes and sizes | ✓ | ✓ | – | – | ✓ | · | · | · | yes |  |
 | TM-20.1 Twenty-five scenarios | ✓ | · | – | – | · | · | · | · | · |  |
 | TM-20.2 Demonstration project | ✓ | – | ✓ | – | ✓ | · | · | · | – |  |

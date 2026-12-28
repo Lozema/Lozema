@@ -57,14 +57,16 @@
         "docs/tasks/performance.md"
       ],
       "required_tests": [
-        "tests/performance/tasks/"
+        "tests/performance/tasks/",
+        "tests/app/tasks-speed.test.ts",
+        "tests/app/speed.test.ts"
       ],
       "states": {
         "designed": "done",
         "frontend": "done",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
@@ -75,7 +77,7 @@
       ],
       "limitations": [
         "At 1,000,000 tasks some lines miss the budget, named in performance.md",
-        "The calendar and the timeline in the browser are not measured against their budgets"
+        "Measured on a cloud machine and in Chromium only, never on staging or on a real phone"
       ]
     },
     {

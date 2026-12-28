@@ -70,12 +70,20 @@ With 4 people at the same moment the slowest lines take about twice as long, bec
 | In the browser, `tests/app/tasks-speed.test.ts` | Measured | Budget |
 | --- | --- | --- |
 | Board of 8 columns and 400 cards ready after the answer | 321 ms | 500 ms |
-| Longest single piece of work while dragging, middle of five drags | 0 ms, once 55 ms | 50 ms |
+| Longest single piece of work while a card is dragged, middle of five drags | 0 ms | 50 ms |
+| Timeline of 520 tasks, its first bars drawn after the answer with 500 | 52 ms | 500 ms |
+| Longest single piece of work while a bar of the timeline is dragged | 0 ms | 50 ms |
+| Longest single piece of work while a task is dragged on the calendar, 520 tasks in a month | 0 ms | 50 ms |
+| Answer to a press on the timeline and on the calendar on a phone, processor four times slower | 56 to 72 ms, 64 to 144 ms | 200 ms |
 | Answer to a press on a card on a phone, processor four times slower | 128 to 184 ms | 200 ms |
 | Growth of memory after 50 tasks were opened and closed | 0.8 MB | 10 MB |
 | Scripts of the heaviest page | 102,274 bytes | 102,400 bytes |
 
+0 ms means that no piece of work reached 50 ms, because the browser tells only those. Before 2026-12-28 a drag of a card had 51 to 55 ms: with less motion asked for, the framework gives every element a transition of 1 ms, and each card out of sight was styled for it.
+
 On a wide window with the processor four times slower the same press takes 280 ms. The budget is for a phone.
+
+Opening each of the 17 pages of the tasks on a phone for the first time, 390 by 844 and 10 Mbit/s, with `tests/app/speed.test.ts` on 2026-12-28: the largest content after 540 to 1,584 ms (budget 2,500), movement of the layout 0 to 0.072 (budget 0.1), all scripts 404 to 418 KB (budget 420), styles 25 to 30 KB (budget 30). Until then only the list, the board and the archive were measured. The calendar moved by 0.464 and had 421 KB: its fields and its days now appear together, and the part that pulls tasks is loaded only where something can be pulled.
 
 Questions to the database, for 1 task and for 100: list 7, groups 8, board 10, counted on 2026-12-28 (`TaskQuestionsTests`).
 

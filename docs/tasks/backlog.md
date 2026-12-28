@@ -1131,16 +1131,16 @@ Workstream 2.
 
 P50, P95 and P99 against the budgets that were written down before.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-19.1, TM-06.1, TM-07.1, TM-12.1, TM-17.2
 - **Done when:**
   - Every budget of the performance document is measured, machine and conditions are named
   - No list asks the database once for each row
 - **Source:** `docs/tasks/performance.md`
-- **Tests:** `tests/performance/tasks/`
+- **Tests:** `tests/performance/tasks/`, `tests/app/tasks-speed.test.ts`, `tests/app/speed.test.ts`
 - **Pull request:** none yet
 - **Evidence:** docs/tasks/performance.md
-- **Limits:** At 1,000,000 tasks some lines miss the budget, named in performance.md; The calendar and the timeline in the browser are not measured against their budgets
+- **Limits:** At 1,000,000 tasks some lines miss the budget, named in performance.md; Measured on a cloud machine and in Chromium only, never on staging or on a real phone
 
 ### TM-19.3 Accessibility, themes and sizes
 

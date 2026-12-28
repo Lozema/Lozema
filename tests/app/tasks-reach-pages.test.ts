@@ -26,6 +26,8 @@ beforeAll(async () => {
     const [me, today] = [userId(name), new Date().toISOString().slice(0, 10)];
     await call(page, 'Tasks/Team/Save', { Entity: { ArabicName: `فريق ${name}`, EnglishName: `Team ${name}`, Members: [{ UserId: me, IsLead: true }] } });
     const own = await call<{ TaskId: number }>(page, 'Tasks/Task/Create', { RequestId: crypto.randomUUID(), Entity: { Title: `تجهيز العرض ${name}`, AssigneeId: me, Visibility: 'company', StartDate: today, DueDate: today, EstimatedMinutes: 240 } });
+    /* A long name, which the list of days on a phone once cut off. */
+    await call(page, 'Tasks/Task/Create', { RequestId: crypto.randomUUID(), Entity: { Title: 'مراجعة عرض السعر الجديد مع المورد قبل اعتماده وإرساله إلى الإدارة المالية', AssigneeId: me, DueDate: today } });
     await call(page, 'Tasks/Time/Create', { RequestId: crypto.randomUUID(), TimeZone: 'Asia/Riyadh', Entity: { TaskId: own.TaskId, Day: today, Minutes: 90 } });
     await page.context().close();
   }

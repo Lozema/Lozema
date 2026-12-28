@@ -31,6 +31,9 @@ State of 2026-12-28 for the pages of the tasks. Pages of other parts are checked
 | While a card was being saved, the page took no pointer for a moment, and a drag that began then was lost | The board, the lists and the panel of a task no longer lock the page while they save |
 | When the tooltip of a column's menu appeared, the button moved away under the pointer, so a press could miss it | The tooltip no longer takes the free space in the head of the column |
 | With less motion asked for, a drag on a board of 400 cards stopped for about a twentieth of a second at its start and end | The cards have no transitions then |
+| In the calendar's list of days on a phone a long name was cut off without a sign | It goes on in the next line |
+| The calendar moved on the page while it opened on a phone | Its fields and its days appear together |
+| In the timeline the shading of days off showed as a line of one pixel below each name when the time was scrolled | The name covers its whole row |
 | A name inside a card could not be selected with a mouse, because the board forbade it for dragging | Only fingers have no selection on cards |
 
 ## Pages of other parts

@@ -1,6 +1,6 @@
 # Known limits
 
-State of 2026-12-24.
+State of 2026-12-28.
 
 - The own order in "My tasks" is changed by the menu or with Alt and the arrow keys, not by dragging.
 - Workload: everybody has the work time of the company; there are no part-time hours or personal leave yet. Work is spread evenly up to the due day, and work without a due day stands beside the table. Private tasks are left out, so the sum can be too low.
@@ -23,7 +23,6 @@ State of 2026-12-24.
 - Two people who move cards at the same time lose nothing, but the board of the other one shows it only after their next step or after loading. Nothing is sent to open pages by itself.
 - The search looks for words in the title and for the number. The description, comments and files are not searched.
 - With 500,000 tasks and more some requests are slower than their budget, and a change of 200 tasks at once takes 2.1 to 2.9 seconds at every size. See [performance.md](performance.md).
-- The speed of the timeline, the dashboard and the reports is not measured yet.
 - Real phones, Safari, and screen readers were not tried. See [accessibility.md](accessibility.md#only-people-can-check).
 - Never tried on staging, nor with a copy of real data.
 - An installation with several companies has never been run. The border between companies is tested with a second company in the database of the tests.
