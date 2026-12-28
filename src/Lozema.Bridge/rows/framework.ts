@@ -31,7 +31,7 @@ export interface RowsGrid extends Omit<Grid, 'getColumns' | 'setOptions'> {
   readonly onBeforeCellEditorDestroy: Event<unknown>;
   readonly onKeyDown: Event<{ row: number; cell: number }>;
   readonly onBeforeEditCell: Event<{ item: Item; column: EditedColumn }>;
-  readonly onValidationError: Event<{ cellNode: HTMLElement; validationResults: { msg?: string } }>;
+  readonly onValidationError: Event<{ cellNode: HTMLElement; validationResults: { msg: string } }>;
 }
 export interface EditCommand {
   serializedValue: unknown;

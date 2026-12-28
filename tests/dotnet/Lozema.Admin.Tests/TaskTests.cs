@@ -16,6 +16,7 @@ public sealed class TaskTests(AdminServer server)
     private static int last;
 
     private static readonly string[] Employee = TaskPerson.Employee;
+    private static readonly string[] OnlyTitle = ["Title"];
 
     [Fact]
     public async Task A_task_is_added_read_changed_and_finished()
@@ -593,6 +594,13 @@ public sealed class TaskTests(AdminServer server)
         Assert.DoesNotContain("خاصة", text, StringComparison.Ordinal);
         Assert.DoesNotContain("غير مسندة", text, StringComparison.Ordinal);
         Assert.Equal("AccessDenied", await omar.RefusedAsync("Task/Export", new { Format = "csv", TimeZone = "Asia/Riyadh" }));
+
+        // The dialog offers the columns by the names that a file takes.
+        var offered = (await mona.OkAsync("Task/ExportColumns", new { })).GetProperty("Columns").EnumerateArray().Select(column => column.GetProperty("Id").GetString()).ToList();
+        Assert.Contains("Title", offered);
+        using var narrow = await mona.SendAsync("Task/Export", new { Format = "csv", TimeZone = "Asia/Riyadh", ContainsText = word, Filter = new { Scope = "assigned" }, Columns = OnlyTitle });
+        Assert.Equal(2, (await narrow.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Length);
+        Assert.Equal("AccessDenied", await omar.RefusedAsync("Task/ExportColumns", new { }));
     }
 
     [Fact]

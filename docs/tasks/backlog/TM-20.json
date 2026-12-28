@@ -44,7 +44,7 @@
         "tests/app/tasks-story.test.ts"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
         "backend": "none",
         "database": "none",
@@ -54,8 +54,8 @@
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": ["`tasks-story.test.ts`: all 25 as one story, in Chromium, on PostgreSQL, 2026-12-28"],
+      "limitations": ["Not in Firefox and WebKit yet"]
     },
     {
       "id": "TM-20.2",
@@ -69,24 +69,24 @@
         "Only with the command for invented data; it can be told from real data and taken away"
       ],
       "source": [
-        "examples/Lozema.Admin/Host/Database/DemoData.cs"
+        "examples/Lozema.Admin/Host/Database/DemoTasks.cs"
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/DatabaseTests.cs"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "none",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "backend": "done",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": ["`DatabaseTests.cs`: added once, told from a real project, taken away without a trace beside it, refused in production, 2026-12-28"],
+      "limitations": ["Not on staging: the command there needs the words of the owner", "What it changed stays in the audit log"]
     },
     {
       "id": "TM-20.3",
@@ -100,7 +100,7 @@
         "Each page of the tasks has a part in both languages"
       ],
       "source": [
-        "docs/tasks/"
+        "docs/tasks/guide/"
       ],
       "required_tests": [
         "none, a document"
@@ -117,7 +117,9 @@
       },
       "pull_requests": [],
       "evidence": [],
-      "limitations": []
+      "limitations": [
+        "Only the pages that exist: overview, my tasks, the task, tasks on records, hours, workload"
+      ]
     },
     {
       "id": "TM-20.4",

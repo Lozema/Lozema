@@ -53,6 +53,27 @@ internal static class StandardReports
                 $"""T0."TaskId" IN (SELECT e."TaskId" FROM "TaskEvents" e WHERE {Changes} AND {Entered} = '{TaskState.Active}')""")),
         new("lead", Lead, LeadFormula, OverTime, on => Lasting(on, """T0."InsertDate" """, null)),
 
+        new("time", RecordedTime, RecordedTimeFormula, OverWork, on =>
+        {
+            var days = $"""e."Day" BETWEEN {ReportFrame.Day(on.Period.From)} AND {ReportFrame.Day(on.Period.To)}""";
+            var billable = Hours($"""{days} AND e."IsBillable" """);
+            var approved = Hours($"""{days} AND e."State" = '{TimeState.Approved}'""");
+            return new($"""T0."TaskId" IN (SELECT e."TaskId" FROM "TimeEntries" e WHERE {days})""",
+            [
+                ReportMeasure.Count("tasks", TasksWithTime), ReportMeasure.Total("recorded", Recorded, ReportUnits.Minutes, Hours(days)),
+                ReportMeasure.Total("billable", Billable, ReportUnits.Minutes, billable, $"{billable} > 0"), ReportMeasure.Total("approved", Approved, ReportUnits.Minutes, approved, $"{approved} > 0"),
+            ]);
+        }),
+        new("estimates", Estimates, EstimatesFormula, OverTime, on =>
+        {
+            // Of a task without an estimate, or without hours, nothing can be said about how good the estimate was.
+            var recorded = Hours("true");
+            var both = $"""T0."EstimatedMinutes" > 0 AND {recorded} > 0""";
+            return Finished(on, ReportMeasure.Count("done", Completed), ReportMeasure.Count("known", WithBoth, both), ReportMeasure.Count("over", OverEstimate, $"""{both} AND {recorded} > T0."EstimatedMinutes" """),
+                ReportMeasure.Total("estimate", Estimated, ReportUnits.Minutes, """T0."EstimatedMinutes" """, both), ReportMeasure.Total("recorded", Recorded, ReportUnits.Minutes, recorded, both),
+                new("share", RecordedShare, ReportUnits.Percent, both, $"""100.0 * sum({recorded}) FILTER (WHERE {both}) / NULLIF(sum(T0."EstimatedMinutes") FILTER (WHERE {both}), 0)"""));
+        }),
+
         new("workload", Workload, WorkloadFormula, [TaskGrouping.Assignee, TaskGrouping.Team, TaskGrouping.Project], on => new($"{Kept} AND {IsOpen}",
         [
             ReportMeasure.Count("open", OpenTasks), ReportMeasure.Count("late", OverdueTasks, on.Overdue),
@@ -133,6 +154,9 @@ internal static class StandardReports
 
     private static ReportPlan Finished(ReportFrame on, params IReadOnlyList<ReportMeasure> measures) =>
         new($"""{Done} AND T0."CompletedDate" >= {on.Start} AND T0."CompletedDate" < {on.End}""", measures) { Moment = """T0."CompletedDate" """ };
+
+    /// <summary>The minutes that everybody recorded on a task. Whose they are is told by no report.</summary>
+    private static string Hours(string which) => $"""(SELECT COALESCE(sum(e."Minutes"), 0) FROM "TimeEntries" e WHERE e."TaskId" = T0."TaskId" AND {which})""";
 
     /// <param name="began">When the clock of a task began. After its end counts as no time at all.</param>
     /// <param name="has">For which tasks that is known, or null for all.</param>

@@ -5,10 +5,13 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { isChromium, launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { open, sql } from './app.ts';
+import { filledProject } from './taskData.ts';
 
 /* QA-03.1: the real pages against the limits of study/v1/results/quality-plan.md, on a phone with a usual mobile connection and an empty cache. */
 let browser: Browser;
-beforeAll(async () => { browser = await launch(); });
+/** A project with 80 tasks. */
+let tasks: number;
+beforeAll(async () => { browser = await launch(); if (isChromium) tasks = await filledProject(browser, 'SPEEDOPEN', 2); }, 60_000);
 afterAll(async () => { await browser?.close(); });
 
 const KB = 1024;
@@ -90,6 +93,23 @@ const PAGES = [
   { address: () => '/categories', react: true },
   { address: () => '/stock-movements', react: true },
   { address: () => '/warehouses', react: true },
+  { address: () => '/tasks/all', react: true },
+  { address: () => '/tasks/board', react: true },
+  { address: () => '/tasks/archive', react: true },
+  { address: () => '/tasks', react: true },
+  { address: () => '/tasks/mine', react: true },
+  { address: () => `/tasks/timeline?project=${tasks}`, react: true },
+  { address: () => '/tasks/calendar?who=all', react: true },
+  { address: () => '/tasks/workload', react: true },
+  { address: () => '/tasks/time', react: true },
+  { address: () => '/tasks/reports', react: true },
+  { address: () => '/tasks/projects', react: true },
+  { address: () => `/tasks/projects/${tasks}`, react: true },
+  { address: () => '/tasks/teams', react: true },
+  { address: () => '/tasks/templates', react: true },
+  { address: () => '/tasks/automation', react: true },
+  { address: () => '/tasks/settings', react: true },
+  { address: () => `/tasks/${newest('Tasks', 'TaskId')}`, react: true },
   { address: () => '/reports', react: true },
   { address: () => '/reports?report=Explore', react: true },
   { address: () => '/invitations', react: true },

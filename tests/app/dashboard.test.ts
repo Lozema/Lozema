@@ -140,14 +140,15 @@ describe.each(LANGUAGES)('%s', lang => {
     const AssigneeId = sql<number>(`SELECT "UserId" FROM "Users" WHERE "Username" = '${person}'`);
     await add({ Title: `${name} today`, ProjectId, DueDate: today, AssigneeId });
     const { TaskId } = await add({ Title: `${name} open`, ProjectId });
-    await add({ Title: `${name} done`, ProjectId, StatusId: status('done') });
+    const done = await add({ Title: `${name} done`, ProjectId, StatusId: status('done'), EstimatedMinutes: 60 });
+    await call(page, 'Tasks/Time/Create', { RequestId: crypto.randomUUID(), TimeZone: 'Asia/Riyadh', Entity: { TaskId: done.TaskId, Day: today, Minutes: 90 } });
 
     /* Somebody else asked this person. Written straight into the database, because one person cannot ask themselves. */
     sql(`WITH a AS (INSERT INTO "Approvals" ("CompanyId", "Subject", "SubjectId", "UserId", "InsertDate", "InOrder", "SeparateDuties")
       SELECT t."CompanyId", 'task', t."TaskId", u."UserId", now(), false, false FROM "Tasks" t, "Users" u WHERE t."TaskId" = ${TaskId} AND u."UserId" <> ${AssigneeId} ORDER BY u."UserId" LIMIT 1 RETURNING "ApprovalId")
       , s AS (INSERT INTO "ApprovalSteps" ("ApprovalId", "Position", "UserId") SELECT "ApprovalId", 1, ${AssigneeId} FROM a RETURNING 1) SELECT count(*) FROM s`);
 
-    const parts = ['tasksToday', 'tasksOverdue', 'tasksUpcoming', 'tasksBlocked', 'tasksDone', 'tasksAwaiting', 'tasksPriority', 'tasksStatus', 'tasksProject', 'tasksWorkload', 'tasksProgress', 'tasksTrend'];
+    const parts = ['tasksToday', 'tasksOverdue', 'tasksUpcoming', 'tasksBlocked', 'tasksDone', 'tasksAwaiting', 'tasksPriority', 'tasksStatus', 'tasksProject', 'tasksWorkload', 'tasksProgress', 'tasksTrend', 'tasksTime'];
     await call(page, 'Dashboard/SaveBoard', { Parts: parts.map(Key => ({ Key, Size: 2 })) });
     await page.reload();
     await page.locator('[data-part=tasksToday]').getByRole('link', { name: `${name} today` }).waitFor();
@@ -155,6 +156,7 @@ describe.each(LANGUAGES)('%s', lang => {
     const awaiting = page.locator('[data-part=tasksAwaiting]').getByRole('link', { name: `${name} open` });
     expect(await awaiting.getAttribute('href')).toBe(`tasks/${TaskId}`);
     await page.locator('[data-part=tasksTrend] .lz-chart').waitFor();
+    await page.locator('[data-part=tasksTime] .lz-chart').waitFor();
     expect(await page.locator('[data-part] .lz-callout').count()).toBe(0);
     await settled(page);
     await check(page, errors);

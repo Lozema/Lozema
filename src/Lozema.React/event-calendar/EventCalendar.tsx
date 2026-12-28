@@ -290,6 +290,7 @@ export function EventCalendar({ label, events, view, onViewChange, date, onDateC
   const parts = partsOf(events, period, zone);
   const count = new Set([...parts.values()].flat().map(part => part.event.id)).size;
   const title = view === 'day' ? `${say(date, { weekday: 'long' })} ${formatLongDate(date, reader)}` : view === 'week' ? `${say(from, { day: 'numeric', month: 'long' })} – ${say(to, { day: 'numeric', month: 'long', year: 'numeric' })}` : say(date, { month: 'long', year: 'numeric' });
+  const [isUsed, setIsUsed] = useState(false);
   const box = useRef<HTMLElement>(null);
   const movedRef = useRef<string>(null);
   const moving: Moving = { zone, step: minutes, onChange, onAdd, dayNote, more, movedRef };
@@ -302,7 +303,8 @@ export function EventCalendar({ label, events, view, onViewChange, date, onDateC
     },
   };
   return (
-    <section ref={box} className="lz-events" aria-label={label} aria-busy={busy || undefined}>
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- nothing is pressed here: a focus inside only says that somebody uses the calendar
+    <section ref={box} className="lz-events" aria-label={label} aria-busy={busy || undefined} onFocus={() => setIsUsed(true)}>
       <div className="lz-events-head">
         <IconButton icon="back" label={words.earlier} onClick={() => onDateChange(step(view, date, -1))} />
         <Button size="sm" onClick={() => onDateChange(today)}>{words.today}</Button>
@@ -312,7 +314,8 @@ export function EventCalendar({ label, events, view, onViewChange, date, onDateC
         <SegmentedControl label={words.view} value={view} onChange={onViewChange} items={VIEWS.map(value => ({ value, text: words[value] }))} />
       </div>
       <MovingContext value={moving}>{view === 'month' ? <Month {...shared} onDate={onDateChange} /> : view === 'agenda' ? <Agenda {...shared} /> : <Hours {...shared} />}</MovingContext>
-      {onChange || onAdd ? <Suspense><Mover box={box} moving={moving} events={events} view={view} partsOf={some => partsOf(some, period, zone)} placed={placed} /></Suspense> : null}
+      {/* In the list only the buttons of an event move it, so a phone loads this with the first one that is opened. */}
+      {(onChange || onAdd) && (isUsed || view !== 'agenda') ? <Suspense><Mover box={box} moving={moving} events={events} view={view} partsOf={some => partsOf(some, period, zone)} placed={placed} /></Suspense> : null}
       <output className="lz-sr">{busy ? '' : formatCount(count, eventCount, reader)}</output>
     </section>
   );

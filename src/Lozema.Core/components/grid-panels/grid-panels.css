@@ -142,7 +142,7 @@
    and then keeps the colors of the theme before. The rows of the table have the same rule in the bridge. */
 @media (prefers-reduced-motion: reduce) {
   .lz-row-cards * {
-    transition-property: none;
+    transition: none;
   }
 }
 /* The list could not be loaded. */

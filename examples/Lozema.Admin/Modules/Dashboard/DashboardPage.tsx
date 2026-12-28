@@ -177,7 +177,7 @@ const PART_NAME: Record<Exclude<PartKey, TaskPartKey>, string> = {
 const partName = (key: PartKey) => (isTaskPart(key) ? taskText(TASK_PARTS[key].name) : PART_NAME[key]);
 /** The parts that the chosen period changes, and that the sales service answers for. */
 const FROM_SALES: readonly PartKey[] = ['sales', 'orders', 'average', 'chart'];
-const WITH_PERIOD: readonly PartKey[] = ['categories', 'progress', 'tasksTrend'];
+const WITH_PERIOD: readonly PartKey[] = ['categories', 'progress', 'tasksTrend', 'tasksTime'];
 
 function OnePart({ of, ...props }: PartProps & { of: PartKey }) {
   if (isTaskPart(of)) return <OfTasks of={of} days={Number(props.period)} />;

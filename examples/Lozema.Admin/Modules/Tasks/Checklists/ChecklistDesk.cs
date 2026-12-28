@@ -200,6 +200,12 @@ public sealed class ChecklistDesk(TaskParts parts, TaskActors actors, ITextLocal
                 INSERT INTO "TaskCheckItems" ("ChecklistId", "Title", "IsRequired", "AssigneeId", "Position") SELECT @id, "Title", "IsRequired", "AssigneeId", "Position" FROM "TaskCheckItems" WHERE "ChecklistId" = @ChecklistId
                 """, new { id, list.ChecklistId });
         }
+        LeaveStrangers(connection, actors, toTaskId);
+    }
+
+    /// <summary>An item of somebody who is gone, or who does not see the task, belongs to nobody.</summary>
+    internal static void LeaveStrangers(IDbConnection connection, TaskActors actors, int toTaskId)
+    {
         var strangers = connection.Query<int>("""SELECT DISTINCT i."AssigneeId" FROM "TaskCheckItems" i JOIN "TaskChecklists" l USING ("ChecklistId") WHERE l."TaskId" = @toTaskId AND i."AssigneeId" IS NOT NULL""", new { toTaskId })
             .ToList().Where(person => NameOf(connection, person) is null || !MaySee(connection, actors, person, toTaskId)).ToArray();
         if (strangers.Length > 0)

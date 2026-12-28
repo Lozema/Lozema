@@ -16,7 +16,6 @@ public static class TaskServices
         services.AddSingleton<ITaskFact, SubtaskFact>();
         services.AddSingleton<TaskWords>();
         services.AddSingleton<TaskSearch>();
-        services.AddSingleton<TaskLayouts>();
         services.AddSingleton<TaskColumnLimits>();
         services.AddSingleton<ITaskListener>(all => all.GetRequiredService<TaskColumnLimits>());
         services.AddSingleton<TaskEvents>();
@@ -34,6 +33,7 @@ public static class TaskServices
         services.AddSingleton<TaskFieldDesk>();
         services.AddSingleton<TaskFieldValues>();
         services.AddSingleton<ITaskPlanPart, TaskFieldPlans>();
+        services.AddSingleton<ITaskPlanPart, ChecklistPlans>();
         services.AddSingleton<WorkflowDesk>();
         services.AddSingleton<ITaskListener, ReopeningRule>();
         services.AddSingleton<ITaskFact, CommentFact>();

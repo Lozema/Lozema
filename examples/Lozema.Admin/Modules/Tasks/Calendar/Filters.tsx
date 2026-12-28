@@ -12,14 +12,16 @@ interface Project { ProjectId: number; Code: string; Name: string }
 interface Choices { Teams: Choice[]; People: Person[] }
 
 /** Whose tasks the calendar shows, and of which project and team. */
-export default function Filters({ who, project, team, withDone, onWho, onProject, onTeam, onDone }: { who: string; project: number | undefined; team: number | undefined; withDone: boolean; onWho: (who: string) => void; onProject: (id: string | null) => void; onTeam: (id: string | null) => void; onDone: (isOn: boolean) => void }) {
+export default function Filters({ onReady, who, project, team, withDone, onWho, onProject, onTeam, onDone }: { onReady: () => void; who: string; project: number | undefined; team: number | undefined; withDone: boolean; onWho: (who: string) => void; onProject: (id: string | null) => void; onTeam: (id: string | null) => void; onDone: (isOn: boolean) => void }) {
   const [choices, setChoices] = useState<Choices>({ Teams: [], People: [] });
   const [projects, setProjects] = useState<Project[]>([]);
   useEffect(() => {
-    ask<ServiceResponse & Choices>('Tasks/Choices/List', {}).then(setChoices, refused);
+    const choicesCame = ask<ServiceResponse & Choices>('Tasks/Choices/List', {}).then(setChoices, refused);
     /* All that the person may see. The choices of a form hold only those in which they may add. */
-    ask<ListResponse<Project>>('Tasks/Project/List', { Sort: ['Name'], Take: 1000 }).then(answer => setProjects(answer.Entities ?? []), refused);
-  }, []);
+    const projectsCame = ask<ListResponse<Project>>('Tasks/Project/List', { Sort: ['Name'], Take: 1000 }).then(answer => setProjects(answer.Entities ?? []), refused);
+    /* Also when one was refused: a message says so, and the days are worth seeing without a filter. */
+    void Promise.all([choicesCame, projectsCame]).then(onReady);
+  }, [onReady]);
   return (
     <div className="task-filters">
       {choices.People.length

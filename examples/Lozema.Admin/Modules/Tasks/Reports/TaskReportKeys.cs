@@ -27,6 +27,10 @@ public static class TaskReportTexts
     public static readonly LocalText CycleFormula = "للمهام التي اكتملت في الفترة: من أول مرة صارت فيها قيد التنفيذ حتى آخر اكتمال. مهمة لم تكن قيد التنفيذ قط لا تدخل في المتوسط ولا في الوسيط.";
     public static readonly LocalText Lead = "الزمن الكلي";
     public static readonly LocalText LeadFormula = "للمهام التي اكتملت في الفترة: من إضافة المهمة حتى آخر اكتمال.";
+    public static readonly LocalText RecordedTime = "الوقت المسجل على المهام";
+    public static readonly LocalText RecordedTimeFormula = "الساعات التي سجلها الجميع في أيام الفترة على المهام التي تراها، والقابل للفوترة منها، والمعتمد منها. لا يذكر التقرير صاحب الساعات.";
+    public static readonly LocalText Estimates = "الوقت المقدر والوقت المسجل";
+    public static readonly LocalText EstimatesFormula = "للمهام التي اكتملت في الفترة ولها تقدير وساعات مسجلة: مجموع التقدير ومجموع كل ما سُجل عليها. النسبة = المسجل ÷ المقدر × 100. أكثر من 100% يعني أن العمل احتاج وقتًا أطول من تقديره. الأعداد لا تقيس أداء أحد.";
     public static readonly LocalText Workload = "توزيع العمل";
     public static readonly LocalText WorkloadFormula = "المهام المفتوحة الآن لدى المسؤول الأول عن كل منها، ومجموع وقتها المقدر. الترتيب بالاسم. الأعداد لا تقيس أداء أحد.";
     public static readonly LocalText PerProject = "المهام حسب المشروع";
@@ -61,6 +65,13 @@ public static class TaskReportTexts
     public static readonly LocalText WithBeginning = "كانت قيد التنفيذ";
     public static readonly LocalText OpenTasks = "مفتوحة";
     public static readonly LocalText Estimated = "الوقت المقدر";
+    public static readonly LocalText TasksWithTime = "مهام عليها ساعات";
+    public static readonly LocalText Recorded = "الوقت المسجل";
+    public static readonly LocalText Billable = "قابل للفوترة";
+    public static readonly LocalText Approved = "معتمد";
+    public static readonly LocalText WithBoth = "لها تقدير وساعات";
+    public static readonly LocalText OverEstimate = "زادت على التقدير";
+    public static readonly LocalText RecordedShare = "المسجل من المقدر";
     public static readonly LocalText WithoutEstimate = "بلا تقدير";
     public static readonly LocalText AllTasks = "كل المهام";
     public static readonly LocalText BlockedTasks = "توقفت";

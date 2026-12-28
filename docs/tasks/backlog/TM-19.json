@@ -21,17 +21,20 @@
         "tests/performance/tasks/"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "none",
+        "backend": "done",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "2026-12-24: 10,000 to 1,000,000 tasks",
+        "2026-12-28: history, hours, comments, dependencies and approvals in the data, 100,000 and 1,000,000 tasks"
+      ],
       "limitations": []
     },
     {
@@ -54,21 +57,28 @@
         "docs/tasks/performance.md"
       ],
       "required_tests": [
-        "tests/performance/tasks/"
+        "tests/performance/tasks/",
+        "tests/app/tasks-speed.test.ts",
+        "tests/app/speed.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "docs/tasks/performance.md"
+      ],
+      "limitations": [
+        "At 1,000,000 tasks some lines miss the budget, named in performance.md",
+        "Measured on a cloud machine and in Chromium only, never on staging or on a real phone"
+      ]
     },
     {
       "id": "TM-19.3",
@@ -99,21 +109,27 @@
         "docs/tasks/accessibility.md"
       ],
       "required_tests": [
-        "tests/app-pictures/pages.ts"
+        "tests/app-pictures/pages.ts",
+        "tests/app/tasks-reach.test.ts",
+        "tests/app/tasks-reach-pages.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
+        "designed": "done",
+        "frontend": "done",
         "backend": "none",
         "database": "none",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "docs/tasks/accessibility.md, for the list, the board and ten more pages, full round of 2026-12-28 without a finding"
+      ],
+      "limitations": [
+        "A screen reader, real phones and tablets, and Safari itself were not tried, see the list in docs/tasks/accessibility.md"
+      ]
     }
   ]
 }

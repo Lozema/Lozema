@@ -13,7 +13,7 @@
 .lz-events-head > h2 {
   flex: 1 1 12rem;
 }
-.lz-events[aria-busy="true"] > :not(.lz-events-head) {
+.lz-events[aria-busy] > :not(.lz-events-head) {
   opacity: 0.6;
 }
 
@@ -103,7 +103,7 @@
 .lz-month-day:hover {
   background: var(--lozema-bg-hover);
 }
-.lz-month-day[aria-current="date"] {
+.lz-month-day[aria-current] {
   background: var(--lozema-action-bg);
   color: var(--lozema-text-on-action);
 }
@@ -255,8 +255,7 @@
 /* The present time. It lies over the events and lets a press through to them. */
 .lz-hours-today::after {
   position: absolute;
-  inset-block-start: var(--lz-value);
-  inset-inline: 0;
+  inset: var(--lz-value) 0 auto;
   border-block-start: 2px solid var(--lozema-danger-text);
   content: "";
   pointer-events: none;
@@ -276,6 +275,10 @@
   display: grid;
   gap: var(--lozema-space-1) var(--lozema-space-4);
   padding: var(--lozema-space-2) var(--lozema-space-3);
+}
+/* A list has room for the whole name. */
+.lz-agenda .lz-btn {
+  white-space: normal;
 }
 .lz-agenda > li + li {
   border-block-start: var(--lozema-line) var(--lozema-border-subtle);
@@ -297,13 +300,13 @@
   .lz-month .lz-from-tablet {
     display: inline;
   }
-  .lz-month-day[aria-current="date"] {
+  .lz-month-day[aria-current] {
     border: var(--lozema-line);
     background: none;
     color: inherit;
   }
   .lz-events-head > :not(h2),
-  .lz-hours .lz-hours-names,
+  .lz-hours-names,
   .lz-hours-today::after {
     display: none;
   }

@@ -27,7 +27,7 @@
         "backend": "done",
         "database": "done",
         "tests": "done",
-        "merged": "open",
+        "merged": "done",
         "staging": "open",
         "verified": "open"
       },
@@ -60,7 +60,7 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
         "tests": "done",
@@ -74,9 +74,7 @@
       "evidence": [
         "Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24"
       ],
-      "limitations": [
-        "The page of a project does not show the rule yet, only the settings of the company"
-      ]
+      "limitations": []
     },
     {
       "id": "TM-08.3",
@@ -103,7 +101,7 @@
         "backend": "done",
         "database": "done",
         "tests": "done",
-        "merged": "open",
+        "merged": "done",
         "staging": "open",
         "verified": "open"
       },
@@ -141,7 +139,7 @@
         "backend": "done",
         "database": "done",
         "tests": "done",
-        "merged": "open",
+        "merged": "done",
         "staging": "open",
         "verified": "open"
       },

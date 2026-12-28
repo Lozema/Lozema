@@ -214,7 +214,7 @@ Workstream 3.
 
 Page of all projects as list and cards, with folders, filters, views and the archive.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-04.1, TM-02.3
 - **Done when:**
   - Folders can be added, renamed, ordered and removed by those with the right
@@ -229,7 +229,7 @@ Page of all projects as list and cards, with folders, filters, views and the arc
 
 Overview, tasks, sections, milestones, members and teams, files and activity, in the layouts of the application.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-03.1
 - **Done when:**
   - All fields of the order can be read and changed, with a warning before typed text is lost
@@ -239,13 +239,13 @@ Overview, tasks, sections, milestones, members and teams, files and activity, in
 - **Tests:** `tests/app/tasks-projects.test.ts`
 - **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191)
 - **Evidence:** `TaskProjectTests.cs`: linked records and activity, on PostgreSQL 18, 2026-12-24; `tasks-projects.test.ts`: two people save at once, orders connected and taken away, sections and counts, 2026-12-24
-- **Limits:** Files of a project come from stream 5, actual hours from TM-13; Records of other modules than orders and products are connected by the service only
+- **Limits:** A file belongs to a task: the project shows the files of its tasks and takes none of its own; Records of other modules than orders and products are connected by the service only
 
 ### TM-03.3 Copy, archive and restore a project
 
 Make a new project from another, put a project away and bring it back, from the page.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-03.2
 - **Done when:**
   - A copy takes sections, milestones, members, and tasks when asked, moves the dates by one distance, and takes nothing the person may not see
@@ -260,7 +260,7 @@ Make a new project from another, put a project away and bring it back, from the 
 
 Teams with members and leads, their open work and projects.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-04.1, TM-02.3
 - **Done when:**
   - Members come from the people of the application, no second list of people
@@ -440,7 +440,7 @@ Workstream 2.
 
 Grid of the application with groups, subtasks that unfold, columns, density and cards on a phone.
 
-- **State:** Planned. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-04.1
 - **Done when:**
   - Groups by status, person, project, priority, due day, team, milestone and tag, counted by the server
@@ -449,14 +449,14 @@ Grid of the application with groups, subtasks that unfold, columns, density and 
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/List/`
 - **Tests:** `tests/app/tasks-list.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** 2026-12-24: tests/app/tasks-list.test.ts, 7 tests; 2026-12-28: columns, order and choices are kept by the shared service of the application (`Settings/SavedView`), SavedViewTests
+- **Limits:** Counts to 10,000 and then says that there are more
 
 ### TM-06.2 Change in the row and several at once
 
 Edit a cell in its place, and one change for all chosen tasks.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-06.1
 - **Done when:**
   - Status, person, priority and dates in the row and for up to 200 tasks
@@ -464,14 +464,14 @@ Edit a cell in its place, and one change for all chosen tasks.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/List/`
 - **Tests:** `tests/app/tasks-list.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** 2026-12-24: tests/app/tasks-list.test.ts
+- **Limits:** 200 at once take 2.1 to 2.9 seconds, the budget is 2
 
 ### TM-06.3 Search expressions
 
 status:open priority:high assignee:me due:today project:marketing created:me blocked:true has:attachment has:subtasks, also in Arabic words.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-02.2
 - **Done when:**
   - Each expression of the order works in both languages, with and without other words
@@ -480,28 +480,28 @@ status:open priority:high assignee:me due:today project:marketing created:me blo
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Search/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSearchTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** 2026-12-24: TaskSearchTests
+- **Limits:** has:attachment waits for the pages of comments and files
 
 ### TM-06.4 Saved and shared views
 
 Views of the person and views for everybody, with the existing service.
 
-- **State:** Planned. **Size:** S
+- **State:** Built, not merged. **Size:** S
 - **Depends on:** TM-06.1
 - **Done when:**
   - A shared view shows each reader only their own tasks
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/List/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/SavedViewTests.cs`, `tests/app/tasks-list.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
+- **Evidence:** 2026-12-24: TaskViewTests and SavedViewTests; 2026-12-28: columns, order and choices are kept by the shared service of the application (`Settings/SavedView`), SavedViewTests
 - **Limits:** none known
 
 ### TM-06.5 Tasks in the search of the application
 
 Group "Tasks" and "Projects" in the command palette.
 
-- **State:** Planned. **Size:** S
+- **State:** Built, not merged. **Size:** S
 - **Depends on:** TM-02.2
 - **Done when:**
   - T-1042 finds the task
@@ -509,21 +509,21 @@ Group "Tasks" and "Projects" in the command palette.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Search/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSearchTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
+- **Evidence:** 2026-12-24: TaskQuestionsTests.The_search_of_the_header_finds_tasks_and_projects_and_tells_nothing_of_others
 - **Limits:** none known
 
 ### TM-06.6 Archive page
 
 Archived tasks with restore and final removal.
 
-- **State:** Planned. **Size:** S
+- **State:** Built, not merged. **Size:** S
 - **Depends on:** TM-06.1
 - **Done when:**
   - Final removal asks first and is written to the audit log
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/List/`
 - **Tests:** `tests/app/tasks-list.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
+- **Evidence:** 2026-12-24: tests/app/tasks-list.test.ts
 - **Limits:** none known
 
 ## TM-07 Kanban board
@@ -534,7 +534,7 @@ Workstream 2.
 
 Columns of a workflow with cards, totals, loading further cards, folding and limits.
 
-- **State:** Planned. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-04.1
 - **Done when:**
   - A board without a project puts statuses of the same meaning into one column
@@ -543,14 +543,14 @@ Columns of a workflow with cards, totals, loading further cards, folding and lim
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Board/`
 - **Tests:** `tests/app/tasks-board.test.ts`, `tests/dotnet/Lozema.Admin.Tests/TaskBoardTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** 2026-12-24: tests/app/tasks-board.test.ts, 7 tests; TaskBoardTests; 2026-12-28: columns, order and choices are kept by the shared service of the application (`Settings/SavedView`), SavedViewTests
+- **Limits:** At most 40 columns, 50 lanes and 1,200 cards at once
 
 ### TM-07.2 Move cards
 
 By pointer, finger and keyboard, between columns and inside one.
 
-- **State:** Planned. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-07.1
 - **Done when:**
   - A failed move puts the card back and says why
@@ -560,21 +560,21 @@ By pointer, finger and keyboard, between columns and inside one.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Board/`
 - **Tests:** `tests/app/tasks-board.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** 2026-12-24: tests/app/tasks-board.test.ts; TaskBoardTests with ten moves at once
+- **Limits:** Not tried with a finger on a real device or with a screen reader
 
 ### TM-07.3 Lanes, filters and quick card
 
 Lanes by person, priority or project; the filters of the list; a new task in a column.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-07.1, TM-06.3
 - **Done when:**
   - A new card has the status of its column and the value of its lane
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Board/`
 - **Tests:** `tests/app/tasks-board.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
+- **Evidence:** 2026-12-24: tests/app/tasks-board.test.ts
 - **Limits:** none known
 
 ## TM-08 Subtasks and dependencies
@@ -585,7 +585,7 @@ Workstream 4.
 
 Add, order, make a task a subtask, make it independent again.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-05.1
 - **Done when:**
   - Each has its own people, dates and priority
@@ -600,7 +600,7 @@ Add, order, make a task a subtask, make it independent again.
 
 Progress from the subtasks or by hand, and what happens when somebody completes a task with open subtasks: allow, warn or refuse.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-08.1
 - **Done when:**
   - The rule is a setting of the project
@@ -609,13 +609,13 @@ Progress from the subtasks or by hand, and what happens when somebody completes 
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSubtaskTests.cs`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** The page of a project does not show the rule yet, only the settings of the company
+- **Limits:** none known
 
 ### TM-08.3 Checklists
 
 Points with a person, required points, and ready lists.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - A task with an open required point cannot be completed
@@ -630,7 +630,7 @@ Points with a person, required points, and ready lists.
 
 Four kinds with a distance in days, before or after.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - Every circle is refused, also when two people build it at the same time
@@ -649,7 +649,7 @@ Workstream 5.
 
 Formatted comments with answers, mentions, reactions, pinning, editing with its history, and internal notes.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-02.4, TM-01.3
 - **Done when:**
   - Only people who see the task can be mentioned
@@ -665,7 +665,7 @@ Formatted comments with answers, mentions, reactions, pinning, editing with its 
 
 Several at once, by dragging and from the clipboard, with preview of pictures and PDF.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-02.4
 - **Done when:**
   - Every download asks the rights of that moment; no address works for others
@@ -681,7 +681,7 @@ Several at once, by dragging and from the clipboard, with preview of pictures an
 
 What is new since the last visit.
 
-- **State:** Built, not merged. **Size:** S
+- **State:** Merged. **Size:** S
 - **Depends on:** TM-09.1
 - **Done when:**
   - Only the person sees what they have read
@@ -699,7 +699,7 @@ Workstream 5.
 
 Twelve events of the order, to those who are concerned and still see the task.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - Nobody is told about what they did themselves
@@ -715,7 +715,7 @@ Twelve events of the order, to those who are concerned and still see the task.
 
 At, before and after the due day, own times, repeated while overdue, put off, and to a manager when set.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-10.1
 - **Done when:**
   - A job that runs twice, or on two servers, reminds once
@@ -730,7 +730,7 @@ At, before and after the due day, own times, repeated while overdue, put off, an
 
 Each event on or off, daily and weekly summary, quiet hours, muted tasks.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-10.1
 - **Done when:**
   - Notices during quiet hours come afterwards, together
@@ -749,7 +749,7 @@ Workstream 4.
 
 Work days, holidays and first day of the week of the company.
 
-- **State:** Built, not merged. **Size:** S
+- **State:** Merged. **Size:** S
 - **Depends on:** TM-02.1
 - **Done when:**
   - Friday and Saturday can be the weekend
@@ -764,7 +764,7 @@ Work days, holidays and first day of the week of the company.
 
 Day, week, month and agenda, for a person, a team or a project, with tasks without a date beside it.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-04.1, TM-11.1
 - **Done when:**
   - Drag, stretch and create on a day, each also by keyboard
@@ -780,7 +780,7 @@ Day, week, month and agenda, for a person, a team or a project, with tasks witho
 
 All rules of the order, with exceptions, pause, end and count.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-11.1, TM-02.4
 - **Done when:**
   - Month ends, leap years and clock changes are tested
@@ -800,7 +800,7 @@ Workstream 4.
 
 Own component without a paid part: bars, hierarchy, milestones, progress, today, four scales.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-04.1, TM-11.1
 - **Done when:**
   - 500 rows scroll inside the budget, more are loaded by the server
@@ -816,7 +816,7 @@ Own component without a paid part: bars, hierarchy, milestones, progress, today,
 
 Lines, dragging and stretching, and a preview of what moves with it.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-12.1, TM-08.4
 - **Done when:**
   - No other task moves before the person has confirmed the list of changes
@@ -831,7 +831,7 @@ Lines, dragging and stretching, and a preview of what moves with it.
 
 Calculate which tasks decide the end of the project, and compare with dates that were kept earlier.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-12.2
 - **Done when:**
   - The path is right for all four kinds of dependencies, checked against examples worked out by hand
@@ -850,7 +850,7 @@ Workstream 1.
 
 Start, pause, go on and stop, kept by the server; entries by hand; with or without a bill.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - One running timer for each person, refused by the database
@@ -866,7 +866,7 @@ Start, pause, go on and stop, kept by the server; entries by hand; with or witho
 
 Day and week of a person, handing in, approval and correction.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-13.1
 - **Done when:**
   - An approved entry changes only with the right to it
@@ -880,17 +880,17 @@ Day and week of a person, handing in, approval and correction.
 
 Planned work of each person against their hours.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-13.1, TM-11.1
 - **Done when:**
   - Needs its own right
   - Hidden work is one sum without titles
   - No order of rank between people
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Workload/`
-- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskWorkloadTests.cs`
+- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskWorkloadTests.cs`, `tests/app/tasks-workload.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** The page is built and tested outside the repository, see paused.md
+- **Evidence:** `TaskWorkloadTests.cs`: 4 tests on PostgreSQL 18, 2026-12-24; `tasks-workload.test.ts`: 2 tests in Chromium, 2026-12-24
+- **Limits:** Everybody has the work time of the company: no part-time hours and no personal leave; Private tasks are left out, so a sum can be too low
 
 ## TM-14 Approvals and delegation
 
@@ -900,7 +900,7 @@ Workstream 5.
 
 Ask, approve, refuse, ask for changes; one after the other or all at once; needed before completion when the status says so.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-02.4
 - **Done when:**
   - The contract does not know tasks, so other modules can use it
@@ -916,7 +916,7 @@ Ask, approve, refuse, ask for changes; one after the other or all at once; neede
 
 Somebody else decides during an absence.
 
-- **State:** Built, not merged. **Size:** S
+- **State:** Merged. **Size:** S
 - **Depends on:** TM-14.1
 - **Done when:**
   - It begins and ends by itself, and gives no other right
@@ -950,7 +950,7 @@ Eleven triggers, conditions and ten actions, run by a job.
 
 List, editor, ready rules, trial run and history.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-15.1, TM-04.1
 - **Done when:**
   - A trial changes nothing and says what would happen
@@ -983,7 +983,7 @@ Providers for products and orders, links in both directions.
 
 Open and overdue tasks of a record, a new one, a link to an existing one, on products, orders, returns and refunds.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-16.1, TM-04.2, TM-05.1
 - **Done when:**
   - One line of code adds it to a page
@@ -999,7 +999,7 @@ Open and overdue tasks of a record, a new one, a link to an existing one, on pro
 
 The same for a module in a package.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-16.1
 - **Done when:**
   - A module that runs apart gives its records through data only
@@ -1018,7 +1018,7 @@ Workstream 3.
 
 Thirteen parts that a person can add to the dashboard.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-02.2
 - **Done when:**
   - Each part counts only what the reader sees and opens the same list
@@ -1027,13 +1027,13 @@ Thirteen parts that a person can add to the dashboard.
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskReportTests.cs`, `tests/app/dashboard.test.ts`
 - **Pull request:** [#191](https://github.com/ornev-tech/Lozema/pull/191)
 - **Evidence:** `dashboard.test.ts`: every part, and a number opens the tasks that it counted, in both languages, 2026-12-24; `DashboardTests.cs`: the parts follow the rights, 2026-12-24
-- **Limits:** Twelve of thirteen parts: estimated against actual time waits for TM-13; Styles of the dashboard were above 30 KB before, see limitations.md
+- **Limits:** Styles of the dashboard were above 30 KB before, see limitations.md
 
 ### TM-17.2 Reports
 
 Sixteen reports of the order, each with its formula, filters, way to the tasks and export.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-02.4, TM-13.1, TM-14.1, TM-08.4
 - **Done when:**
   - Every number equals one that is counted by hand from known data
@@ -1043,7 +1043,7 @@ Sixteen reports of the order, each with its formula, filters, way to the tasks a
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskReportTests.cs`, `tests/app/tasks-reports.test.ts`
 - **Pull request:** [#191](https://github.com/ornev-tech/Lozema/pull/191)
 - **Evidence:** `TaskReportTests.cs`: 9 tests, numbers counted by hand, rights, export, on PostgreSQL 18, 2026-12-24; `tasks-reports.test.ts`: filters, chart, tasks behind a number, file, 2026-12-24
-- **Limits:** Fifteen of sixteen reports: time tracking, with estimated against actual time, waits for TM-13
+- **Limits:** Recorded time cannot be divided by person; the time page shows the hours of a team to whoever reviews them
 
 ## TM-18 Templates and settings
 
@@ -1053,7 +1053,7 @@ Workstream 3.
 
 Own names in two languages, order, steps, needed fields and approval, for each project.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.3
 - **Done when:**
   - A status in use can be taken away only with another in its place
@@ -1068,7 +1068,7 @@ Own names in two languages, order, steps, needed fields and approval, for each p
 
 Of tasks, projects and checklists.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-03.3, TM-08.3
 - **Done when:**
   - Dates of a template are distances from the beginning
@@ -1076,14 +1076,14 @@ Of tasks, projects and checklists.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Templates/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTemplateTests.cs`, `tests/app/tasks-teams-templates.test.ts`
 - **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191)
-- **Evidence:** `TaskTemplateTests.cs`: 5 tests, on PostgreSQL 18, 2026-12-24; `tasks-teams-templates.test.ts`: 2026-12-24
-- **Limits:** Templates of checklists come with TM-08.3
+- **Evidence:** `TaskTemplateTests.cs`: 6 tests, on PostgreSQL 18, 2026-12-28; `tasks-teams-templates.test.ts`: 2026-12-24
+- **Limits:** The items of a checklist lose their days in a template
 
 ### TM-18.3 Own fields and categories
 
 Text, number, date, choice, person and yes or no, for a project or everywhere.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.1
 - **Done when:**
   - They can be filtered, sorted and exported
@@ -1117,45 +1117,45 @@ Workstream 2.
 
 10,000, 100,000, 500,000 and 1,000,000 tasks with people, rights, comments and dependencies, the same each time.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-01.1
 - **Done when:**
   - A command that refuses any database that is not for tests
 - **Source:** `tests/performance/tasks/`
 - **Tests:** `tests/performance/tasks/`
 - **Pull request:** none yet
-- **Evidence:** none yet
+- **Evidence:** 2026-12-24: 10,000 to 1,000,000 tasks; 2026-12-28: history, hours, comments, dependencies and approvals in the data, 100,000 and 1,000,000 tasks
 - **Limits:** none known
 
 ### TM-19.2 Measure and repair
 
 P50, P95 and P99 against the budgets that were written down before.
 
-- **State:** Planned. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-19.1, TM-06.1, TM-07.1, TM-12.1, TM-17.2
 - **Done when:**
   - Every budget of the performance document is measured, machine and conditions are named
   - No list asks the database once for each row
 - **Source:** `docs/tasks/performance.md`
-- **Tests:** `tests/performance/tasks/`
+- **Tests:** `tests/performance/tasks/`, `tests/app/tasks-speed.test.ts`, `tests/app/speed.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** docs/tasks/performance.md
+- **Limits:** At 1,000,000 tasks some lines miss the budget, named in performance.md; Measured on a cloud machine and in Chromium only, never on staging or on a real phone
 
 ### TM-19.3 Accessibility, themes and sizes
 
 Every page by keyboard, with the automatic rules, in six themes, two languages and eight window sizes.
 
-- **State:** Planned. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-06.2, TM-07.2, TM-11.2, TM-12.2, TM-15.2, TM-18.4, TM-17.2, TM-03.2, TM-03.4, TM-05.2, TM-13.2, TM-13.3, TM-09.2, TM-10.3
 - **Done when:**
   - No finding stays open without a line in the list of limits
   - What only people with devices can test is named as not tested
 - **Source:** `docs/tasks/accessibility.md`
-- **Tests:** `tests/app-pictures/pages.ts`
+- **Tests:** `tests/app-pictures/pages.ts`, `tests/app/tasks-reach.test.ts`, `tests/app/tasks-reach-pages.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** docs/tasks/accessibility.md, for the list, the board and ten more pages, full round of 2026-12-28 without a finding
+- **Limits:** A screen reader, real phones and tablets, and Safari itself were not tried, see the list in docs/tasks/accessibility.md
 
 ## TM-20 Together, staging and evidence
 
@@ -1173,22 +1173,22 @@ The scenarios of the order from end to end, against the real server and PostgreS
 - **Source:** `tests/app/tasks-story.test.ts`
 - **Tests:** `tests/app/tasks-story.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `tasks-story.test.ts`: all 25 as one story, in Chromium, on PostgreSQL, 2026-12-28
+- **Limits:** Not in Firefox and WebKit yet
 
 ### TM-20.2 Demonstration project
 
 Invented teams, projects, dependencies, comments, deadlines, approvals and recurring tasks, in both languages.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-20.1
 - **Done when:**
   - Only with the command for invented data; it can be told from real data and taken away
-- **Source:** `examples/Lozema.Admin/Host/Database/DemoData.cs`
+- **Source:** `examples/Lozema.Admin/Host/Database/DemoTasks.cs`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/DatabaseTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `DatabaseTests.cs`: added once, told from a real project, taken away without a trace beside it, refused in production, 2026-12-28
+- **Limits:** Not on staging: the command there needs the words of the owner; What it changed stays in the audit log
 
 ### TM-20.3 Documents for people and administrators
 
@@ -1198,11 +1198,11 @@ Arabic and English.
 - **Depends on:** TM-20.1
 - **Done when:**
   - Each page of the tasks has a part in both languages
-- **Source:** `docs/tasks/`
+- **Source:** `docs/tasks/guide/`
 - **Tests:** none, a document
 - **Pull request:** none yet
 - **Evidence:** none yet
-- **Limits:** none known
+- **Limits:** Only the pages that exist: overview, my tasks, the task, tasks on records, hours, workload
 
 ### TM-20.4 Staging and final package
 

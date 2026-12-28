@@ -1,12 +1,13 @@
 import { formatDate, formatNumber, parseDate, parseNumber, withoutDirectionMarks } from '@lozema/core';
 import type { EditedColumn, Item } from './framework.ts';
 
+export interface CellChoice { value: string | number; text: string }
 /** How the cells of one column are edited. */
 export interface CellEdit {
   kind: 'text' | 'number' | 'date' | 'choice';
   required?: boolean;
-  /** For `choice`. */
-  items?: readonly { value: string | number; text: string }[];
+  /** For `choice`. As a function it offers each row its own. */
+  items?: readonly CellChoice[] | ((item: Item) => readonly CellChoice[]);
   /** For `number`: the most decimals. */
   decimals?: number;
   min?: number;
@@ -16,6 +17,7 @@ export interface CellEdit {
   check?: (value: unknown, item: Item) => string | null;
 }
 export type Language = 'ar' | 'en';
+const itemsOf = ({ items }: CellEdit, item: Item) => (typeof items === 'function' ? items(item) : items ?? []);
 
 const words = {
   ar: { required: 'اكتب قيمة.', number: 'اكتب رقمًا.', decimals: 'المسموح # من الأرقام بعد العلامة.', min: 'أقل قيمة #.', max: 'أكبر قيمة #.', date: 'اكتب تاريخًا مثل #.', long: 'المسموح # حرفًا على الأكثر.' },
@@ -26,22 +28,22 @@ const words = {
 export function readCell(typed: string, edit: CellEdit, item: Item, language: Language): { value: unknown } | { problem: string } {
   const w = words[language];
   const reader = { language };
-  const show = (number: number) => formatNumber(number, reader, { maximumFractionDigits: 10 });
+  const wrong = (text: string, limit: number) => ({ problem: text.replace('#', formatNumber(limit, reader, { maximumFractionDigits: 10 })) });
   const plain = withoutDirectionMarks(typed).trim();
   if (!plain) return edit.required ? { problem: w.required } : { value: null };
   let value: unknown = plain;
   if (edit.kind === 'number') {
     const number = parseNumber(plain);
     if (number === null) return { problem: w.number };
-    if (edit.decimals !== undefined && Number(number.toFixed(edit.decimals)) !== number) return { problem: w.decimals.replace('#', show(edit.decimals)) };
-    if (edit.min !== undefined && number < edit.min) return { problem: w.min.replace('#', show(edit.min)) };
-    if (edit.max !== undefined && number > edit.max) return { problem: w.max.replace('#', show(edit.max)) };
+    if (edit.decimals !== undefined && Number(number.toFixed(edit.decimals)) !== number) return wrong(w.decimals, edit.decimals);
+    if (edit.min !== undefined && number < edit.min) return wrong(w.min, edit.min);
+    if (edit.max !== undefined && number > edit.max) return wrong(w.max, edit.max);
     value = number;
   } else if (edit.kind === 'date') {
     value = parseDate(plain);
     if (value === null) return { problem: w.date.replace('#', formatDate('2026-12-22', reader)) };
-  } else if (edit.kind === 'choice') value = edit.items?.find(one => String(one.value) === plain)?.value ?? null;
-  else if (edit.maxLength !== undefined && plain.length > edit.maxLength) return { problem: w.long.replace('#', show(edit.maxLength)) };
+  } else if (edit.kind === 'choice') value = itemsOf(edit, item).find(one => String(one.value) === plain)?.value ?? null;
+  else if (edit.maxLength !== undefined && plain.length > edit.maxLength) return wrong(w.long, edit.maxLength);
   const problem = edit.check?.(value, item);
   return problem ? { problem } : { value };
 }
@@ -52,7 +54,7 @@ interface OpenEditor {
   destroy(): void;
   loadValue(item: Item): void;
   isValueChanged(): boolean;
-  validate(): { valid: boolean; msg?: string };
+  validate(): { valid: boolean; msg: string };
   serializeValue(): unknown;
   applyValue(item: Item, value: unknown): void;
 }
@@ -70,7 +72,8 @@ export function editorOf(edit: CellEdit, language: Language, wide: string): new 
       input.setAttribute('aria-label', args.column.name || args.column.field);
       if (edit.required) input.setAttribute('aria-required', 'true');
       if (input instanceof HTMLSelectElement) {
-        for (const { value, text } of [...(edit.required ? [] : [{ value: '', text: wide }]), ...(edit.items ?? [])]) input.append(new Option(text, String(value)));
+        if (!edit.required) input.append(new Option(wide, ''));
+        for (const { value, text } of itemsOf(edit, args.item)) input.append(new Option(text, String(value)));
       } else {
         const isText = edit.kind === 'text';
         Object.assign(input, { type: 'text', autocomplete: 'off', dir: isText ? 'auto' : 'ltr', inputMode: isText ? '' : 'decimal' });
@@ -97,9 +100,10 @@ export function editorOf(edit: CellEdit, language: Language, wide: string): new 
     }
     validate() {
       const read = readCell(this.#input.value, edit, this.#args.item, language);
-      const isWrong = 'problem' in read;
-      this.#input.setAttribute('aria-invalid', String(isWrong));
-      return isWrong ? { valid: false, msg: read.problem } : { valid: true };
+      const msg = 'problem' in read ? read.problem : '';
+      const valid = !msg;
+      this.#input.setAttribute('aria-invalid', String(!valid));
+      return { valid, msg };
     }
     serializeValue() {
       const read = readCell(this.#input.value, edit, this.#args.item, language);

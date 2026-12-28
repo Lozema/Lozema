@@ -15,19 +15,23 @@ public sealed class TaskPageModel
     public required IReadOnlyDictionary<string, string> Kinds { get; init; }
     public required IReadOnlyDictionary<string, string> Visibilities { get; init; }
     public required IReadOnlyList<Workflow> Workflows { get; init; }
+    /// <summary>The day on which the week of the company begins. Sunday is 0.</summary>
+    public required int FirstDay { get; init; }
     /// <summary>The names of the rights the person has, such as "Create" and "TaskTimeReview". The page hides what is missing, and the service refuses it in any case.</summary>
     public required IReadOnlyList<string> Rights { get; init; }
+    /// <summary>Only for the list, the board and the archive.</summary>
+    public TaskViewModel? View { get; set; }
 }
 
 [PageAuthorize(TaskPermissions.View)]
 public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer texts, ISqlConnections connections, TaskPages.Data data) : Controller
 {
-    public const string Overview = "~/tasks", Mine = "~/tasks/mine", Time = "~/tasks/time";
+    public const string Overview = "~/tasks", Mine = "~/tasks/mine", Time = "~/tasks/time", Workload = "~/tasks/workload";
 
     private static readonly string[] Known =
     [
         TaskPermissions.Create, TaskPermissions.EditOwn, TaskPermissions.EditTeam, TaskPermissions.EditProject, TaskPermissions.Assign, TaskPermissions.Archive, TaskPermissions.Restore, TaskPermissions.Delete,
-        TaskPermissions.Export, TaskPermissions.Projects, TaskPermissions.Teams, TaskPermissions.Settings, TaskPermissions.All, TimePermissions.Review, TimePermissions.Correct,
+        TaskPermissions.Export, TaskPermissions.Projects, TaskPermissions.Teams, TaskPermissions.Settings, TaskPermissions.All, TimePermissions.Review, TimePermissions.Correct, TimePermissions.Workload,
     ];
 
     [HttpGet(Overview)]
@@ -38,6 +42,9 @@ public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer t
 
     [HttpGet(Time)]
     public IActionResult Hours() => View("~/Modules/Tasks/Time/TimePage.cshtml", data.Model());
+
+    [HttpGet(Workload), PageAuthorize(TimePermissions.Workload)]
+    public IActionResult Planned() => View("~/Modules/Tasks/Workload/WorkloadPage.cshtml", data.Model());
 
     /// <summary>The same answer for a task that does not exist and one that the person may not see.</summary>
     [HttpGet("~/tasks/{id:int}")]
@@ -67,6 +74,7 @@ public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer t
             Priorities = EnumNames.Of(typeof(TaskPriority), texts),
             Kinds = EnumNames.Of(typeof(TaskKind), texts),
             Visibilities = EnumNames.Of(typeof(TaskVisibility), texts),
+            FirstDay = (int)WorkDayStore.Read(connection, actor.CompanyId).FirstDay,
             Rights = [.. Known.Where(actor.Has).Select(right => right.Replace("Tasks:", "", StringComparison.Ordinal).Replace(":", "", StringComparison.Ordinal))],
             Workflows = WorkflowDesk.Read(connection, actor, null),
         };

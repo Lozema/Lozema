@@ -50,8 +50,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lz-kanban-head > span:last-of-type {
-  margin-inline-end: auto;
+/* The free space stands before the menu button, whatever comes after it: the button must not move away when its explanation appears. */
+.lz-kanban-head > .lz-btn ~ .lz-btn {
+  margin-inline-start: auto;
 }
 .lz-kanban [aria-expanded] > .lz-icon {
   transition: rotate var(--lozema-motion-fast);
@@ -180,13 +181,13 @@
   border: 2px dashed var(--lozema-border-focus);
   border-radius: var(--lozema-radius-md);
 }
+/* It is inert, so the pointer goes through it. */
 .lz-kanban-ghost {
   position: fixed;
   inset: 0 auto auto 0;
   box-sizing: border-box;
   margin: 0;
   box-shadow: var(--lozema-shadow-dialog);
-  pointer-events: none;
 }
 
 .lz-kanban-lane > :is(h3, h4, h5) {
@@ -207,6 +208,9 @@
   color: var(--lozema-text-primary);
   font: inherit;
   cursor: pointer;
+
+  /* The name stands at the edge of the board, which would cut a ring around it. */
+  outline-offset: calc(-1 * var(--lozema-focus-width));
 }
 .lz-kanban-lane + .lz-kanban-lane {
   margin-block-start: var(--lozema-space-2);
@@ -216,6 +220,12 @@
 @media (pointer: coarse) {
   .lz-kanban-card {
     user-select: none;
+  }
+}
+/* The framework gives every element a transition of 1ms for people who ask for less motion. A drag would then style all cards out of sight as well, and stop for a moment. */
+@media (prefers-reduced-motion: reduce) {
+  .lz-kanban-card * {
+    transition: none;
   }
 }
 /* On a phone one column fills the screen, and the next one looks in from the side. */

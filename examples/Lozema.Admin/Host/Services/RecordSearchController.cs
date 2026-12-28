@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Sales;
+using Lozema.Admin.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -25,7 +26,7 @@ public sealed class RecordSearchController(ISqlConnections connections, IPermiss
 
     [HttpGet(Address), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Find(string? q, [FromServices] IProductListHandler products, [FromServices] IOrderListHandler orders,
-        [FromServices] IUserListHandler people, CancellationToken cancellationToken)
+        [FromServices] ITaskListHandler tasks, [FromServices] IProjectListHandler projects, [FromServices] IUserListHandler people, CancellationToken cancellationToken)
     {
         var asked = (q?.Length > LongestQuery ? q[..LongestQuery] : q ?? "").Trim();
         var found = new List<FoundGroup>();
@@ -39,6 +40,10 @@ public sealed class RecordSearchController(ISqlConnections connections, IPermiss
             var statuses = EnumNames.Of(typeof(OrderStatus), texts);
             await AddAsync(OrderPermissions.View, OrderTexts.Title, orders, order => new(
                 $"{OrderTexts.Order.ToString(texts)} {order.OrderId}", null, $"{order.CustomerName} · {statuses[order.Status!]}", Url.Content($"~/orders/{order.OrderId}"), "cart"));
+            await AddAsync(TaskPermissions.View, TaskListTexts.Tasks, tasks, task => new(
+                task.Title!, null, string.Join(" · ", new[] { $"T-{task.TaskId}", task.ProjectName }.Where(one => one is not null)), Url.Content($"~/tasks/{task.TaskId}"), "check"));
+            await AddAsync(TaskPermissions.View, OverviewTexts.Projects, projects, project => new(
+                project.Name!, null, project.Code, $"{Url.Content(TaskViewPages.Board)}?project={project.ProjectId}", "columns"));
             await AddAsync(AdministrationPermissions.Security, PeopleTexts.People, people, person => new(
                 person.DisplayName!, null, person.Username, ListOf("people", person.Username!), "user"));
         }

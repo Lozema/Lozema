@@ -29,7 +29,7 @@
         "backend": "done",
         "database": "done",
         "tests": "done",
-        "merged": "open",
+        "merged": "done",
         "staging": "open",
         "verified": "open"
       },
@@ -64,10 +64,10 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
@@ -81,7 +81,7 @@
         "`tasks-projects.test.ts`: two people save at once, orders connected and taken away, sections and counts, 2026-12-24"
       ],
       "limitations": [
-        "Files of a project come from stream 5, actual hours from TM-13",
+        "A file belongs to a task: the project shows the files of its tasks and takes none of its own",
         "Records of other modules than orders and products are connected by the service only"
       ]
     },
@@ -109,7 +109,7 @@
         "backend": "done",
         "database": "done",
         "tests": "done",
-        "merged": "open",
+        "merged": "done",
         "staging": "open",
         "verified": "open"
       },
@@ -150,7 +150,7 @@
         "backend": "done",
         "database": "done",
         "tests": "done",
-        "merged": "open",
+        "merged": "done",
         "staging": "open",
         "verified": "open"
       },

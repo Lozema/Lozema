@@ -4,6 +4,8 @@ A part of the free core, ordered by the owner on 2026-12-24. It needs no license
 
 | Document | What it says |
 | --- | --- |
+| [guide for people](guide/people.en.md), [دليل إدارة المهام](guide/people.ar.md) | How to work with the pages, in both languages |
+| [guide for administrators](guide/administrators.en.md), [دليل المسؤول](guide/administrators.ar.md) | Rights to give, teams, work days, privacy, updating |
 | [backlog.md](backlog.md) | Every task with its dependencies, conditions, source, tests and evidence, and the critical path |
 | [matrix.md](matrix.md) | The state of each task, with nine states that never stand for each other |
 | [architecture.md](architecture.md) | Parts, borders, who owns which folder, what is reused |

@@ -18,6 +18,7 @@ Two questions are always asked: does the person have the right at all, and does 
 | `Tasks:Projects` | New shared projects, and changing those they manage |
 | `Tasks:Teams` | Keeping the teams |
 | `TaskTime:Review` | Seeing, approving and sending back the hours of the people in the teams that the person leads; together with `Tasks:All`, of everybody |
+| `TaskTime:Workload` | The planned work of the people in the teams that the person leads; together with `Tasks:All`, of everybody. Tasks the reader may not see are one sum without titles, private ones are left out |
 | `TaskTime:Correct` | Changing or removing hours of those people that were handed in or approved |
 | `Tasks:Settings` | Statuses, workflows, categories, fields of the company and settings |
 | `Tasks:ChecklistTemplates` | Sharing ready checklists with everybody, and changing shared ones |

@@ -117,6 +117,28 @@ public sealed class TaskFileTests(AdminServer server)
     }
 
     [Fact]
+    public async Task A_project_shows_the_files_of_the_tasks_that_its_reader_sees()
+    {
+        using var mona = await server.PersonAsync(Employee);
+        using var omar = await server.PersonAsync(Employee);
+        using var stranger = await server.PersonAsync(Employee);
+        var project = await mona.ProjectAsync(new { Visibility = "private", Members = new[] { new { omar.UserId, Role = "member" } } });
+        var open = await mona.AddAsync(new { Title = "للجميع", ProjectId = project });
+        var secret = await mona.AddAsync(new { Title = "سر", ProjectId = project, Visibility = "private" });
+        await mona.SendAsync(open, "a.png", Png);
+        await mona.SendAsync(secret, "b.png", Png);
+        await mona.SendAsync(open, "draft.png", Png, isDraft: true);
+        var gone = (await mona.SendAsync(open, "gone.png", Png)).File.Number("FileId");
+        await mona.OkAsync("File/Remove", new { FileId = gone });
+        await mona.SendAsync(await mona.AddAsync(new { Title = "بلا مشروع" }), "c.png", Png);
+
+        async Task<string> NamesAsync(Colleague person) => string.Join(' ', (await person.OkAsync("File/OfProject", new { ProjectId = project })).List("Files").Select(file => $"{file.Text("Name")}:{file.Text("TaskTitle")}"));
+        Assert.Equal("b.png:سر a.png:للجميع", await NamesAsync(mona));
+        Assert.Equal("a.png:للجميع", await NamesAsync(omar));
+        Assert.Equal("EntityNotFound", await stranger.RefusedAsync("File/OfProject", new { ProjectId = project }));
+    }
+
+    [Fact]
     public void A_file_is_what_it_holds_and_not_what_it_is_called()
     {
         Assert.Equal("image/png", KnownFile.Read("a.PNG", Png)!.ContentType);

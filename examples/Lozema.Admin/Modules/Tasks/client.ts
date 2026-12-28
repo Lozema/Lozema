@@ -1,6 +1,7 @@
-import { addDays, fromMoment } from '@lozema/core';
+import { addDays, fromMoment, type Weekday } from '@lozema/core';
 import type { ListResponse, ServiceResponse } from '@serenity-is/corelib';
 import { ask, pageData, reader, zone } from '../Shared/page.tsx';
+import type { ViewsData } from '../Shared/views.ts';
 
 export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 export type State = 'backlog' | 'todo' | 'active' | 'review' | 'waiting' | 'blocked' | 'done' | 'cancelled';
@@ -71,7 +72,16 @@ export interface Task {
 
 export interface WorkflowStatus { StatusId: number; ArabicName: string; EnglishName?: string; Category: State; Tone: Tone; IsDefault: boolean; NeedsApproval: boolean }
 export interface Workflow { WorkflowId: number; ArabicName: string; EnglishName?: string; IsDefault: boolean; OnlyListed: boolean; Statuses: WorkflowStatus[]; Steps: { FromStatusId: number; ToStatusId: number; Needs: string[] }[] }
-export type Right = 'Create' | 'EditOwn' | 'EditTeam' | 'EditProject' | 'Assign' | 'Archive' | 'Restore' | 'Delete' | 'Export' | 'Projects' | 'Teams' | 'Settings' | 'All' | 'TaskTimeReview' | 'TaskTimeCorrect';
+export type Right = 'Create' | 'EditOwn' | 'EditTeam' | 'EditProject' | 'Assign' | 'Archive' | 'Restore' | 'Delete' | 'Export' | 'Projects' | 'Teams' | 'Settings' | 'All' | 'TaskTimeReview' | 'TaskTimeCorrect' | 'TaskTimeWorkload';
+
+/** TaskViewModel of the server. */
+export interface SearchWord { Id: string; Text: string; Other: string }
+export interface TaskView {
+  Views: ViewsData;
+  Search: { Name: SearchWord; Takes: SearchWord[]; IsFree: boolean }[];
+  Facts: Record<string, string>;
+  Projects: { Id: number; Name: string; Code: string }[];
+}
 
 /** TaskPageModel of the server. */
 export interface TaskPage {
@@ -80,7 +90,11 @@ export interface TaskPage {
   Kinds: Record<string, string>;
   Visibilities: Record<Visibility, string>;
   Workflows: Workflow[];
+  /** The day on which the week of the company begins. Sunday is 0. */
+  FirstDay: Weekday;
   Rights: Right[];
+  /** Only on the list, the board and the archive. */
+  View?: TaskView;
 }
 /* A page of another module has data of its own, and that for the tasks beside it, see Records/_RecordTasks.cshtml. */
 const beside = document.getElementById('task-data');
@@ -107,13 +121,15 @@ export interface TaskFilter {
   RecordId?: string;
   /** The tasks behind a report, behind one of its numbers, or behind one number of one row, see Reports/TaskReports.cs. */
   Report?: { Key: string; By?: string; From?: string; To?: string; Measure?: string; Row?: string };
+  /** What was typed into the search field, with its conditions. */
+  Query?: string;
 }
 export interface TaskListRequest { Filter?: TaskFilter; EqualityFilter?: Record<string, unknown>; ContainsText?: string; Sort?: string[]; Skip?: number; Take?: number }
-export interface TaskListResponse extends ListResponse<Task> { People: Record<string, string> }
+export interface TaskListResponse extends ListResponse<Task> { People: Record<string, string>; HasMore?: boolean }
 export interface Failure { TaskId: number; Title?: string; ErrorCode: string; Message: string }
 export interface Person { UserId: number; Name: string }
 
-export const listTasks = (request: TaskListRequest): Promise<TaskListResponse> => ask('Tasks/Task/List', { ...request, TimeZone: zone });
+export const listTasks = (request: TaskListRequest): Promise<TaskListResponse> => ask('Tasks/Task/List', { ...request, TimeZone: zone }, false);
 
 /** Writes the same into each of the tasks. The answer names those that did not change. `null` empties a field. */
 export const changeTasks = async (ids: readonly number[], entity: { [Field in keyof Task]?: Task[Field] | null }): Promise<Failure[]> =>
@@ -121,12 +137,13 @@ export const changeTasks = async (ids: readonly number[], entity: { [Field in ke
 /** Asks the person first where a rule about subtasks wants it. False: nothing may change. */
 export const agreed = (ids: readonly number[], statusId?: number | null): Promise<boolean> => import('./Subtasks/beforeDone.tsx').then(part => part.default(ids, statusId));
 export const archiveTasks = async (ids: readonly number[]): Promise<Failure[]> => (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/Archive', { TaskIds: ids })).Failed;
+export const deleteTasks = async (ids: readonly number[]): Promise<Failure[]> => (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/Delete', { TaskIds: ids })).Failed;
 export const restoreTasks = async (ids: readonly number[]): Promise<Failure[]> => (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/Restore', { TaskIds: ids })).Failed;
 
 let people: Promise<Person[]> | undefined;
 /** Everybody a task can be given to. Asked once for each page. */
 export const everybody = (): Promise<Person[]> => {
-  people ??= ask<ServiceResponse & { People: Person[] }>('Tasks/Task/People', {}).then(answer => answer.People);
+  people ??= ask<ServiceResponse & { People: Person[] }>('Tasks/Task/People', {}, false).then(answer => answer.People);
   /* The next one asks again. */
   people.catch(() => { people = undefined; });
   return people;
@@ -166,9 +183,9 @@ export function periodOf(task: Task, today = todayHere()): Period {
   return day <= addDays(today, 6) ? 'Week' : 'Upcoming';
 }
 
-const workflowOf = (task: Task) => page.Workflows.find(one => one.Statuses.some(status => status.StatusId === task.StatusId));
+export const workflowOf = (task: Pick<Task, 'StatusId'>) => page.Workflows.find(one => one.Statuses.some(status => status.StatusId === task.StatusId));
 /** Where the task can go from its status. What a step needs first, the server says when it is missing. */
-export function nextStatuses(task: Task): WorkflowStatus[] {
+export function nextStatuses(task: Pick<Task, 'StatusId'>): WorkflowStatus[] {
   const workflow = workflowOf(task);
   if (!workflow) return [];
   const steps = new Set(workflow.Steps.filter(step => step.FromStatusId === task.StatusId).map(step => step.ToStatusId));

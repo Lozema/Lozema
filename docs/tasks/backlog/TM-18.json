@@ -28,7 +28,7 @@
         "backend": "done",
         "database": "done",
         "tests": "done",
-        "merged": "open",
+        "merged": "done",
         "staging": "open",
         "verified": "open"
       },
@@ -66,10 +66,10 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
@@ -79,11 +79,11 @@
         191
       ],
       "evidence": [
-        "`TaskTemplateTests.cs`: 5 tests, on PostgreSQL 18, 2026-12-24",
+        "`TaskTemplateTests.cs`: 6 tests, on PostgreSQL 18, 2026-12-28",
         "`tasks-teams-templates.test.ts`: 2026-12-24"
       ],
       "limitations": [
-        "Templates of checklists come with TM-08.3"
+        "The items of a checklist lose their days in a template"
       ]
     },
     {
@@ -110,7 +110,7 @@
         "backend": "done",
         "database": "done",
         "tests": "done",
-        "merged": "open",
+        "merged": "done",
         "staging": "open",
         "verified": "open"
       },

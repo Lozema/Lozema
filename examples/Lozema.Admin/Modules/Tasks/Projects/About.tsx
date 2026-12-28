@@ -21,13 +21,13 @@ const hours = (minutes: number) => text('Hours', number(Math.round(minutes / 6) 
 const Card = ({ title, children }: { title: string; children: ReactNode }) => <section className="host-card" aria-label={title}><h2>{title}</h2>{children}</section>;
 
 /** The facts of a project, how far it is, who works on it, and what belongs to it. */
-export default function About({ project, counts, records, mayManage, onChanged }: { project: Project; counts: Counts; records: readonly TaskRecord[]; mayManage: boolean; onChanged: () => void }) {
+export default function About({ project, counts, recorded, records, mayManage, onChanged }: { project: Project; counts: Counts; recorded: number; records: readonly TaskRecord[]; mayManage: boolean; onChanged: () => void }) {
   const today = todayHere();
   const [choosing, setChoosing] = useState<RecordType | null>(null);
   const facts: [string, ReactNode][] = [
     [field('OwnerId'), project.OwnerName], [field('ManagerId'), project.ManagerName], [field('Priority'), project.Priority === 'none' ? null : page.Priorities[project.Priority]],
     [field('StartDate'), project.StartDate ? <Day value={project.StartDate} /> : null], [field('TargetDate'), project.TargetDate ? <TargetDay project={project} /> : null], [field('CompletedDate'), project.CompletedDate ? <Day value={project.CompletedDate} /> : null],
-    [text('Estimate'), project.EstimatedMinutes ? hours(project.EstimatedMinutes) : null], [text('TasksEstimate'), counts.TasksMinutes ? hours(counts.TasksMinutes) : null],
+    [text('Estimate'), project.EstimatedMinutes ? hours(project.EstimatedMinutes) : null], [text('TasksEstimate'), counts.TasksMinutes ? hours(counts.TasksMinutes) : null], [text('TasksRecorded'), recorded ? hours(recorded) : null],
     [field('Tags'), project.Tags?.length ? <span className="host-line project-tags">{project.Tags.map(tag => <Badge key={tag}>{tag}</Badge>)}</span> : null],
   ];
   const unlink = async (record: TaskRecord) => {

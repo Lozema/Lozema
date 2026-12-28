@@ -13,6 +13,8 @@ import { folders, openProject, words, type Folder, type OpenProject, type Projec
 const About = lazy(() => import('./About.tsx'));
 const Tasks = lazy(() => import('./ProjectTasks.tsx'));
 const Fields = lazy(() => import('../Fields/OwnFields.tsx'));
+const Rule = lazy(() => import('../Subtasks/SubtaskRule.tsx'));
+const Files = lazy(() => import('./ProjectFiles.tsx'));
 const Activity = lazy(() => import('./ProjectActivity.tsx'));
 const EditPanel = lazy(() => import('./EditPanel.tsx'));
 const NewProject = lazy(() => import('./NewProject.tsx'));
@@ -70,9 +72,10 @@ function OneProject() {
   ];
   const wait = <Skeleton shape="record" />;
   const tabs: TabItem[] = [
-    { id: 'about', label: text('About'), content: <Suspense fallback={wait}><About project={project} counts={counts} records={found.Records} mayManage={mayManage && !isArchived} onChanged={load} /></Suspense> },
+    { id: 'about', label: text('About'), content: <Suspense fallback={wait}><About project={project} counts={counts} recorded={found.RecordedMinutes} records={found.Records} mayManage={mayManage && !isArchived} onChanged={load} /></Suspense> },
     { id: 'tasks', label: text('Tasks'), count: counts.Tasks || undefined, content: <Suspense fallback={wait}><Tasks project={project} turn={turn} mayAdd={mayAddTasks} onChanged={load} /></Suspense> },
-    ...(mayManage && !isArchived ? [{ id: 'fields', label: say('Site.OwnFieldPage.Title'), content: <Suspense fallback={wait}><Fields projectId={id} kinds={words.FieldKinds} hint={text('FieldsText')} /></Suspense> }] : []),
+    { id: 'files', label: text('Files'), content: <Suspense fallback={wait}><Files projectId={id} turn={turn} /></Suspense> },
+    ...(mayManage && !isArchived ? [{ id: 'fields', label: text('Settings'), content: <Suspense fallback={wait}><Fields projectId={id} kinds={words.FieldKinds} hint={text('FieldsText')} /><section className="setting-part" aria-labelledby="subtask-rule"><h2 id="subtask-rule">{say('Site.SubtaskRule.Title')}</h2><Rule projectId={id} /></section></Suspense> }] : []),
     { id: 'activity', label: text('Activity'), content: <Suspense fallback={wait}><Activity project={project} turn={turn} mayReadChanges={found.MayReadChanges} /></Suspense> },
   ];
   const shown = tabs.some(one => one.id === tab) ? tab! : 'about';

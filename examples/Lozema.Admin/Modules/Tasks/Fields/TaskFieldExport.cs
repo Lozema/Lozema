@@ -17,6 +17,6 @@ internal static class TaskFieldExport
             var people = fields.Where(field => field.Kind == TaskFieldKind.Person).SelectMany(field => all.Values.Select(own => own.GetValueOrDefault(field.FieldId))).OfType<int>();
             return (all, TaskDesk.NamesOf(connection, people));
         });
-        return fields.Select(field => new ExportColumn<TaskRow>(field.Name, task => TaskFieldValues.Shown(field, values.Value.All.GetValueOrDefault(task.TaskId!.Value)?.GetValueOrDefault(field.FieldId), values.Value.People, texts)));
+        return fields.Select(field => new ExportColumn<TaskRow>(field.Name, task => TaskFieldValues.Shown(field, values.Value.All.GetValueOrDefault(task.TaskId!.Value)?.GetValueOrDefault(field.FieldId), values.Value.People, texts)) { Id = $"Field{field.FieldId}" });
     }
 }

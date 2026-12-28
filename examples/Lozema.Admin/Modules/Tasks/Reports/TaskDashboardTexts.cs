@@ -28,6 +28,8 @@ public static class TaskDashboardTexts
     public static readonly LocalText Trend = "المهام المكتملة عبر الفترة";
     public static readonly LocalText AllReports = "تقارير المهام";
     public static readonly LocalText TrendEmpty = "لم تكتمل أي مهمة في هذه الفترة.";
+    public static readonly LocalText Time = "الوقت المقدر والوقت المسجل";
+    public static readonly LocalText TimeEmpty = "لم تكتمل في هذه الفترة مهمة لها تقدير وساعات.";
     public static readonly LocalText Day = "اليوم";
     public static readonly LocalText NoTasks = "لا توجد مهام.";
     public static readonly LocalText NoProjects = "لا توجد مشاريع مفتوحة.";

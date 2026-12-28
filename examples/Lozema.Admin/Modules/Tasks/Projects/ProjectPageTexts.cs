@@ -87,6 +87,12 @@ public static class ProjectPageTexts
     public static readonly LocalText SeenOnly = "تُحسب من المهام التي تراها، من دون الملغاة.";
     public static readonly LocalText Facts = "البيانات";
     public static readonly LocalText Estimate = "الوقت المقدّر للمشروع";
+    public static readonly LocalText Files = "ملفات المهام";
+    public static readonly LocalText NoFiles = "لا توجد ملفات في مهام هذا المشروع";
+    public static readonly LocalText NoFilesText = "تظهر هنا ملفات المهام وتعليقاتها.";
+    public static readonly LocalText NewestFiles = "أحدث {0} ملف. الأقدم منها في صفحة مهمته.";
+    public static readonly LocalText Settings = "إعدادات المهام";
+    public static readonly LocalText TasksRecorded = "الوقت المسجل على المهام";
     public static readonly LocalText TasksEstimate = "مجموع تقديرات المهام";
     public static readonly LocalText Hours = "{0} ساعة";
     public static readonly LocalText DoneOn = "اكتملت";

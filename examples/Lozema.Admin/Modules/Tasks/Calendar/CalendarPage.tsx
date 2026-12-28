@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { fromMoment } from '@lozema/core';
-import { Button, Callout, LozemaProvider, showToast, Skeleton, Toasts, useAddress } from '@lozema/react';
+import { Button, Callout, LozemaProvider, showToast, Toasts, useAddress } from '@lozema/react';
 import type { CalendarChange, CalendarEvent, CalendarPlace, CalendarView, Period } from '@lozema/react/event-calendar';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ServiceResponse } from '@serenity-is/corelib';
@@ -45,6 +45,11 @@ function TaskCalendar() {
   const [problem, setProblem] = useState<string>();
   const [dated, setDated] = useState<CalendarItem | null>(null);
   const moves = useRef({ waiting: new Map<number, Dates>(), versions: new Map<number, number>() });
+  /* The fields above and the days come together, so nothing on the page moves away. */
+  const [hasFilters, setHasFilters] = useState(false);
+  const isReady = hasFilters && Boolean(found || problem);
+  useEffect(() => { if (isReady) place.classList.remove('host-late'); }, [isReady]);
+  const onFilters = useCallback(() => setHasFilters(true), []);
   const load = useCallback(() => setVersion(count => count + 1), []);
   const filter: TaskFilter = who === 'mine' ? { Scope: 'assigned' } : who === 'all' ? {} : { PersonId: Number(who) };
   const asked = period && JSON.stringify({ From: period.from, To: period.to, TimeZone: zone, Filter: { ...filter, ...(withDone ? {} : { Open: true }) }, ProjectId: project, TeamId: team });
@@ -137,15 +142,15 @@ function TaskCalendar() {
   return (
     <LozemaProvider {...reader} dates={dates}>
       <div className="task-tools">
-        <Suspense fallback={<div className="task-filters" aria-busy="true" />}>
-          <Filters who={who} project={project} team={team} withDone={withDone} onWho={value => setWho(value === 'mine' ? null : value)} onProject={setProject} onTeam={setTeam} onDone={isOn => setDone(isOn ? '1' : null)} />
+        <Suspense>
+          <Filters onReady={onFilters} who={who} project={project} team={team} withDone={withDone} onWho={value => setWho(value === 'mine' ? null : value)} onProject={setProject} onTeam={setTeam} onDone={isOn => setDone(isOn ? '1' : null)} />
         </Suspense>
         {canAdd ? <PageActions><Button variant="main" icon="plus" onClick={() => add()}>{shared('New')}</Button></PageActions> : null}
       </div>
       {problem ? <Callout tone="danger" title={text('NotLoaded')} announce actions={<Button size="sm" onClick={load}>{shared('Reload')}</Button>}>{problem}</Callout> : null}
       {found?.answer.IsCut ? <Callout tone="warning" title={text('Cut')} /> : null}
       <div className="task-calendar">
-        <Suspense fallback={<div aria-busy="true" className="task-loading">{[1, 2, 3, 4, 5].map(one => <Skeleton key={one} />)}</div>}>
+        <Suspense>
           <Board label={text('Label')} events={events} view={view} onViewChange={next => setViewAddress(next === first ? null : next)} date={date} onDateChange={setDate} onPeriod={setPeriod} busy={!problem && (!asked || found?.asked !== asked)} onChange={change => void move(change)} onAdd={canAdd ? addAt : undefined} dayNote={dayNote} itemOf={itemOf} onDates={setDated} onAct={act} repeats={WORDS.Repeats} />
         </Suspense>
         <Suspense><Unplanned filter={filter} equal={{ ...(project ? { ProjectId: project } : {}), ...(team ? { TeamId: team } : {}) }} version={version} onChanged={load} /></Suspense>
@@ -158,5 +163,5 @@ function TaskCalendar() {
 }
 
 const place = document.getElementById('tasks')!;
-place.className = 'task-body';
+place.className = 'task-body host-late';
 createRoot(place).render(inPage(<TaskCalendar />));

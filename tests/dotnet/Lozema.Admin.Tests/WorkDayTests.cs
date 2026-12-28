@@ -69,6 +69,8 @@ public sealed class WorkDayTests(AdminServer server)
         Assert.Null(Save(manager, wish));
         var week = WorkDayStore.Read(connection, company);
         Assert.Equal((DayOfWeek.Saturday, 420, "عيد الفطر"), (week.FirstDay, week.DayMinutes, Assert.Single(week.Holidays).ArabicName));
+        // The pages begin their weeks on the same day.
+        Assert.Equal(6, TaskPages.ModelFor(connection, manager, own.Services.GetRequiredService<Serenity.ITextLocalizer>()).FirstDay);
         Assert.False(week.IsWorkDay(Day("2027-01-07")));
         Assert.True(week.IsWorkDay(Day("2027-01-09")));
         // Somebody else saved in between.

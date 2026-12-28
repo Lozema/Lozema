@@ -7,11 +7,9 @@ import { createRoot } from 'react-dom/client';
 import { AuditFilters, type Person } from './AuditFilters.tsx';
 import { AuditGrid } from './AuditGrid.tsx';
 import { entryFields, readFilters, writeFilters, type Entry, type Filters, type Names } from './entries.ts';
-import { ExportMenu } from '../Shared/ExportMenu.tsx';
-import { layoutOf } from '../Shared/keepLayout.ts';
 import { inPage, pageData } from '../Shared/page.tsx';
-import { ListColumnFilters, ListLook, ListViews, withAsked } from '../Shared/tools.tsx';
-import { useViews } from '../Shared/useViews.ts';
+import { ExportMenu, ListColumnFilters, ListLook, ListViews, withAsked } from '../Shared/tools.tsx';
+import { layoutOf, useViews } from '../Shared/useViews.ts';
 import { openingOf, type Shown, type ViewsData } from '../Shared/views.ts';
 
 const { List: list, Names: names, Views: views, MaySeePeople: maySeePeople = false } = pageData<{ List: DescribedData; Names: Names; Views: ViewsData; MaySeePeople?: boolean }>();

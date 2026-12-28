@@ -56,7 +56,10 @@ export class Refusal extends Error {
   }
 }
 
-/** Calls a service of the server. When it refuses, the error is a `Refusal`. Without `blockUI` the page can be used while it waits, such as for one of several parts. */
+/**
+ * Calls a service of the server. When it refuses, the error is a `Refusal`. Until the answer comes the framework takes every press of the pointer, so that
+ * nothing is sent twice. Work beside which a person goes on, such as reading anew, passes `blockUI` as false.
+ */
 export async function ask<Response extends ServiceResponse>(service: string, request: object, blockUI = true): Promise<Response> {
   let refusal: ServiceError | undefined;
   try {

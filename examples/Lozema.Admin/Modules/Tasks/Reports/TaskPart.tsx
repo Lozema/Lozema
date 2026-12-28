@@ -93,12 +93,19 @@ function Trend({ found }: { found: Found }) {
   return picture ? <ReportPicture title={text('Trend')} axis={text('Day')} found={found} at={[0]} isTime text={reports} /> : <p>{text('TrendEmpty')}</p>;
 }
 
+/** Both sums of the report beside each other, on the day on which the tasks were completed. */
+function Time({ found }: { found: Found }) {
+  const at = ['estimate', 'recorded'].map(key => found.Columns.findIndex(column => column.Key === key));
+  return at.some(i => found.Total[i]) ? <ReportPicture title={text('Time')} axis={text('Day')} found={found} at={at} isTime text={reports} /> : <p>{text('TimeEmpty')}</p>;
+}
+
 /** What stands in a part of the dashboard, once its answer is there. A file of its own, loaded when such a part is on the dashboard. */
 export default function TaskPart({ of, answer, question }: { of: TaskPartKey; answer: object; question: object }) {
   const [opened, setOpened] = useState<Opened>(null);
   const title = text(TASK_PARTS[of].name);
   const inside = () => {
     if (of === 'tasksTrend') return <Trend found={(answer as { Found: Found }).Found} />;
+    if (of === 'tasksTime') return <Time found={(answer as { Found: Found }).Found} />;
     if (of === 'tasksAwaiting') return <Awaiting decisions={(answer as { Decisions: Decision[] }).Decisions} />;
     if (of === 'tasksProgress') return <Projects projects={(answer as ListResponse<Project>).Entities ?? []} />;
     if ('Groups' in answer) {

@@ -72,6 +72,18 @@ services.AddSingleton<ITaskListener, ChecklistRule>();
 
 A program of the server changes a task through `TaskDesk`, with the person it acts for: `desk.Update(uow, actors.Of(connection, userId), taskId, wish, version: null)`. It never writes the tables itself.
 
+## Something that tasks have: `ITaskFact`
+
+A part that knows something about tasks, such as files or a checklist, registers an `ITaskFact`. Then the search finds it with `has:…`, in both languages, and the cards of the board can show its numbers. With `Blocks` it also counts for `blocked:true`.
+
+- `Condition` is SQL about one task. It holds numbers of the server only, never a text from a request, and nothing that the reader may not see may count, or the search would tell of it.
+- The tables in it need names that the query around it does not use.
+- `Counts` is SQL that counts for all cards. The board asks all facts together with one question to the database. `TaskQuestionsTests` allows 12 for the whole board.
+
+## An answer with tasks: `ITaskAnswer`
+
+A service that answers with tasks implements `ITaskAnswer` and ends with `TaskLists.Finish`. This adds people, tags, own fields, and whether the reader may change each task, with four questions to the database for any number of tasks.
+
 ## Modules in packages
 
 A module of the [module kit](../modules/README.md) names its kinds of records in `module.json` and reads them by key. Only data passes between it and the application, also when it runs in a process of its own. How a module does it: [Tasks of your records](../modules/guide.md#tasks-of-your-records).

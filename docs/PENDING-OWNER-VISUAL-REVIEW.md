@@ -567,6 +567,26 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** the name of the field in each sentence again.
 - **Task:** the move to the Metadata Engine
 
+### 63. The tools above the board on a phone
+
+![Arabic](review/63-task-board-phone-ar.png) ![English](review/63-task-board-phone-en.png)
+
+- **Where:** https://staging.lozema.com/tasks/board and `/tasks/all`, on a phone.
+- **Question:** may the search, the views, the columns, the lanes and the button for a new task stand in four rows above the cards?
+- **Built meanwhile:** yes. Everything is in sight, and the first card begins in the middle of the screen.
+- **Other way:** the search and the button only, and one button that opens the rest from below.
+- **Task and pull request:** TM-06.1, TM-07.1
+
+### 64. The board of tasks on a wide window
+
+![Arabic](review/64-task-board-ar.png) ![English](review/64-task-board-en.png)
+
+- **Where:** https://staging.lozema.com/tasks/board
+- **Question:** is the board right with neutral columns, a dot in the tone of the status, and white cards with priority, day and estimated time?
+- **Built meanwhile:** yes. Red is only for what is late or urgent. Each person chooses compact or detailed cards and what they show.
+- **Other way:** columns in the color of their status, or a colored edge on the cards for the priority.
+- **Task and pull request:** TM-07.1
+
 ## Decided
 
 No entry yet.

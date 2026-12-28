@@ -1,11 +1,11 @@
 /** @jsxImportSource react */
 import { addDays, formatDate, weekStart } from '@lozema/core';
-import { Button, Callout, EmptyState, SegmentedControl, Skeleton, showToast, Toasts, useAddress, useDateSettings } from '@lozema/react';
+import { Button, Callout, EmptyState, SegmentedControl, Skeleton, showToast, Toasts, useAddress } from '@lozema/react';
 import type { ServiceResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ask, inPage, reader } from '../../Shared/page.tsx';
-import { may, todayHere } from '../client.ts';
+import { may, page, todayHere } from '../client.ts';
 import { OpenTask } from '../openTask.tsx';
 import { Entries } from './Entries.tsx';
 import { Sheet, Sums, type Week } from './Sheet.tsx';
@@ -66,10 +66,9 @@ function MyWeek({ week }: { week: Week }) {
 function TimeTracking() {
   const [address, setTab] = useAddress('tab');
   const [day, setDay] = useAddress('day');
-  const { weekStart: firstDay = 0 } = useDateSettings();
   const tab: Tab = TABS.includes(address as Tab) ? (address as Tab) : 'Sheet';
   const today = todayHere();
-  const first = weekStart(day && /^\d{4}-\d\d-\d\d$/.test(day) && !Number.isNaN(Date.parse(day)) ? day : today, firstDay);
+  const first = weekStart(day && /^\d{4}-\d\d-\d\d$/.test(day) && !Number.isNaN(Date.parse(day)) ? day : today, page.FirstDay);
   const week: Week = { first, last: addDays(first, 6), days: daysFrom(first) };
   const isNow = week.days.includes(today);
   return (

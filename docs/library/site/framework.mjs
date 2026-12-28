@@ -3,6 +3,8 @@
    and tests/dotnet/Lozema.Admin.Tests compiles the C# and asks the framework for its forms. */
 import fs from 'node:fs';
 import path from 'node:path';
+import { noCounterpart } from './completeness/no-counterpart.mjs';
+import { otherNames } from './names.mjs';
 
 const TEXT = String.raw`(["'])((?:(?!\1)[^\\]|\\.)*)\1 /\* (.*?) \*/`;
 // 'Arabic' /* English */ in a file becomes the words of one language.
@@ -71,6 +73,8 @@ export const openFramework = (root, application) => {
     return `${file.endsWith('.cshtml') ? `@* ${file} *@` : `// ${file}`}\n${code}`;
   };
   const found = name => {
+    /* What the framework has nothing like may stand in a file that uses the framework for something else. */
+    if (otherNames[name]?.[0].split(' ')[0] in noCounterpart) return null;
     for (const { file, names } of application) {
       if (!names.has(name)) continue;
       const code = read(path.join(root, file));

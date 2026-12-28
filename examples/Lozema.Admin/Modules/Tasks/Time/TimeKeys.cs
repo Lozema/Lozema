@@ -11,6 +11,9 @@ public static class TimePermissions
     public const string Review = "TaskTime:Review";
     [DescriptionText("تصحيح ساعات العمل المرسلة والمعتمدة لغيره"), ImplicitPermission(Review), ImplicitPermission(TaskPermissions.View)]
     public const string Correct = "TaskTime:Correct";
+    /// <summary>Of the same people as <see cref="Review"/>, and apart from it: planning somebody's work is not reading their hours.</summary>
+    [DescriptionText("رؤية عبء العمل المخطط لأعضاء الفرق التي يقودها"), ImplicitPermission(TaskPermissions.View)]
+    public const string Workload = "TaskTime:Workload";
 }
 
 [EnumKey("Tasks.TimeState")]
