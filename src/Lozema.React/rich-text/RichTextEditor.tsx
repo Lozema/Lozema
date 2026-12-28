@@ -39,8 +39,16 @@ export interface RichTextEditorProps {
   /** Something of the page that helps while people write, such as a list of names after an @. It is drawn again with every change in the text. */
   renderHelper?: ((props: TextHelperProps) => ReactNode) | undefined;
 }
+/** What a helper may do with the text. It names no part of the editor below, so a page needs no package of its own for it. */
+export interface TextHandle {
+  isFocused: boolean;
+  state: { selection: { empty: boolean; from: number; $from: { parentOffset: number; parent: { textBetween: (from: number, to: number, block?: string, leaf?: string) => string } } } };
+  chain: () => { focus: () => { insertContentAt: (place: { from: number; to: number }, content: { type: 'text'; text: string }) => { run: () => boolean } } };
+  on: (event: 'focus' | 'blur', tell: () => void) => TextHandle;
+  off: (event: 'focus' | 'blur', tell: () => void) => TextHandle;
+}
 export interface TextHelperProps {
-  editor: Editor;
+  editor: TextHandle;
   /** The box around the text. */
   anchor: RefObject<HTMLElement | null>;
   /** Gives the text more attributes, such as `aria-activedescendant`. */
