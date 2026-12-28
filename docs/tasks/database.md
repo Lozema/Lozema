@@ -27,7 +27,7 @@ Begun by `examples/Lozema.Admin/Migrations/M202612241000_Tasks.cs`. Every main t
 
 ## Indexes for many tasks
 
-`M202612241200` adds five to `Tasks`. `IX_Tasks_Seen` holds everything that says who sees a task and in which group it stands, so a count over all tasks reads it and not the table, which is ten times as large. `IX_Tasks_State` finds the first cards of a column, `IX_Tasks_Finished` leaves out what ended long ago, `IX_Tasks_Archived` is for the archive, `IX_Tasks_LastChanged` for the order by the last change. The migration builds them while nobody can write into the table; with 1,000,000 tasks this takes some seconds.
+`M202612241200` adds `IX_Tasks_State` to `Tasks`, and `M202612241210` four more. `IX_Tasks_Seen` holds everything that says who sees a task and in which group it stands, so a count over all tasks reads it and not the table, which is ten times as large. `IX_Tasks_State` finds the first cards of a column, `IX_Tasks_Finished` leaves out what ended long ago, `IX_Tasks_Archived` is for the archive, `IX_Tasks_LastChanged` for the order by the last change. The migration builds them while nobody can write into the table; with 1,000,000 tasks this takes some seconds. The table `TaskLayouts` of the first one is not used any more: layouts are kept with the saved views. It stays until the owner agrees that it is deleted.
 
 `AdminHost` switches the compiler of PostgreSQL off for its connections (`jit=off`): it took longer than it saved.
 
