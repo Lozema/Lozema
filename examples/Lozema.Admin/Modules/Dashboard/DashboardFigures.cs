@@ -158,14 +158,18 @@ public sealed class DashboardFigures(TimeProvider clock)
     public static RestockResponse Restock(IDbConnection connection)
     {
         // From the sums that the database keeps. As a condition on the row the stock would be added up for every product alone, twice.
-        return new()
-        {
-            Active = connection.Count<ProductRow>(ProductRow.Fields.Status == ProductStatus.Active),
-            Products = connection.Query<int>($"""
-                SELECT count(*)::int FROM "Products" T0 JOIN ({ProductRow.AllStock}) allStock ON allStock."ProductId" = T0."ProductId"
-                WHERE T0."Status" = @active AND {ProductRow.StockStateOf(ProductRow.AvailableIn("allStock"))} IN (@low, @out)
-                """, new { active = ProductStatus.Active, low = StockStates.Low, @out = StockStates.Out }).Single(),
-        };
+        // Both numbers come from one reading of the products. Every product has its row among the sums, so the first one counts them all.
+        var found = connection.Query<RestockCount>($"""
+            SELECT count(*)::int AS "Active", (count(*) FILTER (WHERE {ProductRow.StockStateOf(ProductRow.AvailableIn("allStock"))} IN (@low, @out)))::int AS "Products"
+            FROM "Products" T0 JOIN ({ProductRow.AllStock}) allStock ON allStock."ProductId" = T0."ProductId" WHERE T0."Status" = @active
+            """, new { active = ProductStatus.Active, low = StockStates.Low, @out = StockStates.Out }).Single();
+        return new() { Active = found.Active, Products = found.Products };
+    }
+
+    private sealed class RestockCount
+    {
+        public int Active { get; set; }
+        public int Products { get; set; }
     }
 
     private FigurePeriod Period(FiguresRequest request)
