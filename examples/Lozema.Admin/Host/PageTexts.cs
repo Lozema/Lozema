@@ -9,8 +9,8 @@ namespace Lozema.Admin.Host;
 /// own choice to the package "Site", so this stands where it asks which texts a person may see. The rights in "LocalTextPermissions"
 /// are asked as well: without them everybody would read the names of all tables, fields and rights before signing in.
 /// The texts of the tasks are a package of their own, because most pages show no task: a page that does writes
-/// <c>@Html.LocalTextScript(PageTexts.Tasks)</c>. The part <c>_RecordTasks.cshtml</c> brings the few texts of its list by itself, and
-/// the others when a task is opened.
+/// <c>@Html.LocalTextScript(PageTexts.Tasks)</c>. The part <c>_RecordTasks.cshtml</c>, the list and the board bring only the texts of
+/// their own, and the others when a task is opened: <c>data-texts</c> says where they are.
 /// </summary>
 public sealed class PageTexts(LocalTextPermissionFilter rights) : ILocalTextPermissionFilter
 {
@@ -36,6 +36,10 @@ public sealed class PageTexts(LocalTextPermissionFilter rights) : ILocalTextPerm
     public const string TasksOfRecord = "TasksOfRecord";
     public static readonly IReadOnlyList<string> ForTasksOfRecord = ["RecordTasks", "Tasks"];
 
+    /// <summary>The package of the list, the archive and the board, which are the heaviest pages of the tasks: what they say before a task is opened.</summary>
+    public const string TasksOfList = "TasksOfList";
+    public static readonly IReadOnlyList<string> ForTasksOfList = ["SubtaskRule", "TaskBoard", "TaskList", "Tasks"];
+
     /// <summary>How the framework writes "everybody who has signed in". Without a right a script is closed to all.</summary>
     private const string SignedIn = "?";
 
@@ -46,7 +50,7 @@ public sealed class PageTexts(LocalTextPermissionFilter rights) : ILocalTextPerm
     {
         var scripts = services.GetRequiredService<IDynamicScriptManager>();
         foreach (var culture in LozemaCultures.All)
-            foreach (var (package, groups) in new[] { (Tasks, OnlyForTasks), (TasksOfRecord, ForTasksOfRecord) })
+            foreach (var (package, groups) in new[] { (Tasks, OnlyForTasks), (TasksOfRecord, ForTasksOfRecord), (TasksOfList, ForTasksOfList) })
                 scripts.Register(new LocalTextScript(services.GetRequiredService<ILocalTextRegistry>(), package, $@"^Site\.({string.Join('|', groups)})\.", culture.Name, false,
                     services.GetRequiredService<LocalTextPermissionFilter>()) { Permission = SignedIn });
     }

@@ -146,6 +146,20 @@ public sealed partial class LanguageTests(AdminServer server)
         Assert.Contains($"data-texts=\"{TaskTextScript().Match(orderPage).Value}\"", orderPage, StringComparison.Ordinal);
         Assert.Single(TaskTextScript().Matches(orderPage));
 
+        // So do the list, the archive and the board. Their own scripts, and those that every page of tasks shares, name no other group.
+        foreach (var place in new[] { "/tasks/all", "/tasks/archive", "/tasks/board" })
+        {
+            Assert.Equal(PageTexts.ForTasksOfList.Order(), (await GroupsAsync(place, ListTextScript())).Order());
+            var page = await browser.GetStringAsync(new Uri(place, UriKind.Relative), TestContext.Current.CancellationToken);
+            Assert.Contains($"data-texts=\"{TaskTextScript().Match(page).Value}\"", page, StringComparison.Ordinal);
+        }
+        var ofLists = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(modules, "Tasks", "List"), "*.ts*").Concat(Directory.EnumerateFiles(Path.Combine(modules, "Tasks", "Board"), "*.ts*"))
+            .Concat(Directory.EnumerateFiles(Path.Combine(modules, "Tasks"), "*.ts*")))
+            ofLists.UnionWith(SiteGroup().Matches(await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken)).Select(match => match.Groups[1].Value));
+        Assert.Contains("TaskBoard", ofLists);
+        Assert.Empty(ofLists.Intersect(onlyByTasks).Except(PageTexts.ForTasksOfList));
+
         using var stranger = server.Browser();
         var address = TaskTextScript().Match(await browser.GetStringAsync(new Uri("/tasks", UriKind.Relative), TestContext.Current.CancellationToken)).Value;
         using var refused = await stranger.GetAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
@@ -225,4 +239,7 @@ public sealed partial class LanguageTests(AdminServer server)
 
     [GeneratedRegex(@"/DynJS\.axd/LocalText\.TasksOfRecord\.[^""]+")]
     private static partial Regex RecordTextScript();
+
+    [GeneratedRegex(@"/DynJS\.axd/LocalText\.TasksOfList\.[^""]+")]
+    private static partial Regex ListTextScript();
 }

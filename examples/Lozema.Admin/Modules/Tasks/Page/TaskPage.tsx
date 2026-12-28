@@ -12,12 +12,19 @@ import { useTask, type EditedTask } from './useTask.ts';
 
 const { TaskId: id } = pageData<TaskPage & { TaskId: number }>();
 const text = (key: string) => say(`Site.TaskPage.${key}`);
+const partOf = () => { const part = location.hash.slice(1); return isPart(part) ? part : 'overview'; };
 
 function FullTask() {
   const editing = useTask(id);
   const { task, problem, isDirty, isBusy, save, discard, reload } = editing;
   const [layout, setLayout] = useState<Layout>(document.documentElement.dataset['recordLayout'] === 'classic' ? 'classic' : 'tabbed');
-  const [open, setOpen] = useState(() => (isPart(location.hash.slice(1)) ? location.hash.slice(1) : 'overview'));
+  const [open, setOpen] = useState(partOf);
+  /* A link to another part of this same task loads no new page. */
+  useEffect(() => {
+    const follow = () => setOpen(partOf());
+    window.addEventListener('hashchange', follow);
+    return () => window.removeEventListener('hashchange', follow);
+  }, []);
   useEffect(() => onNewTask(reload), [reload]);
   const title = task?.Entity.Title;
   useEffect(() => { if (title) document.title = title; }, [title]);

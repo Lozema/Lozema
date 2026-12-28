@@ -207,6 +207,9 @@
   color: var(--lozema-text-primary);
   font: inherit;
   cursor: pointer;
+
+  /* The name stands at the edge of the board, which would cut a ring around it. */
+  outline-offset: calc(-1 * var(--lozema-focus-width));
 }
 .lz-kanban-lane + .lz-kanban-lane {
   margin-block-start: var(--lozema-space-2);
