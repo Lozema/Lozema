@@ -26,7 +26,7 @@ public sealed class PageTexts(LocalTextPermissionFilter rights) : ILocalTextPerm
     /// <summary>The groups that only the scripts of tasks and approvals name. The same test compares them.</summary>
     public static readonly IReadOnlyList<string> OnlyForTasks =
     [
-        "Approvals", "OwnFieldPage", "ProjectPage", "RecordTasks", "SubtaskRule", "TaskCalendar", "TaskChecklists", "TaskComments", "TaskCompany", "TaskDependencies", "TaskFiles",
+        "Approvals", "OwnFieldPage", "ProjectPage", "RecordTasks", "SubtaskRule", "TaskBoard", "TaskCalendar", "TaskChecklists", "TaskComments", "TaskCompany", "TaskDependencies", "TaskFiles", "TaskList",
         "TaskNotices", "TaskOverview", "TaskPage", "TaskRecurrence", "TaskReminders", "TaskReportPage", "TaskRulesPage", "TaskSettingPage", "TaskSubtasks", "TaskTime", "TaskTimeline", "Tasks",
         "TeamPage", "TemplatePage", "WorkDaysForm",
     ];

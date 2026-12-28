@@ -9,6 +9,8 @@ export interface GridField {
   kind: 'text' | 'number' | 'date' | 'choice';
   /** The values of a `choice`. */
   options?: readonly GridOption[] | undefined;
+  /** A `choice` that takes other values as well, such as the name of a person. Whoever reads the query says whether one exists. */
+  free?: boolean | undefined;
 }
 export interface GridOption {
   value: string;
@@ -44,18 +46,22 @@ const COMMA = /^\s*[,،]\s*/;
 
 export const fieldNamed = (fields: readonly GridField[], name: string): GridField | undefined => {
   const wanted = normalize(name);
-  return wanted ? fields.find(({ id, title, other }) => [title, other ?? '', id].some(one => normalize(one) === wanted)) : undefined;
+  const named = (plain: string) => fields.find(({ id, title, other }) => [title, other ?? '', id].some(one => normalize(one) === plain));
+  /* "حالة:مدفوع" says the same as "الحالة:مدفوع". */
+  return wanted ? named(wanted) ?? named(`ال${wanted}`) : undefined;
 };
-const namesOf = ({ value, text, other }: GridOption) => [text, other ?? '', value].map(normalize).filter(Boolean);
+const optionNamed = (options: readonly GridOption[], typed: string) => {
+  const wanted = normalize(typed);
+  return wanted ? options.find(({ value, text, other }) => [text, other ?? '', value].some(one => normalize(one) === wanted))?.value : undefined;
+};
 
 /** The option that is written at the start, however many words it has. */
-const optionAt = (options: readonly GridOption[], rest: string): { option: GridOption; length: number } | null => {
+const optionAt = (options: readonly GridOption[], rest: string): { value: string; length: number } | null => {
   const words = [...(/^[^,،"“”«»]*/.exec(rest)?.[0] ?? '').matchAll(/\S+/g)];
   for (const word of words.toReversed()) {
     const length = word.index + word[0].length;
-    const typed = normalize(rest.slice(0, length));
-    const option = options.find(one => namesOf(one).includes(typed));
-    if (option) return { option, length };
+    const value = optionNamed(options, rest.slice(0, length));
+    if (value !== undefined) return { value, length };
   }
   return null;
 };
@@ -70,11 +76,11 @@ const readOptions = (field: GridField, rest: string): Value => {
     const left = rest.slice(at);
     const quoted = QUOTED.exec(left);
     const typed = quoted?.[1] ?? /^[^\s,،]*/.exec(left)?.[0] ?? '';
-    const found = quoted ? options.find(one => namesOf(one).includes(normalize(typed))) : optionAt(options, left);
-    if (!found) return { problem: typed ? 'value' : 'missing', part: typed, length: at + (quoted?.[0].length ?? typed.length) };
-    const option = 'option' in found ? found.option : found;
-    if (!values.includes(option.value)) values.push(option.value);
-    at += quoted ? quoted[0].length : 'length' in found ? found.length : 0;
+    const found = quoted ? null : optionAt(options, left);
+    const value = found?.value ?? (quoted ? optionNamed(options, typed) : undefined) ?? (field.free && typed);
+    at += found?.length ?? quoted?.[0].length ?? typed.length;
+    if (!value) return { problem: typed ? 'value' : 'missing', part: typed, length: at };
+    if (!values.includes(value)) values.push(value);
     const comma = COMMA.exec(rest.slice(at));
     if (!comma) return { values, length: at };
     at += comma[0].length;
@@ -136,7 +142,7 @@ export const writeQuery = ({ text, filters }: GridQuery, fields: readonly GridFi
   const parts = filters.flatMap(({ field: id, is, values }) => {
     const field = fields.find(one => one.id === id);
     if (!field || !values.length) return [];
-    const shown = field.kind === 'choice' ? values.map(value => field.options?.find(one => one.value === value)?.text ?? value).join(/\p{Script=Arabic}/u.test(field.title) ? '، ' : ', ') : field.kind === 'text' ? quote(values[0]!) : (field.kind === 'date' ? values.map(dayFirst) : values).join('..');
+    const shown = field.kind === 'choice' ? values.map(value => field.options?.find(one => one.value === value)?.text ?? (/[\s,،:=<>]/.test(value) ? quote(value) : value)).join(/\p{Script=Arabic}/u.test(field.title) ? '، ' : ', ') : field.kind === 'text' ? quote(values[0]!) : (field.kind === 'date' ? values.map(dayFirst) : values).join('..');
     return [`${field.title}${written[is]}${shown}`];
   });
   const plain = text.trim();

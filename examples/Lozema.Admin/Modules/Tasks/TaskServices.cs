@@ -16,7 +16,6 @@ public static class TaskServices
         services.AddSingleton<ITaskFact, SubtaskFact>();
         services.AddSingleton<TaskWords>();
         services.AddSingleton<TaskSearch>();
-        services.AddSingleton<TaskLayouts>();
         services.AddSingleton<TaskColumnLimits>();
         services.AddSingleton<ITaskListener>(all => all.GetRequiredService<TaskColumnLimits>());
         services.AddSingleton<TaskEvents>();

@@ -21,18 +21,22 @@
         "tests/performance/tasks/"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "none",
+        "backend": "done",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "2026-12-24: 10,000 to 1,000,000 tasks"
+      ],
+      "limitations": [
+        "Without comments and dependencies in the data"
+      ]
     },
     {
       "id": "TM-19.2",
@@ -57,8 +61,8 @@
         "tests/performance/tasks/"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
+        "designed": "done",
+        "frontend": "done",
         "backend": "open",
         "database": "open",
         "tests": "open",
@@ -67,8 +71,12 @@
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "docs/tasks/performance.md"
+      ],
+      "limitations": [
+        "Timeline, dashboard and reports are not measured yet"
+      ]
     },
     {
       "id": "TM-19.3",
@@ -102,7 +110,7 @@
         "tests/app-pictures/pages.ts"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
         "backend": "none",
         "database": "none",
@@ -112,8 +120,12 @@
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "docs/tasks/accessibility.md, for the list and the board"
+      ],
+      "limitations": [
+        "Pages of other parts are missing"
+      ]
     }
   ]
 }

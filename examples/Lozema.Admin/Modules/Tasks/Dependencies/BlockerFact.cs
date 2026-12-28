@@ -1,5 +1,3 @@
-using System.Data;
-
 namespace Lozema.Admin.Tasks;
 
 /// <summary>
@@ -8,21 +6,13 @@ namespace Lozema.Admin.Tasks;
 /// </summary>
 public sealed class BlockerFact : ITaskFact
 {
-    private sealed class Counted
-    {
-        public int TaskId { get; set; }
-        public int All { get; set; }
-    }
-
     public string Key => "blockers";
     public TaskWord Word { get; } = new("blockers", "ما تنتظره", "blockers");
     public bool Blocks => true;
 
     public string Condition(TaskActor actor, string table) => $"""{table}."TaskId" IN (SELECT w."TaskId" {Waiting(actor)})""";
 
-    public IReadOnlyDictionary<int, TaskCount> Count(IDbConnection connection, TaskActor actor, IReadOnlyCollection<int> taskIds) => connection.Query<Counted>($"""
-        SELECT w."TaskId", count(*)::int AS "All" {Waiting(actor)} AND w."TaskId" = ANY(@ids) GROUP BY 1
-        """, new { ids = taskIds.ToArray() }).ToDictionary(one => one.TaskId, one => new TaskCount(one.All));
+    public string Counts(TaskActor actor) => $"""SELECT w."TaskId", count(*)::int AS "All", NULL::int AS "Done" {Waiting(actor)} AND w."TaskId" = ANY(@ids) GROUP BY 1""";
 
     private static string Waiting(TaskActor actor) => $"""
         FROM "TaskDependencies" w JOIN "Tasks" b ON b."TaskId" = w."BeforeId" WHERE w."Kind" = '{DependencyKind.FinishToStart}' AND b."ArchivedDate" IS NULL AND b."State" NOT IN ('{TaskState.Done}', '{TaskState.Cancelled}') AND {TaskAccess.SeesTask(actor, "b")}

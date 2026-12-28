@@ -6,15 +6,15 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 56 | 73 |
-| Frontend implemented | 38 | 58 |
-| Backend implemented | 47 | 63 |
-| Database integrated | 44 | 57 |
-| Automated tests passed | 48 | 69 |
+| Designed | 68 | 73 |
+| Frontend implemented | 47 | 56 |
+| Backend implemented | 57 | 63 |
+| Database integrated | 48 | 51 |
+| Automated tests passed | 58 | 69 |
 | Merged into develop | 23 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
-| Human review pending | 38 | |
+| Human review pending | 47 | |
 
 | Task | Designed | Frontend implemented | Backend implemented | Database integrated | Automated tests passed | Merged into develop | Deployed to staging | Verified on staging | Human review pending | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -43,15 +43,15 @@
 | TM-05.3 Preview beside a link | ✓ | ✓ | – | – | ✓ | ✓ | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
 | TM-05.4 Formatted description | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
 | TM-05.5 Activity | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
-| TM-06.1 List of all tasks | · | · | · | · | · | · | · | · | · |  |
-| TM-06.2 Change in the row and several at once | · | · | · | · | · | · | · | · | · |  |
-| TM-06.3 Search expressions | · | · | · | · | · | · | · | · | · |  |
-| TM-06.4 Saved and shared views | · | · | · | · | · | · | · | · | · |  |
-| TM-06.5 Tasks in the search of the application | · | · | · | · | · | · | · | · | · |  |
-| TM-06.6 Archive page | · | · | · | · | · | · | · | · | · |  |
-| TM-07.1 Board | · | · | · | · | · | · | · | · | · |  |
-| TM-07.2 Move cards | · | · | · | · | · | · | · | · | · |  |
-| TM-07.3 Lanes, filters and quick card | · | · | · | · | · | · | · | · | · |  |
+| TM-06.1 List of all tasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
+| TM-06.2 Change in the row and several at once | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes |  |
+| TM-06.3 Search expressions | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes |  |
+| TM-06.4 Saved and shared views | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
+| TM-06.5 Tasks in the search of the application | ✓ | – | ✓ | – | ✓ | · | · | · | – |  |
+| TM-06.6 Archive page | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes |  |
+| TM-07.1 Board | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
+| TM-07.2 Move cards | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
+| TM-07.3 Lanes, filters and quick card | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes |  |
 | TM-08.1 Tree of subtasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-08.2 Rules for the task above | ✓ | · | ✓ | ✓ | ✓ | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-08.3 Checklists | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
@@ -84,9 +84,9 @@
 | TM-18.2 Templates | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-18.3 Own fields and categories | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-18.4 Settings page | ✓ | · | · | – | · | · | · | · | · | [#191](https://github.com/ornev-tech/Lozema/pull/191) |
-| TM-19.1 Invented data in four sizes | · | · | · | · | · | · | · | · | · |  |
-| TM-19.2 Measure and repair | · | · | · | · | · | · | · | · | · |  |
-| TM-19.3 Accessibility, themes and sizes | · | · | – | – | · | · | · | · | · |  |
+| TM-19.1 Invented data in four sizes | ✓ | – | ✓ | – | ✓ | · | · | · | – |  |
+| TM-19.2 Measure and repair | ✓ | ✓ | · | · | · | · | · | · | yes |  |
+| TM-19.3 Accessibility, themes and sizes | ✓ | · | – | – | · | · | · | · | · |  |
 | TM-20.1 Twenty-five scenarios | · | · | – | – | · | · | · | · | · |  |
 | TM-20.2 Demonstration project | · | – | · | · | · | · | · | · | – |  |
 | TM-20.3 Documents for people and administrators | · | – | – | – | – | · | – | – | – |  |

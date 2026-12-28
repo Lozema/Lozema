@@ -16,7 +16,7 @@ export default function TaskPreview({ id, link, onEnter, onLeave }: { id: number
   const [task, setTask] = useState<Task | null>();
   useEffect(() => {
     let isWanted = true;
-    ask<ServiceResponse & { Entity: Task }>('Tasks/Task/Retrieve', { TaskId: id }).then(({ Entity }) => { if (isWanted) setTask(Entity); }, () => { if (isWanted) setTask(null); });
+    ask<ServiceResponse & { Entity: Task }>('Tasks/Task/Retrieve', { TaskId: id }, false).then(({ Entity }) => { if (isWanted) setTask(Entity); }, () => { if (isWanted) setTask(null); });
     return () => { isWanted = false; };
   }, [id]);
   useLayoutEffect(() => {

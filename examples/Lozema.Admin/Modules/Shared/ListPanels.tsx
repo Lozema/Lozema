@@ -17,8 +17,8 @@ export interface PanelsGrid extends IDataGrid {
   persistSettings: () => unknown;
 }
 
-/** The columns of a list, and whether its rows are a table or cards. Both are kept for the person. `title` is the field that heads a card. On a phone a list is made of cards already. It also says when the list could not be loaded. `isHidden` while the list has no room for its columns. */
-export function ListLook({ grid, title, isHidden = false }: { grid: PanelsGrid; title: string; isHidden?: boolean }) {
+/** The columns of a list, and whether its rows are a table or cards. Both are kept for the person. `title` is the field that heads a card. On a phone a list is made of cards already. It also says when the list could not be loaded. `isHidden` while the list has no room for its columns. `onlyColumns` for a list that has its cards on a page of their own and tells problems itself. */
+export function ListLook({ grid, title, isHidden = false, onlyColumns = false }: { grid: PanelsGrid; title: string; isHidden?: boolean; onlyColumns?: boolean }) {
   const [columns, setColumns] = useState(() => arrangedColumns(grid));
   const [hasCards, setCards] = useState(grid.wantsCards);
   const cards = useRef<ReturnType<typeof cardsOf>>(null);
@@ -26,16 +26,16 @@ export function ListLook({ grid, title, isHidden = false }: { grid: PanelsGrid; 
   /* The cells are drawn by React too, which cannot happen in the middle of this drawing. */
   const start = useEffectEvent(() => { if (grid.wantsCards) queueMicrotask(() => show(true)); });
   useEffect(() => {
-    tellProblem(grid);
+    if (!onlyColumns) tellProblem(grid);
     readInOrder(grid);
     start();
-  }, [grid]);
+  }, [grid, onlyColumns]);
   const drawn = () => { setColumns(arrangedColumns(grid)); cards.current?.draw(); };
   return grid.isPhone || isHidden ? null : (
     <>
       <ColumnChooser columns={columns} iconOnly canPin={!hasCards} onChange={next => { arrangeColumns(grid, next); drawn(); }} onUsual={() => { grid.usualColumns(); drawn(); }}
         onWidth={hasCards ? undefined : (id, step) => widenColumn(grid, id, step)} />
-      <ViewSwitch value={hasCards ? 'cards' : 'table'} onChange={view => { const isOn = view === 'cards'; grid.keepCards(isOn); setCards(isOn); show(isOn); }} />
+      {onlyColumns ? null : <ViewSwitch value={hasCards ? 'cards' : 'table'} onChange={view => { const isOn = view === 'cards'; grid.keepCards(isOn); setCards(isOn); show(isOn); }} />}
     </>
   );
 }

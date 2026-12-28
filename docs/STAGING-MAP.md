@@ -31,6 +31,9 @@ The component library and the theme editor stand beside the application, behind 
 | Time tracking | [/tasks/time](https://staging.lozema.com/tasks/time) | `Tasks:View`; approving needs `TaskTime:Review` | A timer that goes on when the page is closed, the week, handing it in, sending it back and approving it, sums by day, task, project and person |
 | Task calendar | [/tasks/calendar](https://staging.lozema.com/tasks/calendar) | `Tasks:View` | Tasks as month, week, day and list; moving, stretching and adding by mouse and keyboard, days off, planned days of a series, tasks without a date |
 | Timeline | [/tasks/timeline](https://staging.lozema.com/tasks/timeline) | `Tasks:View` | Tasks of a project over time in four scales; moving and stretching with a list of what follows, dependencies, critical path, a kept plan to compare with, a list beside it |
+| All tasks | [/tasks/all](https://staging.lozema.com/tasks/all) | `Tasks:View` | Groups with totals, subtasks, own columns, search with conditions, writing in the row, up to 200 at once, saved views, file |
+| Task board | [/tasks/board](https://staging.lozema.com/tasks/board) | `Tasks:View` | Columns by status or person, lanes, limits, moving with mouse, finger, keys or menu, quick cards |
+| Archive of tasks | [/tasks/archive](https://staging.lozema.com/tasks/archive) | `Tasks:View` | Archived tasks, bringing back, removing for good after a question |
 | Task | /tasks/{id} | `Tasks:View` and the task itself | All fields, activity and related records, both layouts, a warning when somebody else saved first |
 | Approvals | [/approvals](https://staging.lozema.com/approvals) | `Tasks:View` | What waits for the person's decision, and who stands in for them on which days |
 | Automatic rules | [/tasks/automation](https://staging.lozema.com/tasks/automation) | `Tasks:Automate` | Rules with conditions and actions, ready examples, a trial that changes nothing, the history of each rule |

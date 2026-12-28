@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Lozema.Admin.Tests;
 
-/// <summary>TM-06.1: the list in groups, and how a person arranged it.</summary>
+/// <summary>TM-06.1: the list in groups, and the pages of the list, the board and the archive.</summary>
 public sealed class TaskViewTests(AdminServer server)
 {
     [Fact]
@@ -82,25 +82,23 @@ public sealed class TaskViewTests(AdminServer server)
     }
 
     [Fact]
-    public async Task Each_person_arranges_the_list_alone()
+    public async Task A_name_cannot_end_the_data_of_a_page_and_run_as_a_script()
     {
         using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);
-        using var omar = await TaskPerson.WithAsync(server, TaskPerson.Employee);
-        await mona.OkAsync("View/SaveLayout", new { View = "list", Content = "{\"a\":1}" });
-        await mona.OkAsync("View/SaveLayout", new { View = "list", Content = "{\"a\":2}" });
-        await omar.OkAsync("View/SaveLayout", new { View = "board", Content = "{}" });
-        Assert.Equal("{\"a\":2}", await KeptAsync(mona, "list"));
-        await mona.OkAsync("View/SaveLayout", new { View = "list" });
-        Assert.Null(await KeptAsync(mona, "list"));
-        Assert.Equal("{}", await KeptAsync(omar, "board"));
-        Assert.Equal("InvalidView", await mona.RefusedAsync("View/SaveLayout", new { View = "other", Content = "{}" }));
-        Assert.Equal("TooLong", await mona.RefusedAsync("View/SaveLayout", new { View = "list", Content = new string('x', 4001) }));
+        var name = $"</script><script>{Guid.NewGuid():N}";
+        await mona.ProjectAsync(new { Name = name });
+        foreach (var address in Pages)
+        {
+            var page = await mona.PageAsync(address);
+            Assert.Contains(name[^32..], page, StringComparison.Ordinal);
+            Assert.DoesNotContain(name, page, StringComparison.Ordinal);
+        }
     }
 
+    private static readonly string[] Pages = ["/tasks/all", "/tasks/board", "/tasks/archive"];
     private static readonly string[] Ways = ["status", "assignee", "project", "priority", "due", "team", "milestone", "tag"], High = ["high"], ByTitle = ["Title DESC"], TwoTags = ["تجميع أ", "تجميع ب"];
     private static readonly string[] Priorities = ["urgent", "high", "low"];
 
-    private Task<string?> KeptAsync(TaskPerson person, string view) => server.Database.ReadAsync<string?>($"""SELECT max("Content") FROM "TaskLayouts" WHERE "UserId" = {person.UserId} AND "View" = '{view}'""");
     private static int[] Ids(JsonElement answer) => [.. answer.GetProperty("Entities").EnumerateArray().Select(task => task.GetProperty("TaskId").GetInt32())];
     private static List<(string Group, int Task)> Places(JsonElement answer) => [.. answer.GetProperty("Places").EnumerateArray().Select(place => (place.GetProperty("Group").GetString()!, place.GetProperty("TaskId").GetInt32()))];
     private static List<(string Key, int Count)> Groups(JsonElement answer) => [.. answer.GetProperty("Groups").EnumerateArray().Select(group => (group.GetProperty("Key").GetString()!, group.GetProperty("Count").GetInt32()))];

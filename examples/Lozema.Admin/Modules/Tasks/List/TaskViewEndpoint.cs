@@ -7,7 +7,7 @@ namespace Lozema.Admin.Tasks;
 public sealed class TaskGroupsRequest : ListRequest
 {
     public TaskFilter? Filter { get; set; }
-    /// <summary>One of <see cref="TaskGrouping.All"/>.</summary>
+    /// <summary>One of <see cref="TaskGrouping.Words"/>.</summary>
     public string? By { get; set; }
     /// <summary>The keys of the groups that are folded. Their tasks take no place on a page.</summary>
     public List<string>? Folded { get; set; }
@@ -38,15 +38,7 @@ public sealed class TaskGroupsResponse : ServiceResponse, ITaskAnswer
     public int Take { get; init; }
 }
 
-public sealed class TaskLayoutRequest : ServiceRequest
-{
-    /// <summary>One of <see cref="TaskLayouts.Views"/>.</summary>
-    public string? View { get; set; }
-    /// <summary>What the page wrote. Null goes back to the usual look.</summary>
-    public string? Content { get; set; }
-}
-
-/// <summary>The list of tasks in groups, and how each person arranged the list and the board.</summary>
+/// <summary>The list of tasks in groups.</summary>
 [Route("Services/Tasks/View/[action]")]
 [ConnectionKey(typeof(TaskRow)), ServiceAuthorize(TaskPermissions.View)]
 public sealed class TaskViewEndpoint(TaskActors actors, ITextLocalizer texts, TimeProvider clock) : ServiceEndpoint
@@ -93,15 +85,6 @@ public sealed class TaskViewEndpoint(TaskActors actors, ITextLocalizer texts, Ti
         });
     }
 
-    [HttpPost]
-    public ServiceResponse SaveLayout(IUnitOfWork uow, TaskLayoutRequest request, [FromServices] TaskLayouts layouts)
-    {
-        ArgumentNullException.ThrowIfNull(uow);
-        ArgumentNullException.ThrowIfNull(layouts);
-        layouts.Save(uow.Connection, actors.Current.UserId, request?.View, request?.Content);
-        return new();
-    }
-
     /// <summary>The project that a list is about, when it is one.</summary>
     internal static int? ProjectOf(ListRequest request) =>
         request.EqualityFilter?.GetValueOrDefault(nameof(TaskRow.ProjectId)) is { } value && int.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture, out var project) ? project : null;
@@ -109,39 +92,15 @@ public sealed class TaskViewEndpoint(TaskActors actors, ITextLocalizer texts, Ti
     /// <summary>These tasks as the plain list shows them, in no order. The list asks again who may see them.</summary>
     internal static async Task<List<TaskRow>> ReadAsync(IServiceProvider services, IDbConnection connection, TaskFilter filter, List<int> taskIds, CancellationToken cancellationToken)
     {
-        if (taskIds.Count == 0)
-            return [];
-        // A handler keeps what it was asked, so each question gets one of its own.
-        var handler = services.GetRequiredService<ITaskListHandler>();
-        handler.Filter = new() { Archived = filter.Archived, Report = filter.Report };
-        return (await handler.ListAsync(connection, new ListRequest { Criteria = new Criteria(nameof(TaskRow.TaskId)).In(taskIds), Take = taskIds.Count, ExcludeTotalCount = true }, cancellationToken)).Entities;
-    }
-}
-
-/// <summary>
-/// What each person chose for the list and for the board: columns and their widths, what a card shows. It goes with the account to another
-/// device. The server only keeps it, and nobody else ever reads it.
-/// </summary>
-public sealed class TaskLayouts(ITextLocalizer texts)
-{
-    public const string List = "list", Board = "board";
-    public static readonly IReadOnlyList<string> Views = [List, Board];
-    private const int Longest = 4000;
-
-    public string? Read(IDbConnection connection, int userId, string view) =>
-        connection.Query<string>("""SELECT "Content" FROM "TaskLayouts" WHERE "UserId" = @userId AND "View" = @view""", new { userId, view }).FirstOrDefault();
-
-    public void Save(IDbConnection connection, int userId, string? view, string? content)
-    {
-        if (view is null || !Views.Contains(view))
-            throw new ValidationError("InvalidView", nameof(TaskLayoutRequest.View), "The view is unknown.");
-        if (content?.Length > Longest)
-            throw new ValidationError("TooLong", nameof(TaskLayoutRequest.Content), TaskViewTexts.LayoutTooLong.ToString(texts));
-        if (content is null)
-            connection.Execute("""DELETE FROM "TaskLayouts" WHERE "UserId" = @userId AND "View" = @view""", new { userId, view });
-        else
-            connection.Execute("""
-                INSERT INTO "TaskLayouts" ("UserId", "View", "Content") VALUES (@userId, @view, @content) ON CONFLICT ("UserId", "View") DO UPDATE SET "Content" = excluded."Content"
-                """, new { userId, view, content });
+        List<TaskRow> tasks = [];
+        // A board with many lanes shows more cards than one list may hold.
+        foreach (var some in taskIds.Chunk(TaskListHandler.Most))
+        {
+            // A handler keeps what it was asked, so each question gets one of its own. Without Take, or it would first ask which tasks stand on the page.
+            var handler = services.GetRequiredService<ITaskListHandler>();
+            handler.Filter = new() { Archived = filter.Archived, Report = filter.Report };
+            tasks.AddRange((await handler.ListAsync(connection, new ListRequest { Criteria = new Criteria(nameof(TaskRow.TaskId)).In(some), ExcludeTotalCount = true }, cancellationToken)).Entities);
+        }
+        return tasks;
     }
 }

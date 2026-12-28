@@ -8,7 +8,7 @@ An answer without an error has the fields below. A refusal has `Error.Code`, `Er
 
 | Service | Asks for | Answers |
 | --- | --- | --- |
-| `List` | The usual list request (`Take`, `Skip`, `Sort`, `ContainsText`, `EqualityFilter`, `Criteria`, `TimeZone`) and `Filter` | `Entities`, `TotalCount`, `People` with the name of each number in the lists. At most 1,000 rows |
+| `List` | The usual list request (`Take`, `Skip`, `Sort`, `ContainsText`, `EqualityFilter`, `Criteria`, `TimeZone`) and `Filter` | `Entities`, `TotalCount`, `HasMore`, `People` with the name of each number in the lists, `OwnValues`. At most 1,000 rows. It counts to 10,000; behind that `HasMore` is true |
 | `Retrieve` | `TaskId` | `Entity`, `Rights`, `People`, `Records` that the person may see |
 | `Create` | `RequestId`, `Entity`, `Records` | `TaskId`. The same `RequestId` again gives the same task |
 | `Update` | `TaskId`, `Version`, `Entity` with only the changed fields | `TaskId` |
@@ -20,7 +20,8 @@ An answer without an error has the fields below. A refusal has `Error.Code`, `Er
 | `Count` | `TimeZone` | The numbers beside the views of "My tasks" |
 | `Link`, `Unlink` | `TaskId`, `RecordType`, `RecordId` | |
 | `People` | | Everybody a task can be given to |
-| `Export` | The list request | An Excel file. Needs `Tasks:Export` |
+| `Export` | The list request, `ExportColumns`, `ExportNames`, `Format` | An Excel or CSV file. Needs `Tasks:Export` |
+| `ExportColumns` | The list request. With a project its own fields come too | The columns a file can have. Needs `Tasks:Export` |
 
 `Filter`:
 
@@ -36,6 +37,41 @@ An answer without an error has the fields below. A refusal has `Error.Code`, `Er
 Only named fields of `Entity` are written, so a field that is sent as `null` is emptied and a field that is missing stays. `AssigneeIds`, `ReviewerIds`, `FollowerIds` and `Tags` replace the whole list. Fields that follow from others are refused.
 
 A change of several tasks takes up to 200. Each stands for itself: `Failed` has `TaskId`, `ErrorCode`, `Message`, and `Title` only when the person sees the task.
+
+## Groups of the list: `View/…`
+
+| Service | Asks for | Answers |
+| --- | --- | --- |
+| `Groups` | The list request, and `By`: `status`, `assignee`, `project`, `priority`, `due`, `team`, `milestone`, `tag`; `Folded` with the keys of folded groups | `Groups`, all with `Key`, `Name` and `Count`; `Places` and `Entities` for the rows of this page; `TotalCount` of rows and `Tasks`, each counted once. With tags a task can stand in two groups |
+
+Saved views, and how a person arranged the list and the board, use the services of the application for every list: `Settings/SavedView/…` with the lists `tasks`, `archive` and `board`. A view keeps the address, never rows, so a shared one shows each reader their own tasks.
+
+## Board: `Board/…`
+
+| Service | Asks for | Answers |
+| --- | --- | --- |
+| `Read` | The list request, `ProjectId`, `Columns` (`status`, `assignee`), `Lanes` (`assignee`, `priority`, `project`), `Cards` for each cell, `FinishedDays` | `Columns` with their totals and limits, `Lanes`, `Cells` with the count of all and the first `TaskIds`, `Entities`, `Facts`, `MayLimit`. At most 40 columns, 50 lanes and 1,200 cards; `LeftOut` counts columns and lanes without room |
+| `More` | The same, `Column`, `Lane`, `AfterId` | The next cards behind that one |
+| `SetLimit` | `ProjectId`, `StatusId`, `Most`, `Refuses` | Managers of the project. `Most` null takes the limit away. A full column answers `ColumnFull` on every way into it, or only warns. Private tasks are neither counted nor refused |
+
+Cards are moved with `Task/Move`. Without a project a column holds all statuses with the same meaning.
+
+## Search
+
+`ContainsText` of `Task/List`, `View/Groups` and the board understands words, a number such as `1042` or `T-1042`, and expressions, all of which must hold. A comma gives several values, of which one is enough: `priority:high,urgent`. A name with spaces stands in quotes: `project:"New website"`.
+
+| Expression | In Arabic | Values |
+| --- | --- | --- |
+| `status:` | `الحالة:` | `open`, `closed`, a meaning such as `active`, or the name of a status |
+| `priority:` | `الأولوية:` | `urgent`, `high`, `normal`, `low`, `none` |
+| `assignee:`, `owner:`, `created:` | `المسؤول:`, `المالك:`, `المنشئ:` | `me`, a name; `assignee:none` |
+| `due:` | `الاستحقاق:` | `today`, `tomorrow`, `week`, `overdue`, `upcoming`, `none`, a day |
+| `project:`, `team:`, `milestone:`, `tag:` | `المشروع:`, `الفريق:`, `المرحلة:`, `الوسم:` | A name or code, `none` |
+| `type:` | `النوع:` | `task`, `request`, `issue`, `meeting`, `milestone` |
+| `blocked:` | `عالقة:` | `true`, `false` |
+| `has:` | `لها:` | `subtasks`, and what other parts register, see [integration.md](integration.md) |
+
+An unknown expression or value is refused and named. A hidden project gives the same answer as one that does not exist.
 
 ## Projects, teams, workflows
 
@@ -171,6 +207,7 @@ The tasks behind a number: `Task/List` with the same request and `Filter.Report.
 | `ProgressIsCounted` | It follows from the subtasks |
 | `Circle`, `OwnTree`, `AlreadyThere` | A dependency that cannot be |
 | `NoSeries`, `DueNeeded`, `WrongRule`, `NotPlanned`, `DatesByRule`, `NoCancelled` | A series |
+| `ColumnFull`, `ColumnBusy` | The column holds as many cards as its limit allows, or too many people move cards into it at this moment |
 | `NoSuchRecord` | Unknown kind, missing record, or no right to it |
 
 The others name a wrong field: `TitleNeeded`, `NameNeeded`, `NameTaken`, `CodeTaken`, `WrongCode`, `WrongDates`, `WrongTime`, `WrongValue`, `NotInProject`, `NoSuchProject`, `NoSuchTeam`, `NoSuchMember`, `TooMany`, `TooManyTags`, `TooManyRecords`, `TooManyTasks`, `TooManyFields`, `WrongStatuses`, `WrongReplacement`, `WrongOrder`, `WrongContent`, `EmptyTemplate`, `ChoicesNeeded`, `NoSuchReport`, `ProjectNeeded`, `InvalidPeriod`, `InvalidFilter`.

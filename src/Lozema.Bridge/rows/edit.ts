@@ -38,15 +38,15 @@ export function editCells(list: List, { columns, isLocked, onSave }: EditOptions
   /* The bar at the end of the page, as the forms have it. */
   const button = (text: string, look: string, run: () => void) => {
     const one = document.createElement('button');
-    Object.assign(one, { type: 'button', className: `lz-btn ${look}`.trim(), textContent: text });
+    Object.assign(one, { type: 'button', className: `lz-btn${look}`, textContent: text });
     one.addEventListener('click', () => {
-      if (one.getAttribute('aria-disabled') !== 'true') run();
+      if (one.ariaDisabled !== 'true') run();
     });
     return one;
   };
-  const saveButton = button(w.save, 'lz-btn-main', () => void save());
+  const saveButton = button(w.save, ' lz-btn-main', () => void save());
   const undoButton = button(w.undo, '', () => undo());
-  const discardButton = button(w.discard, 'lz-btn-quiet', () => {
+  const discardButton = button(w.discard, ' lz-btn-quiet', () => {
     grid.getEditorLock().cancelCurrentEdit();
     problems = [];
     changes.discard();
@@ -69,7 +69,8 @@ export function editCells(list: List, { columns, isLocked, onSave }: EditOptions
   };
   /* A button that goes away would take the focus along. */
   const focusGrid = () => {
-    if (!document.activeElement || document.activeElement === document.body || bar.contains(document.activeElement)) focusCell(grid);
+    const at = document.activeElement;
+    if (!at || at === document.body || bar.contains(at)) focusCell(grid);
   };
   const columnOf = (field: string) => grid.getColumns().find(column => column.field === field);
 
@@ -114,15 +115,16 @@ export function editCells(list: List, { columns, isLocked, onSave }: EditOptions
   };
   const showBar = () => {
     const { count } = changes;
-    undoButton.setAttribute('aria-disabled', String(!changes.canUndo || isSaving));
-    discardButton.setAttribute('aria-disabled', String(isSaving));
-    saveButton.setAttribute('aria-disabled', String(isSaving));
-    if (count && !bar.isConnected) list.domNode.append(bar);
-    if (!count && bar.isConnected) {
+    undoButton.ariaDisabled = String(!changes.canUndo || isSaving);
+    discardButton.ariaDisabled = String(isSaving);
+    saveButton.ariaDisabled = String(isSaving);
+    if (count) {
+      if (!bar.isConnected) list.domNode.append(bar);
+      say(w.count.replace('#', formatNumber(count, { language })));
+    } else if (bar.isConnected) {
       focusGrid();
       bar.remove();
     }
-    if (count) say(w.count.replace('#', formatNumber(count, { language })));
   };
   const undo = () => {
     const step = changes.undo(id => view.getItemById(id));
@@ -180,7 +182,7 @@ export function editCells(list: List, { columns, isLocked, onSave }: EditOptions
   });
   grid.onValidationError.subscribe((_, { cellNode, validationResults }) => {
     cellNode.querySelector('.lz-cell-input')?.setAttribute('aria-describedby', tip.id);
-    showTip(validationResults.msg ?? '');
+    showTip(validationResults.msg);
   });
   container.addEventListener('input', hideTip);
   grid.onScroll.subscribe(followCell);
@@ -189,10 +191,9 @@ export function editCells(list: List, { columns, isLocked, onSave }: EditOptions
     /* The reason why the server refused a value is read where the value stands. */
     const node = grid.getActiveCellNode();
     if (!node?.classList.contains('lz-cell-wrong')) return;
-    const active = grid.getActiveCell();
-    const item = active ? view.getItem(active.row) : undefined;
-    const field = active ? grid.getColumns()[active.cell]?.field : undefined;
-    const problem = item && problems.find(one => one.id === idOf(item) && one.field === field);
+    const { row, cell } = grid.getActiveCell()!;
+    const item = view.getItem(row);
+    const problem = item && problems.find(one => one.id === idOf(item) && one.field === grid.getColumns()[cell]?.field);
     if (problem) showTip(problem.message);
   });
   container.addEventListener('focusout', event => {

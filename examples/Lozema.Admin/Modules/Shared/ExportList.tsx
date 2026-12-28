@@ -10,23 +10,32 @@ import { ask, say, zone } from './page.tsx';
 
 /* A file of its own: a list opens without it, and it comes when somebody asks for a file. */
 interface Columns extends ServiceResponse { Columns: { Id: string; Title: string }[]; CanTotal: boolean; Most: number }
-export interface ExportProps { service: string; request: () => ListRequest; grid?: PanelsGrid | undefined; chosen?: (() => readonly (number | string)[]) | undefined }
+export interface ExportProps {
+  service: string;
+  request: () => ListRequest;
+  grid?: PanelsGrid | undefined;
+  chosen?: (() => readonly (number | string)[]) | undefined;
+  /** What the columns depend on, such as the project whose own fields are offered. */
+  about?: object | undefined;
+  /** How many records there are, while the rows of the grid are not those of the service, as in groups that the server makes. A page of them is then not offered. */
+  total?: number | undefined;
+}
 /** The most records that ListExport.cs takes one by one. */
 const MOST_CHOSEN = 1000;
 
 /** Asks which rows and columns go into the file, and downloads it. */
-export function ExportList({ service, request, grid, chosen, onClose }: ExportProps & { onClose: () => void }) {
+export function ExportList({ service, request, grid, chosen, about = {}, total, onClose }: ExportProps & { onClose: () => void }) {
   const [dialog, setDialog] = useState<Omit<ExportDialogProps, 'open' | 'onClose' | 'onExport'> | null>(null);
   const shown = grid ? shownRows(grid) : null;
   const ids = chosen?.() ?? [];
   /* What the list shows is asked for once, when the dialog opens. */
   const start = useEffectEvent(() => {
-    ask<Columns>(`${service}Columns`, {}).then(({ Columns: all, CanTotal, Most }) => {
+    ask<Columns>(`${service}Columns`, about).then(({ Columns: all, CanTotal, Most }) => {
       const now = shown?.columns.map(id => grid!.conditionOf(id)) ?? [];
       const known = [...new Set(now)].filter(id => all.some(one => one.Id === id));
       setDialog({
         columns: all.map(one => ({ id: one.Id, title: one.Title })), shown: known.length ? known : all.map(one => one.Id), canTotal: CanTotal, most: Most,
-        rows: { ...(chosen && ids.length <= MOST_CHOSEN ? { chosen: ids.length } : {}), ...(shown?.page.take ? { page: shown.page.count } : {}), all: shown?.total ?? 0 },
+        rows: { ...(chosen && ids.length <= MOST_CHOSEN ? { chosen: ids.length } : {}), ...(shown?.page.take && total === undefined ? { page: shown.page.count } : {}), all: total ?? shown?.total ?? 0 },
       });
     }, (error: unknown) => { showToast((error as Error).message, { tone: 'danger' }); onClose(); });
   });

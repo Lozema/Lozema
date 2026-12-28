@@ -1,6 +1,9 @@
 /** @jsxImportSource react */
-import { lazy, Suspense, type ComponentProps } from 'react';
+import { Button, Icon } from '@lozema/react';
+import { lazy, Suspense, useState, type ComponentProps } from 'react';
 import type { ListField } from './conditions.ts';
+import type { ExportProps } from './ExportList.tsx';
+import { say } from './page.tsx';
 
 /* Loaded beside the list, which needs it only for an address with a search. */
 const tools = import('./ListTools.tsx');
@@ -25,3 +28,15 @@ export const ListGroups = (props: ComponentProps<typeof Groups>) => <Suspense fa
 export const ListLook = (props: ComponentProps<typeof Look>) => <Suspense fallback={<Waiting />}><Look {...props} /></Suspense>;
 /** On a phone a list has no headers, and its conditions are typed. */
 export const ListColumnFilters = ({ grid, ...more }: Omit<ComponentProps<typeof InHeaders>, 'grid'> & { grid: ComponentProps<typeof InHeaders>['grid'] & { isPhone: boolean } }) => (grid.isPhone ? null : <Suspense><InHeaders grid={grid} {...more} /></Suspense>);
+
+const ExportList = lazy(async () => ({ default: (await import('./ExportList.tsx')).ExportList }));
+/** Downloads the list with its search, filters and order. A dialog asks which rows and columns, and which type of file. */
+export function ExportMenu(props: ExportProps) {
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <>
+      <Button aria-haspopup="dialog" onClick={() => setOpen(true)}><Icon name="download" />{say('Site.Export.Export')}</Button>
+      {isOpen ? <Suspense><ExportList {...props} onClose={() => setOpen(false)} /></Suspense> : null}
+    </>
+  );
+}

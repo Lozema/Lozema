@@ -80,6 +80,8 @@ public sealed class TaskListResponse : ListResponse<TaskRow>, ITaskAnswer
 {
     /// <summary>The names of everybody in the lists of these tasks.</summary>
     public IReadOnlyDictionary<string, string> People { get; set; } = new Dictionary<string, string>();
+    /// <summary>There are more than TotalCount says, see <see cref="TaskListHandler.Last"/>.</summary>
+    public bool HasMore { get; set; }
     public IReadOnlyDictionary<int, IReadOnlyDictionary<int, object>> OwnValues { get; set; } = new Dictionary<int, IReadOnlyDictionary<int, object>>();
 }
 
@@ -144,7 +146,7 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
             request.Take = MostRows;
         var found = await handler.ListAsync(connection, request, cancellationToken);
         var tasks = found.Entities ?? [];
-        return TaskLists.Finish(connection, actors.Current, tasks, new TaskListResponse { Entities = tasks, TotalCount = found.TotalCount, Skip = found.Skip, Take = found.Take, Values = found.Values });
+        return TaskLists.Finish(connection, actors.Current, tasks, new TaskListResponse { Entities = tasks, TotalCount = found.TotalCount, Skip = found.Skip, Take = found.Take, Values = found.Values, HasMore = handler.HasMoreThanCounted });
     }
 
     [HttpPost]
@@ -158,10 +160,10 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         handler.Filter = new() { Archived = stored.ArchivedDate is not null };
         var found = await handler.ListAsync(connection, new ListRequest { EqualityFilter = new() { [nameof(TaskRow.TaskId)] = request.TaskId }, ColumnSelection = ColumnSelection.Details, Take = 1, ExcludeTotalCount = true }, cancellationToken);
         var task = found.Entities[0];
-        TaskLists.Fill(connection, [task]);
+        var people = TaskLists.Fill(connection, [task]);
         return new()
         {
-            Entity = task, Rights = TaskAccess.RightsTo(connection, actor, [request.TaskId])[request.TaskId], People = TaskDesk.NamesOf(connection, TaskLists.PeopleIn(task)), Records = records.OfTask(connection, actor, request.TaskId),
+            Entity = task, Rights = TaskAccess.RightsTo(connection, actor, [request.TaskId])[request.TaskId], People = people, Records = records.OfTask(connection, actor, request.TaskId),
             ProgressIsCounted = SubtaskRules.IsProgressCounted(connection, actor, request.TaskId),
         };
     }
@@ -249,16 +251,17 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         ArgumentNullException.ThrowIfNull(clock);
         var actor = actors.Current;
         var (zone, now) = (ReaderZone.Of(request.TimeZone), clock.GetUtcNow());
-        var mine = Scope(TaskScopes.Assigned);
+        const string unfinished = $""" "State" NOT IN ('{TaskState.Done}', '{TaskState.Cancelled}')""", open = $"""(t."ArchivedDate" IS NULL AND t.{unfinished})""";
         return connection.Query<TaskCounts>($"""
-            SELECT count(*) FILTER (WHERE {mine})::int AS "Assigned", count(*) FILTER (WHERE {mine} AND {Due(TaskDue.Overdue)})::int AS "Overdue", count(*) FILTER (WHERE {mine} AND {Due(TaskDue.Today)})::int AS "Today",
-                count(*) FILTER (WHERE {mine} AND {Due(TaskDue.Week)})::int AS "Week", count(*) FILTER (WHERE {mine} AND {Due(TaskDue.Upcoming)})::int AS "Upcoming", count(*) FILTER (WHERE {mine} AND {Due(TaskDue.None)})::int AS "NoDate",
+            SELECT count(*) FILTER (WHERE "Mine")::int AS "Assigned", count(*) FILTER (WHERE "Mine" AND {Due(TaskDue.Overdue)})::int AS "Overdue", count(*) FILTER (WHERE "Mine" AND {Due(TaskDue.Today)})::int AS "Today",
+                count(*) FILTER (WHERE "Mine" AND {Due(TaskDue.Week)})::int AS "Week", count(*) FILTER (WHERE "Mine" AND {Due(TaskDue.Upcoming)})::int AS "Upcoming", count(*) FILTER (WHERE "Mine" AND {Due(TaskDue.None)})::int AS "NoDate",
                 count(*) FILTER (WHERE {Scope(TaskScopes.Created)})::int AS "Created", count(*) FILTER (WHERE {Scope(TaskScopes.Delegated)})::int AS "Delegated",
                 count(*) FILTER (WHERE {Scope(TaskScopes.Watching)})::int AS "Watching", count(*) FILTER (WHERE {Scope(TaskScopes.Reviewing)})::int AS "Reviewing"
-            FROM "Tasks" t WHERE t."TaskId" IN (
-                    SELECT "TaskId" FROM "Tasks" WHERE "AssigneeId" = @me UNION SELECT "TaskId" FROM "Tasks" WHERE "OwnerId" = @me
-                    UNION SELECT "TaskId" FROM "Tasks" WHERE "InsertUserId" = @me UNION SELECT "TaskId" FROM "TaskPeople" WHERE "UserId" = @me)
-                AND t."ArchivedDate" IS NULL AND t."State" NOT IN ('{TaskState.Done}', '{TaskState.Cancelled}') AND {TaskAccess.SeesTask(actor, "t")}
+            -- OFFSET 0 keeps the database from asking who is assigned again for each number.
+            FROM (SELECT t.*, {Scope(TaskScopes.Assigned)} AS "Mine" FROM "Tasks" t WHERE t."TaskId" = ANY(ARRAY(
+                    SELECT "TaskId" FROM "Tasks" WHERE "AssigneeId" = @me AND {unfinished} UNION SELECT "TaskId" FROM "Tasks" WHERE "OwnerId" = @me AND {unfinished}
+                    UNION SELECT "TaskId" FROM "Tasks" WHERE "InsertUserId" = @me AND {unfinished} UNION SELECT "TaskId" FROM "TaskPeople" WHERE "UserId" = @me))
+                AND {open} AND {TaskAccess.SeesTask(actor, "t")} OFFSET 0) t
             """, new { me = actor.UserId }).Single();
 
         string Scope(string scope) => TaskScopes.Condition(scope, actor.UserId, "t")!;
@@ -296,29 +299,36 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         ArgumentNullException.ThrowIfNull(export);
         // The export asks the list without a time zone, and what is due today depends on it.
         (handler.Filter, handler.TimeZone) = (request.Filter ?? new(), request.TimeZone);
+        return export.WriteAsync(uow, request, handler, "tasks", ColumnsOf(uow.Connection, request.EqualityFilter, texts), cancellationToken);
+    }
+
+    /// <summary>With the own fields of a project when EqualityFilter names it.</summary>
+    [HttpPost, ServiceAuthorize(TaskPermissions.Export)]
+    public ExportColumnsResponse ExportColumns(IDbConnection connection, ListRequest request, [FromServices] ITextLocalizer texts) => ListExport.Describe(ColumnsOf(connection, request?.EqualityFilter, texts));
+
+    private List<ExportColumn<TaskRow>> ColumnsOf(IDbConnection connection, Dictionary<string, object?>? equality, ITextLocalizer texts)
+    {
         var fields = TaskRow.Fields;
         var isEnglish = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
         var (kinds, priorities) = (EnumNames.Of(typeof(TaskKind), texts), EnumNames.Of(typeof(TaskPriority), texts));
-        return export.WriteAsync(uow, request, handler, "tasks",
+        return
         [
-            .. new ExportColumn<TaskRow>[] {
-            new(fields.TaskId.GetTitle(texts), task => $"T-{task.TaskId}"),
-            new(fields.Title.GetTitle(texts), task => task.Title),
-            new(fields.Kind.GetTitle(texts), task => kinds[task.Kind!]),
-            new(fields.StatusId.GetTitle(texts), task => (isEnglish ? task.StatusEnglishName : null) ?? task.StatusArabicName),
-            new(fields.Priority.GetTitle(texts), task => priorities[task.Priority!]),
-            new(fields.ProjectId.GetTitle(texts), task => task.ProjectName),
-            new(fields.OwnerId.GetTitle(texts), task => task.OwnerName),
-            new(fields.AssigneeId.GetTitle(texts), task => task.AssigneeName),
-            new(fields.TeamId.GetTitle(texts), task => (isEnglish ? task.TeamEnglishName : null) ?? task.TeamArabicName),
-            new(fields.StartDate.GetTitle(texts), task => task.StartDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
-            new(fields.DueDate.GetTitle(texts), task => task.DueDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
-            new(fields.Progress.GetTitle(texts), task => task.Progress),
-            new(fields.CompletedDate.GetTitle(texts), task => task.CompletedDate),
-            new(fields.LastChanged.GetTitle(texts), task => task.LastChanged),
-            },
-            .. TaskFieldExport.Columns(uow.Connection, actors.Current, request.EqualityFilter, texts),
-        ], cancellationToken);
+            new(fields.TaskId, texts, task => $"T-{task.TaskId}"),
+            new(fields.Title, texts, task => task.Title),
+            new(fields.Kind, texts, task => kinds[task.Kind!]),
+            new(fields.StatusId, texts, task => (isEnglish ? task.StatusEnglishName : null) ?? task.StatusArabicName),
+            new(fields.Priority, texts, task => priorities[task.Priority!]),
+            new(fields.ProjectId, texts, task => task.ProjectName),
+            new(fields.OwnerId, texts, task => task.OwnerName),
+            new(fields.AssigneeId, texts, task => task.AssigneeName),
+            new(fields.TeamId, texts, task => (isEnglish ? task.TeamEnglishName : null) ?? task.TeamArabicName),
+            new(fields.StartDate, texts, task => task.StartDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
+            new(fields.DueDate, texts, task => task.DueDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
+            new(fields.Progress, texts, task => task.Progress),
+            new(fields.CompletedDate, texts, task => task.CompletedDate),
+            new(fields.LastChanged, texts, task => task.LastChanged),
+            .. TaskFieldExport.Columns(connection, actors.Current, equality, texts),
+        ];
     }
 
     private TasksResponse Many(IUnitOfWork uow, TasksRequest request, Action<IUnitOfWork, TaskActor, int> act)

@@ -22,30 +22,43 @@ public interface ITaskFact
     /// <summary>In SQL, whether a task has it. It holds numbers of the server only, and nothing that this actor may not see counts.</summary>
     /// <param name="table">The name of "Tasks" in the query.</param>
     string Condition(TaskActor actor, string table);
-    /// <summary>For all these tasks with one question to the database. The actor may see each of them. One without any may be missing.</summary>
-    IReadOnlyDictionary<int, TaskCount> Count(IDbConnection connection, TaskActor actor, IReadOnlyCollection<int> taskIds);
+    /// <summary>In SQL, a query for "TaskId", "All" and "Done" of the tasks in @ids, see <see cref="TaskCount"/>. The actor may see each of them. One without any may be missing.</summary>
+    string Counts(TaskActor actor);
+}
+
+internal static class TaskFacts
+{
+    private sealed class Counted
+    {
+        public string Key { get; set; } = "";
+        public int TaskId { get; set; }
+        public int All { get; set; }
+        public int? Done { get; set; }
+    }
+
+    /// <summary>The numbers of all these facts with one question to the database, however many parts of the module have one.</summary>
+    public static Dictionary<string, IReadOnlyDictionary<int, TaskCount>> Count(IDbConnection connection, TaskActor actor, IReadOnlyList<ITaskFact> facts, IReadOnlyCollection<int> taskIds)
+    {
+        if (facts.Count == 0 || taskIds.Count == 0)
+            return [];
+        // The keys are words of the program.
+        var found = connection.Query<Counted>(string.Join(" UNION ALL ", facts.Select(fact => $"""SELECT '{fact.Key}' AS "Key", c."TaskId", c."All", c."Done" FROM ({fact.Counts(actor)}) c""")), new { ids = taskIds.ToArray() }).ToLookup(one => one.Key);
+        return facts.ToDictionary(fact => fact.Key, fact => (IReadOnlyDictionary<int, TaskCount>)found[fact.Key].ToDictionary(one => one.TaskId, one => new TaskCount(one.All, one.Done)));
+    }
 }
 
 /// <summary>Subtasks that the reader may see. Cancelled and archived ones do not count, as everywhere.</summary>
 public sealed class SubtaskFact : ITaskFact
 {
-    private sealed class Counted
-    {
-        public int TaskId { get; set; }
-        public int All { get; set; }
-        public int Done { get; set; }
-    }
-
     public string Key => "subtasks";
     public TaskWord Word { get; } = new("subtasks", "مهام فرعية", "subtasks");
 
-    public string Condition(TaskActor actor, string table) => $"""{table}."TaskId" IN (SELECT x."ParentId" FROM "Tasks" x WHERE {Counts(actor)})""";
+    public string Condition(TaskActor actor, string table) => $"""{table}."TaskId" IN (SELECT x."ParentId" FROM "Tasks" x WHERE {Holds(actor)})""";
 
-    public IReadOnlyDictionary<int, TaskCount> Count(IDbConnection connection, TaskActor actor, IReadOnlyCollection<int> taskIds) => connection.Query<Counted>($"""
-        SELECT x."ParentId" AS "TaskId", count(*)::int AS "All", count(*) FILTER (WHERE x."State" = '{TaskState.Done}')::int AS "Done"
-        FROM "Tasks" x WHERE x."ParentId" = ANY(@ids) AND {Counts(actor)} GROUP BY 1
-        """, new { ids = taskIds.ToArray() }).ToDictionary(one => one.TaskId, one => new TaskCount(one.All, one.Done));
+    public string Counts(TaskActor actor) => $"""
+        SELECT x."ParentId" AS "TaskId", count(*)::int AS "All", count(*) FILTER (WHERE x."State" = '{TaskState.Done}')::int AS "Done" FROM "Tasks" x WHERE x."ParentId" = ANY(@ids) AND {Holds(actor)} GROUP BY 1
+        """;
 
-    private static string Counts(TaskActor actor) =>
+    private static string Holds(TaskActor actor) =>
         $"""x."ParentId" IS NOT NULL AND x."ArchivedDate" IS NULL AND x."State" <> '{TaskState.Cancelled}' AND {TaskAccess.SeesTask(actor, "x")}""";
 }
