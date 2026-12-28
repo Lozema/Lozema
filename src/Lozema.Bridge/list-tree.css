@@ -1,0 +1,57 @@
+/* Boxes, moving and messages of a tree in the grid, in lozema-bridge-list-tree.css. The bar and the boxes are those of `WorkTree`. */
+@import '../Lozema.Core/components/work-tree/work-tree.css';
+
+.lz-tree-tell {
+  display: grid;
+  flex: none;
+}
+.lz-tree-tell > :is(.lz-work-bar, .lz-callout) {
+  margin-block-end: var(--lozema-space-2);
+}
+.lz-tree-busy {
+  display: inline-grid;
+  place-items: center;
+}
+.lz-tree-busy::before {
+  content: none;
+}
+.slick-cell > .lz-work-box {
+  display: inline-grid;
+  margin-inline-end: var(--lozema-space-1);
+  vertical-align: middle;
+}
+/* While a place is looked for: this one is none. */
+.slick-row[aria-disabled="true"] > .slick-cell {
+  color: var(--lozema-text-disabled);
+}
+.slick-row[data-moving] {
+  outline: 1px dashed var(--lozema-border-control);
+  outline-offset: -1px;
+}
+.slick-row[data-over="inside"]:not([aria-disabled="true"]) {
+  outline: 2px solid var(--lozema-border-focus);
+  outline-offset: -2px;
+}
+.slick-row:is([data-over="before"], [data-over="after"]):not([aria-disabled="true"])::after {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: -1px;
+  inset-inline: 0;
+  border-block-start: 2px solid var(--lozema-border-focus);
+  content: "";
+}
+.slick-row[data-over="before"]:not([aria-disabled="true"])::after {
+  inset-block: -1px auto;
+}
+.slick-viewport[data-over] {
+  outline: 2px dashed var(--lozema-border-focus);
+  outline-offset: -2px;
+}
+.slick-row.lz-tree-ghost {
+  position: fixed;
+  inset: 0 auto auto 0;
+  margin: 0;
+  background: var(--lozema-bg-surface);
+  box-shadow: var(--lozema-shadow-dialog);
+  pointer-events: none;
+}

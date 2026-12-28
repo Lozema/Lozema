@@ -1,0 +1,15 @@
+/* A list that the server describes: filters, records and pages below each other, in lozema-smart-data.css. */
+.lz-smart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lozema-space-3);
+}
+.lz-smart-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--lozema-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lz-smart-cards > li { display: grid; min-inline-size: 0; }

@@ -1,0 +1,93 @@
+{
+  "id": "TM-17",
+  "title": "Dashboard and reports",
+  "stream": 3,
+  "tasks": [
+    {
+      "id": "TM-17.1",
+      "title": "Parts of the dashboard",
+      "size": "M",
+      "description": "Thirteen parts that a person can add to the dashboard.",
+      "depends": [
+        "TM-02.2"
+      ],
+      "acceptance": [
+        "Each part counts only what the reader sees and opens the same list",
+        "Styles of the dashboard stay inside 30 KB"
+      ],
+      "source": [
+        "examples/Lozema.Admin/Modules/Tasks/Reports/"
+      ],
+      "required_tests": [
+        "tests/dotnet/Lozema.Admin.Tests/TaskReportTests.cs",
+        "tests/app/dashboard.test.ts"
+      ],
+      "states": {
+        "designed": "done",
+        "frontend": "open",
+        "backend": "open",
+        "database": "none",
+        "tests": "open",
+        "merged": "open",
+        "staging": "open",
+        "verified": "open"
+      },
+      "pull_requests": [
+        191
+      ],
+      "evidence": [
+        "`dashboard.test.ts`: every part, and a number opens the tasks that it counted, in both languages, 2026-12-24",
+        "`DashboardTests.cs`: the parts follow the rights, 2026-12-24"
+      ],
+      "limitations": [
+        "Twelve of thirteen parts: estimated against actual time waits for TM-13",
+        "Styles of the dashboard were above 30 KB before, see limitations.md"
+      ]
+    },
+    {
+      "id": "TM-17.2",
+      "title": "Reports",
+      "size": "L",
+      "description": "Sixteen reports of the order, each with its formula, filters, way to the tasks and export.",
+      "depends": [
+        "TM-02.4",
+        "TM-13.1",
+        "TM-14.1",
+        "TM-08.4"
+      ],
+      "acceptance": [
+        "Every number equals one that is counted by hand from known data",
+        "No ranking of people",
+        "Every formula is in the document and on the page"
+      ],
+      "source": [
+        "examples/Lozema.Admin/Modules/Tasks/Reports/",
+        "docs/tasks/metrics.md"
+      ],
+      "required_tests": [
+        "tests/dotnet/Lozema.Admin.Tests/TaskReportTests.cs",
+        "tests/app/tasks-reports.test.ts"
+      ],
+      "states": {
+        "designed": "done",
+        "frontend": "open",
+        "backend": "open",
+        "database": "done",
+        "tests": "open",
+        "merged": "open",
+        "staging": "open",
+        "verified": "open"
+      },
+      "pull_requests": [
+        191
+      ],
+      "evidence": [
+        "`TaskReportTests.cs`: 9 tests, numbers counted by hand, rights, export, on PostgreSQL 18, 2026-12-24",
+        "`tasks-reports.test.ts`: filters, chart, tasks behind a number, file, 2026-12-24"
+      ],
+      "limitations": [
+        "Fifteen of sixteen reports: time tracking, with estimated against actual time, waits for TM-13"
+      ]
+    }
+  ]
+}

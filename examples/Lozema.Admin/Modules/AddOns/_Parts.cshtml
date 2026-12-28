@@ -1,0 +1,23 @@
+@* The parts of modules at one place of a page. Nothing is asked for when no module has one here. *@
+@using Lozema.Admin.AddOns
+@using Lozema.Modules.Hosting
+@model string
+@inject ModuleRuntime Modules
+@inject IPermissionService Permissions
+@{
+  var parts = ModuleParts.At(Modules, Permissions, Model.Split('?')[0]).ToList();
+}
+@if (parts.Count > 0)
+{
+  <div class="host-record host-parts" data-module-parts="@Url.Content($"~/m/parts/{Model}")"></div>
+  @if (parts.Any(part => part.IsCard))
+  {
+    @* Each kind takes its styles when a card needs them. *@
+    @foreach (var (kind, sheet) in new[] { ("figure", "charts"), ("chart", "charts"), ("table", "simple-table"), ("calendar", "work-calendar"), ("calendar", "calendar-parts") })
+    {
+      <template data-card-style="@kind"><link rel="stylesheet" href="@($"~/_content/Lozema/lozema-{sheet}.css")" asp-append-version="true"></template>
+    }
+    <script type="module" src="~/pages/AddOns/moduleCards.js" asp-append-version="true"></script>
+  }
+  <script type="module" src="~/host/modules.js" asp-append-version="true"></script>
+}

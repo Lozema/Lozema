@@ -1,0 +1,524 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Lozema metadata",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/metadata/v1": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "All forms and lists that the reader may open",
+        "operationId": "GetMetadataNames",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DescribedNames"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/metadata/v1/forms/{key}": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "The fields of a form, with names, rules and rights for the reader",
+        "operationId": "GetForm",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DescribedData"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/metadata/v1/lists/{key}": {
+      "get": {
+        "tags": [
+          "Metadata"
+        ],
+        "summary": "The columns of a list, with names, filters and measures for the reader",
+        "operationId": "GetList",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DescribedData"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ChoiceTone": {
+        "enum": [
+          "neutral",
+          "info",
+          "success",
+          "warning",
+          "danger",
+          null
+        ]
+      },
+      "ChoiceValue": {
+        "type": [
+          "integer",
+          "string"
+        ]
+      },
+      "DescribedChoice": {
+        "required": [
+          "value",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/ChoiceValue"
+          },
+          "text": {
+            "type": "string"
+          },
+          "tone": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChoiceTone"
+              }
+            ]
+          }
+        }
+      },
+      "DescribedData": {
+        "required": [
+          "version",
+          "key",
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "key": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DescribedField"
+            }
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "idField": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nameField": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rights": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DescribedRights"
+              }
+            ]
+          },
+          "extensions": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "DescribedField": {
+        "required": [
+          "name",
+          "label",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FieldKind"
+          },
+          "hint": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "section": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "setOnce": {
+            "type": "boolean"
+          },
+          "setLater": {
+            "type": "boolean"
+          },
+          "initial": {},
+          "shortest": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "longest": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "shape": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TextShape"
+              }
+            ]
+          },
+          "pattern": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "patternHint": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "placeholder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "least": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "most": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "decimals": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "identifies": {
+            "type": "boolean"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "measures": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/MeasureKind"
+            }
+          },
+          "choices": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/DescribedChoice"
+            }
+          },
+          "sortable": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "filterable": {
+            "type": "boolean"
+          },
+          "filterFirst": {
+            "type": "boolean"
+          },
+          "width": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "relation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DescribedRelation"
+              }
+            ]
+          },
+          "control": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "extensions": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "DescribedName": {
+        "required": [
+          "key"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "DescribedNames": {
+        "required": [
+          "version",
+          "forms",
+          "lists"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "forms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DescribedName"
+            }
+          },
+          "lists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DescribedName"
+            }
+          }
+        }
+      },
+      "DescribedRelation": {
+        "required": [
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string"
+          },
+          "many": {
+            "type": "boolean",
+            "default": false
+          },
+          "by": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "DescribedRights": {
+        "required": [
+          "create",
+          "change",
+          "remove"
+        ],
+        "type": "object",
+        "properties": {
+          "create": {
+            "type": "boolean"
+          },
+          "change": {
+            "type": "boolean"
+          },
+          "remove": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FieldKind": {
+        "enum": [
+          "text",
+          "longText",
+          "number",
+          "yesNo",
+          "date",
+          "moment",
+          "choice",
+          "other"
+        ]
+      },
+      "MeasureKind": {
+        "enum": [
+          "count",
+          "sum",
+          "average"
+        ]
+      },
+      "TextShape": {
+        "enum": [
+          "email",
+          "url",
+          null
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Metadata"
+    }
+  ]
+}

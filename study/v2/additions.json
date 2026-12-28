@@ -1,0 +1,2000 @@
+[
+ {
+  "id": "LZ-ADD-01",
+  "en": "QR code",
+  "ar": "رمز QR",
+  "category": "Beyond the 172",
+  "priority": "Essential",
+  "why": "The setup of the second step draws one already, on the server. A part for any text makes it reusable",
+  "required": {
+   "purpose": "Any text as SVG, with size, colors from tokens, four levels of correction, PNG, printing and a description for screen readers",
+   "shows": [
+    "empty",
+    "too-long"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/qr-code"
+  ],
+  "references": [
+   {
+    "system": "Ant Design",
+    "name": "QrCode",
+    "href": "https://ant.design/components/qr-code",
+    "own": true
+   },
+   {
+    "system": "Ant Design",
+    "name": "Qrcode",
+    "href": "https://ant.design/components/qr-code",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-02",
+  "en": "Splitter and resizable panels",
+  "ar": "مقسّم ولوحات بحجم متغير",
+  "category": "Beyond the 172",
+  "priority": "Essential",
+  "why": "Split view and side panels have fixed widths. Dragging and the keyboard would serve both",
+  "required": {
+   "purpose": "Two or more panels beside or below each other, with smallest and largest sizes, closing, nesting, a layout that is kept, keyboard, touch and both directions",
+   "shows": [
+    "focus",
+    "dragging",
+    "collapsed",
+    "disabled"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/layout"
+  ],
+  "references": [
+   {
+    "system": "Ant Design",
+    "name": "Splitter",
+    "href": "https://ant.design/components/splitter",
+    "own": true
+   },
+   {
+    "system": "DevExtreme",
+    "name": "Splitter",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Splitter/Overview/",
+    "own": true
+   },
+   {
+    "system": "DevExtreme",
+    "name": "Resizable",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Resizable/Overview/",
+    "own": true
+   },
+   {
+    "system": "SAP Fiori",
+    "name": "FlexibleColumnLayout",
+    "href": "https://ui5.github.io/webcomponents/components/",
+    "own": false
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-03",
+  "en": "Attachment manager",
+  "ar": "مدير المرفقات",
+  "category": "Beyond the 172",
+  "priority": "Essential",
+  "why": "Images have a manager, other files only the upload. Tasks have built one of their own",
+  "required": {
+   "purpose": "Several files by dropping or choosing, progress, preview of images and PDF, checks, try again, remove, download, rights, and a storage that the application brings",
+   "shows": [
+    "empty",
+    "loading",
+    "uploading",
+    "error",
+    "denied",
+    "read-only"
+   ]
+  },
+  "near": "LZ-INP-12 only chooses and sends files, LZ-INP-13 only knows images",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/attachments"
+  ],
+  "references": [
+   {
+    "system": "SAP Fiori",
+    "name": "UploadCollection",
+    "href": "https://ui5.github.io/webcomponents/components/",
+    "own": false
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-04",
+  "en": "Divider",
+  "ar": "فاصل",
+  "category": "Beyond the 172",
+  "priority": "Essential",
+  "why": "A border token is used by hand everywhere",
+  "required": {
+   "purpose": "Beside or below each other, with words or an icon, placed at the start, middle or end, with thickness, color and spacing from tokens, as decoration or with a meaning",
+   "shows": [
+    "label",
+    "icon"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/layout"
+  ],
+  "references": [
+   {
+    "system": "Microsoft Fluent UI",
+    "name": "Divider",
+    "href": "https://react.fluentui.dev/",
+    "own": false
+   },
+   {
+    "system": "Ant Design",
+    "name": "Divider",
+    "href": "https://ant.design/components/divider",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-05",
+  "en": "Rule builder",
+  "ar": "منشئ قواعد",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The rules of tasks already need when, if and then. The filter builder covers only the middle part",
+  "required": {
+   "purpose": "When, if and then as one rule",
+   "shows": [
+    "empty",
+    "error",
+    "disabled"
+   ]
+  },
+  "near": "LZ-FRM-09 builds the conditions only and is used for them",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/rules"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-06",
+  "en": "Time range picker",
+  "ar": "اختيار مدى زمني",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Work hours and quiet hours are entered with two time fields today; one part would check their order",
+  "required": {
+   "purpose": "From and to on one day or over midnight, with the length and a check of the order",
+   "shows": [
+    "error",
+    "disabled",
+    "read-only"
+   ]
+  },
+  "near": "LZ-DAT-03 is one time",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/combined-fields"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-07",
+  "en": "Recurrence editor",
+  "ar": "محرر التكرار",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Built inside the tasks. Worth moving here once a second module repeats something",
+  "required": {
+   "purpose": "Repeats by day, week, month or year, with an end, the next dates and the rule in words",
+   "shows": [
+    "error",
+    "disabled"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/rules"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-08",
+  "en": "Barcode input",
+  "ar": "إدخال باركود",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Useful for stock. A scanner that types works with the text field today; the camera is the missing part",
+  "required": {
+   "purpose": "Typed, from a scanner that types, or by camera, with a check of the last digit",
+   "shows": [
+    "error",
+    "disabled",
+    "scanning",
+    "denied"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/combined-fields"
+  ],
+  "references": [
+   {
+    "system": "SAP Fiori",
+    "name": "BarcodeScannerDialog",
+    "href": "https://ui5.github.io/webcomponents/components/",
+    "own": false
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-09",
+  "en": "Address editor",
+  "ar": "محرر العنوان",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Saudi and Egyptian addresses have fixed parts that every shop needs",
+  "required": {
+   "purpose": "The parts of an address as its country writes it",
+   "shows": [
+    "error",
+    "disabled",
+    "read-only"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/combined-fields"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-10",
+  "en": "Unit selector",
+  "ar": "اختيار الوحدة",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The number field shows a fixed unit; choosing among units is missing",
+  "required": {
+   "purpose": "A number with a unit that can be changed, with the value turned into the new unit",
+   "shows": [
+    "error",
+    "disabled",
+    "read-only"
+   ]
+  },
+  "near": "LZ-INP-03 shows one fixed unit",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/combined-fields"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-11",
+  "en": "Scheduler",
+  "ar": "جدولة المواعيد",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The event calendar shows events. Moving and stretching them, and rows for people or rooms, are missing",
+  "required": {
+   "purpose": "Events that are moved and stretched, rows for people or rooms, working hours and repeated events",
+   "shows": [
+    "loading",
+    "empty",
+    "dragging",
+    "read-only"
+   ]
+  },
+  "near": "LZ-DAT-08 only shows events and is its base",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/planning"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "Scheduler",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Scheduler/Overview/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-12",
+  "en": "Gantt",
+  "ar": "مخطط جانت",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A timeline with dependencies is built for the tasks. It can become a general part, as the Kanban board does",
+  "required": {
+   "purpose": "Tasks over time with levels, dependencies and progress",
+   "shows": [
+    "loading",
+    "empty",
+    "dragging",
+    "read-only"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/planning"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "Gantt",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Gantt/Overview/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-13",
+  "en": "Heatmap",
+  "ar": "خريطة حرارية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A table with toned cells; useful for hours by day",
+  "required": {
+   "purpose": "Numbers in rows and columns as tones, with the numbers for everybody who cannot see them",
+   "shows": [
+    "loading",
+    "empty"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/heatmap"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-14",
+  "en": "Comparison viewer",
+  "ar": "عارض المقارنة",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "One value before and after exists. Two whole records side by side do not",
+  "required": {
+   "purpose": "Two or more whole records side by side, with what differs",
+   "shows": [
+    "loading",
+    "empty",
+    "same"
+   ]
+  },
+  "near": "LZ-LST-08 shows one value before and after",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/comparison"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-15",
+  "en": "Code block",
+  "ar": "مقطع شيفرة",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The library site has one of its own",
+  "required": {
+   "purpose": "Code with copying, line numbers and always from left to right",
+   "shows": [
+    "copied"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/reading"
+  ],
+  "references": [
+   {
+    "system": "IBM Carbon",
+    "name": "CodeSnippet",
+    "href": "https://www.carbondesignsystem.com/building-blocks/core/components/code-snippet",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-16",
+  "en": "Shortened text with more",
+  "ar": "نص يُختصر ويُفتح",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Long notes in lists and records",
+  "required": {
+   "purpose": "Long text cut after some lines and opened in place",
+   "shows": [
+    "open",
+    "closed"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/reading"
+  ],
+  "references": [
+   {
+    "system": "IBM Carbon",
+    "name": "TruncatedText",
+    "href": "https://www.carbondesignsystem.com/building-blocks/core/components/overview",
+    "own": false
+   },
+   {
+    "system": "SAP Fiori",
+    "name": "ExpandableText",
+    "href": "https://ui5.github.io/webcomponents/components/ExpandableText/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-17",
+  "en": "Avatar group",
+  "ar": "مجموعة صور الأشخاص",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Several people on one task or record",
+  "required": {
+   "purpose": "Several people in little room, with the number of the rest and all names",
+   "shows": [
+    "more",
+    "empty"
+   ]
+  },
+  "near": "LZ-LST-04 is one person",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/reading"
+  ],
+  "references": [
+   {
+    "system": "SAP Fiori",
+    "name": "AvatarGroup",
+    "href": "https://ui5.github.io/webcomponents/components/AvatarGroup/",
+    "own": true
+   },
+   {
+    "system": "Microsoft Fluent UI",
+    "name": "AvatarGroup",
+    "href": "https://react.fluentui.dev/",
+    "own": false
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-18",
+  "en": "Free arrangement by dragging",
+  "ar": "ترتيب بالسحب",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Dashboard editor, image manager and Kanban each have their own; one shared part would keep the keyboard way the same",
+  "required": {
+   "purpose": "One way to put things in order by mouse, touch and keyboard, for lists and grids",
+   "shows": [
+    "dragging",
+    "disabled",
+    "empty"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/arrange"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "Draggable",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Scheduler/DragAndDrop/",
+    "own": true
+   },
+   {
+    "system": "DevExtreme",
+    "name": "Sortable",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Sortable/Kanban/",
+    "own": true
+   },
+   {
+    "system": "SAP Fiori",
+    "name": "DropIndicator",
+    "href": "https://ui5.github.io/webcomponents/components/",
+    "own": false
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-19",
+  "en": "Sankey chart",
+  "ar": "مخطط التدفق",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "How amounts go from one place to the next",
+  "required": {
+   "purpose": "How amounts go from one place to the next, placed by itself, with every flow in a table",
+   "shows": [
+    "reading",
+    "empty"
+   ]
+  },
+  "near": "LZ-CHT-12 shows one number that gets smaller",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/special-charts"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "Sankey",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/SankeyChart/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-20",
+  "en": "Tree map",
+  "ar": "خريطة الأجزاء",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Many parts of one whole, where a ring holds six",
+  "required": {
+   "purpose": "Many parts of a whole as areas, in groups that open, with a second number as the tone",
+   "shows": [
+    "open",
+    "empty"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/special-charts"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "TreeMap",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/HierarchicalDataStructure/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-21",
+  "en": "Polar chart",
+  "ar": "الرسم القطبي",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Hours, months and shapes on a circle",
+  "required": {
+   "purpose": "Values around a circle, as lines to compare shapes or as pieces for what comes around again",
+   "shows": [
+    "reading",
+    "gap",
+    "empty"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/special-charts"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "PolarChart",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/ContinuousData/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-22",
+  "en": "Range selector",
+  "ar": "محدد الفترة",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "A part of a long time, chosen below its chart",
+  "required": {
+   "purpose": "A part of a long time, chosen on a small chart of it with two ends or as one",
+   "shows": [
+    "focus",
+    "disabled"
+   ]
+  },
+  "near": "LZ-DAT-02 needs the two dates",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/special-charts"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "RangeSelector",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/RangeSelector/NumericScaleLightweight/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-23",
+  "en": "Diagram",
+  "ar": "مخطط العناصر",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Steps and what joins them, such as the way of an approval",
+  "required": {
+   "purpose": "Steps and what joins them, arranged by itself around the nodes between, and changed by mouse, touch and keyboard",
+   "shows": [
+    "selected",
+    "dragging",
+    "empty"
+   ]
+  },
+  "near": "LZ-FRM-10 goes from step to step without branches",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/diagram"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "Diagram",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Diagram/Overview/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-24",
+  "en": "Product tour",
+  "ar": "جولة تعريفية",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "After the first release, as the research decided",
+  "required": {
+   "purpose": "Shows a new page one thing after the other, in the light and with words beside it, once for each person",
+   "shows": [
+    "welcome",
+    "step",
+    "last"
+   ]
+  },
+  "near": "LZ-OVL-06 explains one control when it is asked",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/tour"
+  ],
+  "references": [
+   {
+    "system": "IBM Carbon",
+    "name": "Coachmark",
+    "href": "https://www.carbondesignsystem.com/building-blocks/core/components/overview",
+    "own": false
+   },
+   {
+    "system": "Microsoft Fluent UI",
+    "name": "TeachingPopover",
+    "href": "https://react.fluentui.dev/",
+    "own": false
+   },
+   {
+    "system": "Ant Design",
+    "name": "Tour",
+    "href": "https://ant.design/components/tour",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-25",
+  "en": "Formula editor",
+  "ar": "محرر معادلات",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Needs a safe language of its own on the server first",
+  "required": {
+   "purpose": "Fields and functions as a formula, checked while typing, with a result for example values, and the same small safe language on the server",
+   "shows": [
+    "suggestions",
+    "error",
+    "no-result",
+    "disabled",
+    "read-only"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/formula"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-26",
+  "en": "File manager",
+  "ar": "مدير ملفات",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Excluded by the research (R058). Tree view and file upload cover its parts",
+  "required": {
+   "purpose": "Folders and files of a server with rights: open, upload, rename, move by pulling or by a list, and delete, with the server side that checks each request",
+   "shows": [
+    "selected",
+    "empty",
+    "loading",
+    "uploading",
+    "failed",
+    "error",
+    "denied",
+    "read-only"
+   ]
+  },
+  "near": "LZ-ADD-03 keeps the files of one record without folders",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/file-manager"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "FileManager",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/FileManager/Overview/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-27",
+  "en": "Document viewer",
+  "ar": "عارض مستندات",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Office files need a converter on the server",
+  "required": {
+   "purpose": "PDF, pictures and text inside the page, and the content of Word, Excel and PowerPoint files, read in the browser without a server",
+   "shows": [
+    "sheets",
+    "slides",
+    "picture",
+    "text",
+    "loading",
+    "broken",
+    "error",
+    "too-large",
+    "unsupported",
+    "empty"
+   ]
+  },
+  "near": "LZ-ADD-03 opens pictures and PDF of one record",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/document-viewer"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-28",
+  "en": "Dynamic date range",
+  "ar": "فترة متحركة",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The ready periods of the date range turn into two fixed dates at once, so a saved filter grows old",
+  "required": {
+   "purpose": "A period kept as a rule, such as the last 30 days or this quarter, with the dates that it gives today, and the same rule on the server",
+   "shows": [
+    "fixed",
+    "two-dates",
+    "own",
+    "error",
+    "disabled",
+    "read-only"
+   ]
+  },
+  "near": "LZ-DAT-02 keeps two fixed dates",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/dynamic-dates"
+  ],
+  "references": [
+   {
+    "system": "SAP Fiori",
+    "name": "DynamicDateRange",
+    "href": "https://ui5.github.io/webcomponents/components/DynamicDateRange/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-29",
+  "en": "Chosen filters",
+  "ar": "فلاتر يختارها المستخدم",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The filter bar shows all its filters to everybody and does not name the active ones",
+  "required": {
+   "purpose": "Filters that each person shows, hides and puts in order, conditions that include or leave out, and every active one in words with its own way out",
+   "shows": [
+    "choosing",
+    "hidden",
+    "empty",
+    "error",
+    "disabled"
+   ]
+  },
+  "near": "LZ-GRD-04 shows the same filters to everybody",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/filter-set"
+  ],
+  "references": [
+   {
+    "system": "SAP Fiori",
+    "name": "FilterItem",
+    "href": "https://ui5.github.io/webcomponents/components/",
+    "own": false
+   },
+   {
+    "system": "SAP Fiori",
+    "name": "ViewSettingsDialog",
+    "href": "https://ui5.github.io/webcomponents/components/",
+    "own": false
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-30",
+  "en": "Message center",
+  "ar": "مركز الرسائل",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Errors, warnings and notes of one page stand in different places, and only the errors lead to their fields",
+  "required": {
+   "purpose": "The errors, warnings and other messages of a page behind one button with their number, a list that leads to each field or record, and the same form for the messages of the server",
+   "shows": [
+    "open",
+    "filtered",
+    "details"
+   ]
+  },
+  "near": "LZ-FRM-04 lists only the errors of a form",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/messages"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-31",
+  "en": "Work dialog",
+  "ar": "نافذة العمل",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Longer work in a dialog hides the list that it is about",
+  "required": {
+   "purpose": "A dialog that people move by its title, resize at its corner and fill the screen with, with the pointer and with the keyboard",
+   "shows": [
+    "open",
+    "moved",
+    "resized",
+    "full",
+    "unsaved"
+   ]
+  },
+  "near": "LZ-OVL-01 has three fixed sizes and stands in the middle",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/work-dialog"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-32",
+  "en": "Combination chart",
+  "ar": "رسم مركب",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Sales with their margin, and planned beside actual, are asked of every report",
+  "required": {
+   "purpose": "Columns and lines over the same categories, a second axis with a name of its own, and a goal for each category",
+   "shows": [
+    "stacked",
+    "one-axis",
+    "below-zero",
+    "cut",
+    "reading",
+    "empty"
+   ]
+  },
+  "near": "LZ-CHT-03 shows one kind on one axis",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/business-charts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-33",
+  "en": "Marks on records",
+  "ar": "علامات السجلات",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A draft, a lock and a favorite look different on every page, because each page chooses a badge for them",
+  "required": {
+   "purpose": "The same mark for a draft, a lock with its person, unsaved changes, a flag and a favorite in every place, buttons that put a flag or a star on a record, and the states of a module defined once",
+   "shows": [
+    "quiet",
+    "failed",
+    "small",
+    "disabled",
+    "unknown"
+   ]
+  },
+  "near": "LZ-FBK-01 is a badge whose words, tone and icon each page chooses for itself",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/record-marks"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-34",
+  "en": "Waterfall chart",
+  "ar": "رسم الشلال",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Reports of sales and profit explain how one number becomes another. A table alone does not show which step matters",
+  "required": {
+   "purpose": "Steps from one value to another with totals that the chart adds up exactly, a rise and a fall told apart without color, and values below zero",
+   "shows": [
+    "below-zero",
+    "opens",
+    "empty"
+   ]
+  },
+  "near": "LZ-CHT-03 compares values that do not build on each other",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/business-charts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-35",
+  "en": "Bullet chart",
+  "ar": "رسم الأداء مقابل الهدف",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Branches and people are measured against targets. The meter shows one value and says no difference",
+  "required": {
+   "purpose": "Many values against their targets with the period before, up to three ranges, and the difference in words",
+   "shows": [
+    "below-zero",
+    "opens",
+    "empty"
+   ]
+  },
+  "near": "The meter shows one value with its limits",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/business-charts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-36",
+  "en": "Scatter and bubble chart",
+  "ar": "رسم النقاط والفقاعات",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Which products are expensive and still sell well, or which customers buy much and pay late, needs two values of one record in one picture",
+  "required": {
+   "purpose": "Records by two values with a third as their area, a shape for each group, every point read with the keyboard, and points in one place named together",
+   "shows": [
+    "reading",
+    "bubbles",
+    "together",
+    "many",
+    "opens",
+    "empty"
+   ]
+  },
+  "near": "LZ-CHT-03 shows values over categories, not two values against each other",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/business-charts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-40",
+  "en": "List of notices",
+  "ar": "قائمة الإشعارات",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "An approval or a limit of stock is decided in a second, but today the notice only leads to the page. Each module would build its own list with buttons",
+  "required": {
+   "purpose": "Notices in groups that close, the important ones first, with buttons that decide on the server without leaving the page, and a reason where one is needed",
+   "shows": [
+    "groups",
+    "closed",
+    "reason",
+    "missing",
+    "done",
+    "failed",
+    "late",
+    "empty"
+   ]
+  },
+  "near": "The list behind the bell only leads to the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/notice-list"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-41",
+  "en": "Timeline",
+  "ar": "خط زمني",
+  "category": "Beyond the 172",
+  "why": "As the activity feed",
+  "required": {
+   "purpose": "A long history that the server searches and filters by kind and period, with groups by day, month or kind, and up to 50 steps from side to side",
+   "shows": [
+    "nothing",
+    "beside",
+    "more",
+    "loading",
+    "failed",
+    "empty"
+   ]
+  },
+  "near": "The activity feed shows the newest entries only and cannot be searched",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/timeline"
+  ],
+  "references": [
+   {
+    "system": "SAP Fiori",
+    "name": "Timeline",
+    "href": "https://ui5.github.io/webcomponents/components/",
+    "own": false
+   },
+   {
+    "system": "Ant Design",
+    "name": "Timeline",
+    "href": "https://ant.design/components/timeline",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-49",
+  "en": "Figure with details",
+  "ar": "رقم يفتح تفاصيله",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A figure beside a title raises the question what it is made of",
+  "required": {
+   "purpose": "A figure in a badge that is a button and shows what stands behind it",
+   "shows": [
+    "open",
+    "tones"
+   ]
+  },
+  "near": "The badge cannot be pressed, and the button with a panel shows no tone",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/page-parts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-48",
+  "en": "Wait dialog",
+  "ar": "نافذة انتظار",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "An import or a posting must not be disturbed, and people want to see how far it is and stop it",
+  "required": {
+   "purpose": "A dialog for a long step: how far it is, or that it runs, and cancel when the page allows it",
+   "shows": [
+    "open",
+    "unknown",
+    "stopping",
+    "failed"
+   ]
+  },
+  "near": "The progress bar and the busy button leave the page in use",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/page-parts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-47",
+  "en": "Carousel",
+  "ar": "عارض عناصر",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Suggested products and short stories need little room, and pages made such a row by hand",
+  "required": {
+   "purpose": "One to four items of any kind beside each other by the room there is, moved only by the person",
+   "shows": [
+    "moved",
+    "few"
+   ]
+  },
+  "near": "The carousel for images shows one image at a time",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/page-parts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-46",
+  "en": "Amounts in one line",
+  "ar": "مبالغ بفواصل في خط واحد",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Whoever buys in several countries compares amounts with two, three or no decimals in one column",
+  "required": {
+   "purpose": "Amounts of different currencies in one column with their points in one line, plain when copied, and one sum for each currency",
+   "shows": [
+    "alone",
+    "unknown",
+    "totals"
+   ]
+  },
+  "near": "The money field writes one amount, and a column aligned amounts by their last letter",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/money"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-45",
+  "en": "Time with now",
+  "ar": "وقت مع زر الآن",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "What happens now is noted now, and logs of machines need seconds",
+  "required": {
+   "purpose": "A time typed to the minute or the second, with keys for each part and a button for the present time",
+   "shows": [
+    "minutes",
+    "wrong"
+   ]
+  },
+  "near": "The time field works in minutes and offers a list",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/work-calendar"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-44",
+  "en": "Work calendar",
+  "ar": "تقويم العمل",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Offices in Saudi Arabia plan by Hijri months, teams plan by week, and holidays have to be seen before a day is chosen",
+  "required": {
+   "purpose": "Choosing a whole week, special days with a legend, and the months of Umm al-Qura as the main ones, also in every date field",
+   "shows": [
+    "closed",
+    "in-field"
+   ]
+  },
+  "near": "The calendar chooses days in Gregorian months and shows the Hijri day beside them",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/work-calendar"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-43",
+  "en": "Color panel",
+  "ar": "لوحة الألوان",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Brand colors and parts of an editor need a color that is on no list, and people paste it in the form in which they got it",
+  "required": {
+   "purpose": "Any color by pointer, keyboard or as HEX, RGB or HSL, with opacity, colors of the theme that stay tokens, colors used before, and the contrast on a background",
+   "shows": [
+    "token",
+    "opaque",
+    "wrong",
+    "in-field"
+   ]
+  },
+  "near": "The color field takes a number or a ready color and has no field to look for one",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/color-picker"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-42",
+  "en": "Quick view",
+  "ar": "العرض السريع",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Lists are full of links to customers, products and orders. A phone number or a quick approval should not cost the place in the list",
+  "required": {
+   "purpose": "A record in short beside its link, by mouse, touch and keyboard, with related records in the same place, a way back, and actions that the server checks",
+   "shows": [
+    "open",
+    "related",
+    "loading",
+    "failed",
+    "refused"
+   ]
+  },
+  "near": "The hover card shows plain facts and nothing in it can be pressed",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/quick-view"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-39",
+  "en": "Work tree",
+  "ar": "شجرة العمل",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Categories, departments and accounts are put in order by people. Each module would write its own dragging and its own checks",
+  "required": {
+   "purpose": "A hierarchy that people change: nodes move by pointer, keyboard, touch and menu, several are chosen with the state of their branch, and thousands scroll",
+   "shows": [
+    "menu",
+    "taken",
+    "refused",
+    "load",
+    "many"
+   ]
+  },
+  "near": "The tree only opens, closes and selects one node",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/work-tree"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-38",
+  "en": "Charts for a cell",
+  "ar": "رسوم الخلية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Lists compare rows with targets and with the period before. A number alone hides it, and each module would draw its own bars",
+  "required": {
+   "purpose": "A value against its target, a change, a share and the steps of a record as high as a line of text, in React and in the grid of the framework",
+   "shows": [
+    "above",
+    "table",
+    "no-target",
+    "up",
+    "share",
+    "current",
+    "late"
+   ]
+  },
+  "near": "Only the sparkline, which has no target and is not read out",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/microcharts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-37",
+  "en": "Chart frame",
+  "ar": "إطار الرسم",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Reports need the same buttons around every chart, and a way back after going into a region or a product. Each module would build it again",
+  "required": {
+   "purpose": "One frame around every chart: the picture or its table, the whole screen with the focus coming back, and going into a value and out again",
+   "shows": [
+    "table",
+    "inside",
+    "tools",
+    "full",
+    "levels",
+    "loading"
+   ]
+  },
+  "near": "Each chart has a table below it, and only the tree map opens a group",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/chart-frame"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-50",
+  "en": "Chart choice",
+  "ar": "الاختيار من الرسم",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "People see the month that is too low and want its orders. Without this they read the chart, and then look for the same month in a filter",
+  "required": {
+   "purpose": "Values chosen in columns, lines, bars, bullets, donuts and shares by press, touch and key, one or several, kept when new values come, shown by a frame, a tick and by name, and turned into a condition for a list",
+   "shows": [
+    "chosen",
+    "parts",
+    "rows",
+    "line"
+   ]
+  },
+  "near": "LZ-ADD-37 goes into one value and back, and LZ-ADD-29 chooses in fields",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/chart-choice"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-51",
+  "en": "Visual filter bar",
+  "ar": "فلاتر كرسوم",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A field says which values there are, not how many records each has. People try one after the other until the list is short enough",
+  "required": {
+   "purpose": "Filters above a list as small bars, lines and donuts with the numbers behind each value, a switch to fields and back that keeps every filter, one question to the server for each chart and change, and fields on a phone",
+   "shows": [
+    "chosen",
+    "waiting",
+    "failed"
+   ]
+  },
+  "near": "LZ-ADD-29 has the same filters as fields only, and LZ-ADD-50 chooses in any chart",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/visual-filters"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-52",
+  "en": "Analytical page",
+  "ar": "لوحة تحليلية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "People see a figure on the dashboard, open the list and build the same filter again by hand to find out why. With one set of filters for all parts the question goes on where it began",
+  "required": {
+   "purpose": "A whole page where one set of filters rules figures, charts and the list: a press on a chart filters everything, each part loads and fails alone, every figure equals the records it leads to, and the choices stand in the address",
+   "shows": [
+    "loading",
+    "error",
+    "empty",
+    "denied",
+    "chosen"
+   ]
+  },
+  "near": "LZ-ADM-01 shows fixed figures and LZ-ADM-13 runs a report, and neither can be narrowed from its charts",
+  "build": "whole",
+  "code": [
+   "examples/Lozema.Admin/Modules/Sales/Orders/OrderAnalysisPage.tsx"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-53",
+  "en": "Chart explorer",
+  "ar": "مستكشف الرسوم",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Reports answer the questions that somebody thought of. For the others people export the records and draw charts in a sheet, often of a kind that misleads",
+  "required": {
+   "purpose": "People choose a value and one or two divisions, and the chart that suits the numbers is drawn. Kinds that would mislead are not offered and the reason is said, the choice is plain data for a saved view, and the server decides which values a person has",
+   "shows": [
+    "suited",
+    "refused",
+    "divided",
+    "instead",
+    "waiting",
+    "failed"
+   ]
+  },
+  "near": "LZ-GRD-19 gives the same sums as a table",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/chart-explorer"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-54",
+  "en": "Resource load",
+  "ar": "حمل العمل على الأشخاص",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A plan says when each task runs and not whether anybody has time for it. People find out when two tasks fall on one person in the same week",
+  "required": {
+   "purpose": "The work of each person by day, week or month against the time there is, below the Gantt chart on the same scrolling days or alone. Too much is said in words with the number of days, days off count as no time, and a task that falls wholly into a holiday is named",
+   "shows": [
+    "over",
+    "no-day",
+    "tasks",
+    "loading",
+    "empty"
+   ]
+  },
+  "near": "LZ-ADD-12 shows when tasks run and not who does them, and LZ-ADD-11 plans events by the hour",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/resource-load"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-55",
+  "en": "Date strip",
+  "ar": "شريط الأيام",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A near day is chosen again and again, for a delivery or above a list. A field needs three presses for it and a whole month takes too much room",
+  "required": {
+   "purpose": "Days in one row for one day, several or a period, as many as there is room for, with the arrow keys, special days and closed days of the calendar",
+   "shows": [
+    "closed"
+   ]
+  },
+  "near": "LZ-DAT-01 needs the place of a whole month, and a field hides the days behind a button",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/calendar-parts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-56",
+  "en": "Calendar card",
+  "ar": "بطاقة تقويم",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A dashboard shows figures and lists but not which days are busy, so people open the full calendar only to look",
+  "required": {
+   "purpose": "A month in a card for a dashboard: a mark on each day that has events with their number in words, and the events of the chosen day beside or below it. It asks for one month at a time",
+   "shows": [
+    "events",
+    "none",
+    "busy"
+   ]
+  },
+  "near": "The calendar of events is a whole page with hours, too much for a part of a dashboard",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/calendar-parts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-57",
+  "en": "Smart form",
+  "ar": "نموذج ذكي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The server knows the fields, their limits and the rights already, and the author of a React page writes all of it again",
+  "required": {
+   "purpose": "A form drawn from what the server says about it for one person: sections, names, limits and rights, with the same checks in the page and on the server, and own controls in place of single fields",
+   "shows": [
+    "errors",
+    "read-only",
+    "replaced"
+   ]
+  },
+  "near": "LZ-FRM-03 is the form that the admin framework draws, and only there",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-form"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-58",
+  "en": "Smart table",
+  "ar": "جدول ذكي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Each list page of React repeats the columns, their names, formats and filters that the server knows already, with its own code for pages, views and late answers",
+  "required": {
+   "purpose": "A whole list page from what the server says about it for one person: columns with names, formats and order, filters, saved views, choice of columns and pages, all kept in the address when wanted. A late answer is never shown",
+   "shows": [
+    "view",
+    "partial",
+    "no-results",
+    "loading",
+    "failed"
+   ]
+  },
+  "near": "The grid of the framework does this only inside the framework, and LZ-LST-01 gets everything from the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-data"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-59",
+  "en": "Smart list",
+  "ar": "قائمة ذكية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The same records are needed beside an open record or on a phone, and a second list would ask the server in its own way",
+  "required": {
+   "purpose": "The records of the smart table as a list for a narrow place: title, lines and value taken from the same description, with the same filters, order and pages",
+   "shows": [
+    "grouped",
+    "failed"
+   ]
+  },
+  "near": "An ordinary list gets its items ready made and asks the server for nothing",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-data"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-60",
+  "en": "Smart chart",
+  "ar": "رسم ذكي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "People filter a list and still cannot see how the records are spread, and a chart written by hand can show other numbers than the table",
+  "required": {
+   "purpose": "A chart of the records in a smart table. What can be counted, by what, the currency and the digits come from the server, the filters of the table count for it too, and the server refuses a question that it did not offer",
+   "shows": [
+    "table",
+    "money",
+    "time",
+    "failed"
+   ]
+  },
+  "near": "LZ-ADD-53 gets its measures, names and formats from code in the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-chart"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-61",
+  "en": "Configurable card",
+  "ar": "بطاقة قابلة للضبط",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Every module wants a place on the dashboard, and without a shared description each brings markup and scripts of its own",
+  "required": {
+   "purpose": "A card from JSON for a dashboard that others add to: a fixed set of kinds, without scripts or markup, checked before it is drawn, with a fault shown in its own card only. A module adds one in C# without a script",
+   "shows": [
+    "table",
+    "chart",
+    "calendar",
+    "timeline",
+    "empty",
+    "error"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/configurable-card"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-62",
+  "en": "AI notice",
+  "ar": "تنبيه الذكاء الاصطناعي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "People must know when a text comes from AI and where their own text goes. Each module would word it differently",
+  "required": {
+   "purpose": "What AI does on a page and where the text of a person goes, with consent that is told to the page and an answer that can be remembered",
+   "shows": [
+    "only"
+   ]
+  },
+  "near": "A callout is only read, and asks for nothing",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-63",
+  "en": "AI mark",
+  "ar": "علامة الذكاء الاصطناعي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A text made by AI looks like any other once it is saved",
+  "required": {
+   "purpose": "Says in words that a text was made by AI, and that a person has checked it since",
+   "shows": [
+    "checked"
+   ]
+  },
+  "near": "A badge has words and a tone that each page chooses for itself",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-64",
+  "en": "AI answer",
+  "ar": "إجابة الذكاء الاصطناعي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "An answer takes seconds. Without its states people press again or leave",
+  "required": {
+   "purpose": "An answer that arrives word by word, with every state, a stop, and words for screen readers at the start and at the end only",
+   "shows": [
+    "waiting",
+    "writing",
+    "done",
+    "stopped",
+    "failed"
+   ]
+  },
+  "near": "Nothing in the library shows a text while it is being written",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-65",
+  "en": "AI button",
+  "ar": "زر الذكاء الاصطناعي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A long answer must be stopped where it was started",
+  "required": {
+   "purpose": "A button that starts an answer and stops it in the same place, alone, split or with a menu, and keeps the focus",
+   "shows": [
+    "running",
+    "menu",
+    "disabled"
+   ]
+  },
+  "near": "LZ-BTN-01 waits while it is busy and cannot be stopped",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-66",
+  "en": "Quick prompts",
+  "ar": "طلبات سريعة",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Most people ask for the same few things and do not want to type them",
+  "required": {
+   "purpose": "Ready questions one press away and the rest in a menu. The page gets a name, and the server writes the sentence",
+   "shows": [
+    "running",
+    "disabled"
+   ]
+  },
+  "near": "A toolbar runs actions of the page and knows no answer that runs",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-67",
+  "en": "Guided prompt",
+  "ar": "طلب موجّه",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Many people do not know how to ask, and get a poor text",
+  "required": {
+   "purpose": "Choices that make up a question: kind, readers, length and words, checked before they are sent, given as data and not as a sentence",
+   "shows": [
+    "ready"
+   ]
+  },
+  "near": "A form saves a record; this one asks",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-68",
+  "en": "Answer versions",
+  "ar": "نسخ الإجابة",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The first wording is seldom the best, and the one before must not be lost",
+  "required": {
+   "purpose": "Before, next and once more for an answer, with a question before a changed version is lost",
+   "shows": [
+    "one",
+    "running",
+    "changed"
+   ]
+  },
+  "near": "LZ-GRD-09 goes between pages of records",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-69",
+  "en": "Writing assistant",
+  "ar": "مساعد الكتابة",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Descriptions and messages are written all day, and copying them to another tool takes data out of the company",
+  "required": {
+   "purpose": "Help beside a text field or the editor, for the whole text or the marked part. The suggestion stands below, nothing is replaced without a press, and what was typed meanwhile is kept",
+   "shows": [
+    "editor",
+    "disabled"
+   ]
+  },
+  "near": "LZ-FRM-13 and the text area only take what is typed",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai-writing"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-70",
+  "en": "AI review",
+  "ar": "مراجعة الاقتراحات",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "AI reads data out of files and is sometimes wrong. A person must decide before it is saved",
+  "required": {
+   "purpose": "A person accepts, changes or refuses each value that AI proposes, with its reason and source, before anything is saved, and the server joins the decisions with its own proposals",
+   "shows": [
+    "read-only",
+    "empty"
+   ]
+  },
+  "near": "LZ-ADD-14 compares whole records and decides nothing",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai-review"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-71",
+  "en": "Smart filters",
+  "ar": "تصفية ذكية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A page of charts follows one set of filters and has no table to bring them",
+  "required": {
+   "purpose": "Search, filters and saved views alone, from what the server says about a list for one person, so that charts and cards of a page follow one set of filters without a table",
+   "shows": [
+    "view",
+    "partial"
+   ]
+  },
+  "near": "LZ-ADD-29 gets its fields from the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-data"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-72",
+  "en": "Smart cards",
+  "ar": "بطاقات ذكية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Products, people and contracts are looked at one by one, and a page of cards would describe its fields a second time",
+  "required": {
+   "purpose": "The records of the smart table as cards: title, state and fields taken from the same description, with the same filters, order and pages",
+   "shows": [
+    "actions",
+    "no-results",
+    "loading",
+    "failed"
+   ]
+  },
+  "near": "LZ-ADD-61 is one card from JSON, and an ordinary card gets everything from the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-data"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ }
+]

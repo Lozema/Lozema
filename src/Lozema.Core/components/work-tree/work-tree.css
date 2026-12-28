@@ -1,0 +1,130 @@
+/* A hierarchy that people change, in lozema-work-tree.css. The rows look as in lozema-advanced-data.css. */
+.lz-work-tree {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lozema-space-2);
+}
+.lz-work-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lozema-space-1) var(--lozema-space-2);
+}
+.lz-work-bar:empty {
+  display: none;
+}
+.lz-work-bar > output {
+  flex: 1 1 12rem;
+  overflow-wrap: anywhere;
+}
+.lz-nodes[data-over] {
+  outline: 2px dashed var(--lozema-border-focus);
+  outline-offset: -2px;
+}
+/* The rows that are not drawn keep their place. */
+.lz-work-gap {
+  block-size: calc(var(--lz-value) * 1px);
+}
+.lz-work-scrolls {
+  max-block-size: calc(var(--lz-value) * 1px);
+}
+.lz-work-node {
+  position: relative;
+}
+/* A chosen row keeps its colors: the box says it. */
+.lz-item.lz-work-node[aria-checked="true"]:not([aria-selected="true"]) {
+  background: none;
+  color: inherit;
+}
+.lz-item.lz-work-node[aria-checked="true"]:is(:hover, :focus):not([aria-selected="true"]) {
+  background: var(--lozema-bg-menu-hover);
+}
+.lz-work-node[data-moving] {
+  outline: 1px dashed var(--lozema-border-control);
+  outline-offset: -1px;
+}
+.lz-work-node[data-over="inside"]:not([aria-disabled="true"]) {
+  outline: 2px solid var(--lozema-border-focus);
+  outline-offset: -2px;
+}
+/* The line between two rows starts where the node would stand. */
+.lz-work-node:is([data-over="before"], [data-over="after"]):not([aria-disabled="true"])::after {
+  position: absolute;
+  inset-block-end: -1px;
+  inset-inline: calc(var(--lz-value) * var(--lozema-space-5) + var(--lozema-space-6)) 0;
+  border-block-start: 2px solid var(--lozema-border-focus);
+  content: "";
+}
+.lz-work-node[data-over="before"]:not([aria-disabled="true"])::after {
+  inset-block: -1px auto;
+}
+/* The whole height of the row can be pressed. */
+.lz-work-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--lozema-target-min);
+  block-size: var(--lozema-target-min);
+  cursor: pointer;
+}
+.lz-work-box > span {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--lozema-space-4);
+  block-size: var(--lozema-space-4);
+  border: var(--lozema-line) var(--lozema-border-control);
+  border-radius: var(--lozema-radius-sm);
+  background: var(--lozema-bg-field);
+  color: var(--lozema-text-on-action);
+  font-size: var(--lozema-micro-size);
+}
+.lz-work-box:is([data-share="all"], [data-share="some"]) > span {
+  border-color: var(--lozema-action-bg);
+  background: var(--lozema-action-bg);
+}
+.lz-work-box[data-share="some"] > span::before {
+  inline-size: 50%;
+  border-block-start: 2px solid;
+  content: "";
+}
+.lz-work-some {
+  flex: none;
+  inline-size: var(--lozema-space-1-5);
+  block-size: var(--lozema-space-1-5);
+  border-radius: var(--lozema-radius-full);
+  background: var(--lozema-action-bg);
+}
+.lz-work-menu {
+  flex: none;
+}
+.lz-work-menu .lz-btn {
+  min-block-size: var(--lozema-target-min);
+  block-size: var(--lozema-target-min);
+}
+@media (hover: hover) {
+  .lz-work-node:not(:hover, :focus-within) > .lz-work-menu:not(:has([aria-expanded="true"])) {
+    opacity: 0;
+  }
+}
+.lz-work-ghost {
+  position: fixed;
+  inset: 0 auto auto 0;
+  box-sizing: border-box;
+  margin: 0;
+  background: var(--lozema-bg-surface);
+  box-shadow: var(--lozema-shadow-dialog);
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .lz-work-box > span {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+    color: Canvas;
+  }
+  .lz-work-box:is([data-share="all"], [data-share="some"]) > span,
+  .lz-work-some {
+    background: CanvasText;
+  }
+}

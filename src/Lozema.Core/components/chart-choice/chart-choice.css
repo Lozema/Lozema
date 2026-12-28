@@ -1,0 +1,86 @@
+/* Values that people choose in a chart, in lozema-chart-choice.css. What is chosen has a frame and a tick, never a color alone. */
+.lz-chart-choice {
+  display: grid;
+  gap: var(--lozema-space-3);
+  min-inline-size: 0;
+}
+/* The room of a value takes the press, also where nothing is drawn. */
+.lz-chart-room {
+  opacity: 0;
+  cursor: pointer;
+}
+.lz-chart-veil {
+  fill: var(--lozema-bg-surface);
+  opacity: 0.6;
+}
+.lz-chart-chosen {
+  fill: transparent;
+  cursor: pointer;
+  stroke: var(--lozema-text-primary);
+  stroke-width: 1.5;
+}
+/* The tick stays readable over a column. */
+.lz-chart-chosen > path {
+  paint-order: stroke;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lz-chart-aside :not(button) > svg,
+svg > .lz-chart-aside {
+  opacity: 0.5;
+}
+.lz-chart-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lozema-space-1);
+  min-block-size: var(--lozema-space-6);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lozema-text-link);
+  font: inherit;
+  text-align: start;
+  /* A long name takes another line before it runs into the number beside it. */
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+/* The room of the tick is always there, so that no name moves. */
+.lz-chart-pick[aria-pressed="false"] > svg {
+  visibility: hidden;
+}
+.lz-chart-pick[aria-pressed="true"] {
+  color: var(--lozema-text-primary);
+  font-weight: var(--lozema-weight-medium);
+}
+/* It lies over the ring, whose parts still take the press. */
+.lz-chart-choice .lz-ring > p {
+  pointer-events: none;
+}
+.lz-chart-choice :is(.lz-parts > li, .lz-ring path, .lz-shares rect) {
+  cursor: pointer;
+}
+.lz-chart-choice-list,
+.lz-chart-choice-list > ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lozema-space-1) var(--lozema-space-2);
+}
+.lz-chart-choice-list {
+  /* As high with something chosen as without, so that nothing below moves at the first press. */
+  min-block-size: calc(var(--lozema-control-height) - var(--lozema-space-1));
+  color: var(--lozema-text-secondary);
+  font-size: var(--lozema-caption-size);
+}
+.lz-chart-choice-list > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lz-chart-choice-list bdi {
+  max-inline-size: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

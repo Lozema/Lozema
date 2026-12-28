@@ -1,0 +1,158 @@
+{
+  "id": "TM-08",
+  "title": "Subtasks and dependencies",
+  "stream": 4,
+  "tasks": [
+    {
+      "id": "TM-08.1",
+      "title": "Tree of subtasks",
+      "size": "M",
+      "description": "Add, order, make a task a subtask, make it independent again.",
+      "depends": [
+        "TM-05.1"
+      ],
+      "acceptance": [
+        "Each has its own people, dates and priority",
+        "A tree of 1,000 tasks opens inside the budget"
+      ],
+      "source": [
+        "examples/Lozema.Admin/Modules/Tasks/Subtasks/"
+      ],
+      "required_tests": [
+        "tests/app/tasks-subtasks.test.ts"
+      ],
+      "states": {
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
+        "merged": "open",
+        "staging": "open",
+        "verified": "open"
+      },
+      "pull_requests": [
+        184
+      ],
+      "evidence": [
+        "Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "TM-08.2",
+      "title": "Rules for the task above",
+      "size": "M",
+      "description": "Progress from the subtasks or by hand, and what happens when somebody completes a task with open subtasks: allow, warn or refuse.",
+      "depends": [
+        "TM-08.1"
+      ],
+      "acceptance": [
+        "The rule is a setting of the project",
+        "Automation and bulk changes follow the same rule"
+      ],
+      "source": [
+        "examples/Lozema.Admin/Modules/Tasks/Subtasks/"
+      ],
+      "required_tests": [
+        "tests/dotnet/Lozema.Admin.Tests/TaskSubtaskTests.cs"
+      ],
+      "states": {
+        "designed": "done",
+        "frontend": "open",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
+        "merged": "open",
+        "staging": "open",
+        "verified": "open"
+      },
+      "pull_requests": [
+        184
+      ],
+      "evidence": [
+        "Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24"
+      ],
+      "limitations": [
+        "The page of a project does not show the rule yet, only the settings of the company"
+      ]
+    },
+    {
+      "id": "TM-08.3",
+      "title": "Checklists",
+      "size": "M",
+      "description": "Points with a person, required points, and ready lists.",
+      "depends": [
+        "TM-02.4"
+      ],
+      "acceptance": [
+        "A task with an open required point cannot be completed",
+        "A list can be saved and used again"
+      ],
+      "source": [
+        "examples/Lozema.Admin/Modules/Tasks/Checklists/"
+      ],
+      "required_tests": [
+        "tests/dotnet/Lozema.Admin.Tests/TaskChecklistTests.cs",
+        "tests/app/tasks-subtasks.test.ts"
+      ],
+      "states": {
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
+        "merged": "open",
+        "staging": "open",
+        "verified": "open"
+      },
+      "pull_requests": [
+        184
+      ],
+      "evidence": [
+        "Server: `TaskChecklistTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "TM-08.4",
+      "title": "Dependencies",
+      "size": "M",
+      "description": "Four kinds with a distance in days, before or after.",
+      "depends": [
+        "TM-02.4"
+      ],
+      "acceptance": [
+        "Every circle is refused, also when two people build it at the same time",
+        "Somebody sees that a task waits for something hidden, never its title"
+      ],
+      "source": [
+        "examples/Lozema.Admin/Modules/Tasks/Dependencies/"
+      ],
+      "required_tests": [
+        "tests/dotnet/Lozema.Admin.Tests/TaskDependencyTests.cs",
+        "tests/app/tasks-subtasks.test.ts"
+      ],
+      "states": {
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
+        "merged": "open",
+        "staging": "open",
+        "verified": "open"
+      },
+      "pull_requests": [
+        184
+      ],
+      "evidence": [
+        "Server: `TaskDependencyTests.cs`, 6 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
+      ],
+      "limitations": []
+    }
+  ]
+}

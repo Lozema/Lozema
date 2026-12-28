@@ -1,0 +1,64 @@
+/* Groups, importance and buttons of the notices behind the bell, in lozema-notice-list.css. The plain list is in shell.css. */
+.lz-notices {
+  max-inline-size: 100%;
+}
+.lz-notice-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lz-notice-group + .lz-notice-group {
+  margin-block-start: var(--lozema-space-1);
+  padding-block-start: var(--lozema-space-1);
+  border-block-start: var(--lozema-line) var(--lozema-border-default);
+}
+.lz-notice-group > h3 {
+  position: relative;
+  margin: 0;
+  font: inherit;
+}
+.lz-notice-group > h3 > .lz-btn {
+  justify-content: flex-start;
+  inline-size: 100%;
+  color: var(--lozema-text-secondary);
+}
+.lz-notice-group [aria-expanded="false"] > .lz-icon {
+  rotate: 90deg;
+}
+[dir="ltr"] .lz-notice-group [aria-expanded="false"] > .lz-icon {
+  rotate: -90deg;
+}
+.lz-notice-count {
+  margin-inline-start: auto;
+  color: var(--lozema-text-primary);
+}
+/* Under the words of the notice, behind its icon. */
+.lz-notice-act {
+  display: grid;
+  gap: var(--lozema-space-2);
+  padding-inline: calc(var(--lozema-space-3) + 1.25em + var(--lozema-space-2)) var(--lozema-space-3);
+}
+.lz-notice-act > div:last-of-type {
+  padding-block-end: var(--lozema-space-3);
+}
+.lz-notice-act > div:not(.lz-notice-reason),
+.lz-notice-reason > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lozema-space-2);
+}
+.lz-notice-reason {
+  display: grid;
+  gap: var(--lozema-space-2);
+}
+.lz-notice-act > p {
+  display: flex;
+  gap: var(--lozema-space-1);
+  align-items: baseline;
+  margin: 0;
+  padding-block-end: var(--lozema-space-3);
+  overflow-wrap: anywhere;
+}
+.lz-notice-act > p:empty {
+  position: absolute;
+}
