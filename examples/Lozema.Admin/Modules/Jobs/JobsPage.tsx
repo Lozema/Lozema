@@ -109,7 +109,7 @@ function Jobs() {
   };
   return (
     <>
-      <header className="host-record-head"><div><h1>{text('Title')}</h1><p>{text('Help')}</p></div></header>
+      <header className="host-record-head"><div><h1 className="lz-in-content">{text('Title')}</h1><p>{text('Help')}</p></div></header>
       {problem ? <Callout tone="danger" title={text('Failed')} announce actions={<Button size="sm" onClick={() => setTurn(turn + 1)}>{text('Again')}</Button>}>{problem}</Callout> : null}
       {jobs ? jobs.map(job => <JobCard key={job.Key} job={job} at={at} onRun={() => run(job)} />) : problem ? null : <Skeleton />}
       <Toasts />

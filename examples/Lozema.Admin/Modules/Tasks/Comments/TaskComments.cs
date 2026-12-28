@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Services;
 using Lozema.Admin.Notices;
+using Lozema.AspNetCore.Text;
 
 namespace Lozema.Admin.Tasks;
 

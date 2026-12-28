@@ -1,3 +1,4 @@
+using Lozema.AspNetCore.Metadata;
 using System.Data;
 using Lozema.Admin.Host.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -38,7 +39,7 @@ public sealed class OrderMoneyEndpoint : ServiceEndpoint
 /// <summary>A refund in the list for finance. Only <see cref="OrderMoney"/> writes one.</summary>
 [ConnectionKey("Default"), Module("Sales"), TableName("OrderRefunds")]
 [DisplayText("طلبات الاسترداد"), InstanceName("طلب استرداد")]
-[ReadPermission(OrderPermissions.View), ModifyPermission("?")]
+[Described(ListOnly = true, ShowsNumber = true), ReadPermission(OrderPermissions.View), ModifyPermission("?")]
 public sealed class RefundRow : Row<RefundRow.RowFields>, IIdRow
 {
     private const string Order = "jOrder";
@@ -56,7 +57,7 @@ public sealed class RefundRow : Row<RefundRow.RowFields>, IIdRow
     [DisplayText("إصدار الطلب"), MinSelectLevel(SelectLevel.List), Expression($"{Order}.[Version]")]
     public int? OrderVersion { get => fields.OrderVersion[this]; set => fields.OrderVersion[this] = value; }
 
-    [DisplayText("المبلغ"), Size(14), Scale(2), NotNull]
+    [DisplayText("المبلغ"), Size(14), Scale(2), Currency(SalesMoney.Currency), NotNull]
     public decimal? Amount { get => fields.Amount[this]; set => fields.Amount[this] = value; }
 
     [DisplayText("الحالة"), Size(10), NotNull]
@@ -159,4 +160,13 @@ public sealed class RefundEndpoint : ServiceEndpoint
 
 public interface IRefundListHandler : IListHandlerAsync<RefundRow>;
 
-public sealed class RefundListHandler(IRequestContext context) : SearchListHandler<RefundRow>(context), IRefundListHandler;
+public sealed class RefundListHandler(IRequestContext context) : SearchListHandler<RefundRow>(context), IRefundListHandler
+{
+    protected override async Task ApplyFiltersAsync(SqlQuery query, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        await base.ApplyFiltersAsync(query, cancellationToken);
+        if (OrderAccess.Sees(Permissions, Context.User, "o") is var seen && seen != OrderAccess.Everything)
+            query.Where($"""T0."OrderId" IN (SELECT o."OrderId" FROM "Orders" o WHERE {seen})""");
+    }
+}

@@ -543,7 +543,7 @@ public sealed class TaskTests(AdminServer server)
     [Fact]
     public async Task A_record_is_linked_only_by_people_who_may_see_it()
     {
-        using var mona = await PersonAsync([.. Employee, OrderPermissions.View]);
+        using var mona = await PersonAsync([.. Employee, OrderPermissions.All]);
         using var omar = await PersonAsync(Employee);
         var order = await server.Database.ReadAsync<int>("""INSERT INTO "Orders" ("CustomerName", "OrderDate", "Payment", "Total", "InsertDate", "InsertUserId") VALUES ('عميل سري', now(), 'card', 0, now(), 0) RETURNING "OrderId" """);
         var type = OrderRow.Fields.RowIdentifier;
@@ -638,42 +638,6 @@ public sealed class TaskTests(AdminServer server)
         await WriteAsync($"""UPDATE "Users" SET "IsActive" = 0 WHERE "UserId" = {mona.UserId}""");
         using var again = new UnitOfWork(connection);
         Assert.Equal("AccessDenied", Assert.Throws<Serenity.Services.ValidationError>(() => desk.Create(again, actors.Of(connection, mona.UserId), new TaskRow { Title = "x" })).ErrorCode);
-    }
-
-    [Theory]
-    [InlineData("<p>a</p>", "<p>a</p>")]
-    [InlineData("<h1>a</h1><p style=\"color:red\" class=\"x\" id=\"y\" dir=\"rtl\">b</p>", "a<p dir=\"rtl\">b</p>")]
-    [InlineData("<a href=\"javascript:alert(1)\">x</a>", "<a rel=\"noopener noreferrer nofollow\" target=\"_blank\">x</a>")]
-    [InlineData("<a href=\"JaVa&#x09;Script:alert(1)\">x</a>", "<a rel=\"noopener noreferrer nofollow\" target=\"_blank\">x</a>")]
-    [InlineData("<a href=\"https://example.com/\" onmouseover=\"x()\" target=\"_top\">x</a>", "<a href=\"https://example.com/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\">x</a>")]
-    [InlineData("<div><script>a()</script><style>b{}</style>نص</div>", "نص")]
-    [InlineData("<script>&lt;img src=x onerror=a()&gt;</script>x<noscript><p title=\"</noscript><img src=x onerror=a()>\"></p></noscript>", "x\"&gt;<p></p>")]
-    [InlineData("<img src=x onerror=alert(1)><svg><script>x</script></svg><iframe src=//x></iframe>", null)]
-    [InlineData("<p><br></p>", null)]
-    [InlineData("<ol start=\"3\" type=\"a\"><li>x</li></ol>", "<ol start=\"3\" type=\"a\"><li>x</li></ol>")]
-    [InlineData("<table><tbody><tr><td colspan=\"2\" href=\"x\">x</td></tr></tbody></table>", "<table><tbody><tr><td colspan=\"2\">x</td></tr></tbody></table>")]
-    public void Formatted_text_keeps_only_what_the_editor_writes(string html, string? clean) => Assert.Equal(clean, RichText.Clean(html));
-
-    [Fact]
-    public void The_cleaner_and_the_editor_allow_the_same()
-    {
-        Assert.Equal("أول ثان", RichText.TextOf("<p>أول</p><p>ثان</p>"));
-        var source = File.ReadAllText(Path.Combine(Root(), "src/Lozema.React/rich-text/allowed.ts"));
-        var list = source[source.IndexOf("allowedHtml", StringComparison.Ordinal)..];
-        foreach (var (tag, attributes) in RichText.Allowed)
-        {
-            Assert.Matches($@"\b{tag}\b", list);
-            foreach (var attribute in attributes)
-                Assert.Contains(attribute, list, StringComparison.Ordinal);
-        }
-    }
-
-    private static string Root()
-    {
-        var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(folder.FullName, "Lozema.slnx")))
-            folder = folder.Parent!;
-        return folder.FullName;
     }
 
     private static string[] Of(params string[] words) => words;

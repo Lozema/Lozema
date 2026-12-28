@@ -1,22 +1,19 @@
 /** @jsxImportSource react */
 /* The page inside the frame of the playground: one example and nothing else. It has a document of its own, so that the width, the theme and
    the direction are real ones, and what opens over the page stays in the frame. Everything it shows comes from its address. */
-import { directionOf, type Language } from '@lozema/core';
+import { directionOf } from '@lozema/core';
 import { LozemaProvider, Toasts } from '@lozema/react';
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
-import { act } from './act';
 import { wordsFor } from './content';
 import { dates } from './dates';
 import { sampleOf } from './example-of';
 import { force, firstControl } from './forced';
 import type { PartData } from './page-data';
 import type { Example } from './samples';
-import { changesOf, valuesOf } from './shown';
+import { changesOf, errorText, valuesOf } from './shown';
 import { hear, inWords, plainOf, post, type Action, type ToFrame } from './messages';
 import { read, startOf, settingsNow } from './trial';
 import { Try } from './tried';
-
-export const errorText = (language: Language) => (language === 'ar' ? 'هذه القيمة مستخدمة في سجل آخر' : 'Another record has this value');
 
 /* Only tokens, and never an address: a value cannot load anything. */
 const showTokens = (values: Readonly<Record<string, string>>) => {
@@ -81,7 +78,9 @@ export function Stage({ data, example: Drawn }: { data: PartData; example: Examp
   useEffect(() => {
     if (!shown?.act || !place.current) return undefined;
     const stop = new AbortController();
-    void act(shown.act, stop.signal);
+    const steps = shown.act;
+    /* Few visits play a state, so the hand that does it comes when it is asked for. */
+    void import('./act').then(({ act }) => (stop.signal.aborted ? undefined : act(steps, stop.signal)));
     return () => stop.abort();
   }, [shown]);
   useLayoutEffect(() => {

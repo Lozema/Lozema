@@ -19,6 +19,62 @@ const member = (address, start) => {
 const ORDERS = 'Modules/Sales/Orders/OrderEndpoint.cs';
 const inOrders = (...starts) => `// examples/Lozema.Admin/${ORDERS}\n${starts.map(start => member(ORDERS, start)).join('\n\n')}\n`;
 
+/* A tree that is too large for the page. The page of categories reads all of its own. */
+const LARGE_TREE = `/* A very large tree: each branch is asked for when it opens. The page also loads @lozema/bridge/list-tree.css. */
+import { loadTree, type TreeAnswer } from '@lozema/bridge/list-tree';
+import { EntityGrid, serviceCall, type ServiceResponse } from '@serenity-is/corelib';
+
+interface Account { Id: number; ParentId?: number; Name: string; HasBelow: boolean; Version: number }
+const call = <Answer extends object>(method: string, request: object, onError?: (answer: ServiceResponse) => void) =>
+  serviceCall<Answer>({ service: \`Finance/Account/\${method}\`, request, blockUI: false, onError: answer => { onError?.(answer); return true; } });
+
+export class AccountsGrid extends EntityGrid<Account> {
+  protected override usePager() { return false; }
+  protected override afterInit() {
+    super.afterInit();
+    const tree = loadTree<Account>(this, {
+      ask: request => call<TreeAnswer<Account>>('List', request),
+      toggle: 'Name', isOrdered: true,
+      parentOf: account => account.ParentId, hasMore: account => account.HasBelow, nameOf: account => account.Name,
+      onMove: async ({ row, parent, after, before }) => {
+        let reason = '';
+        const request = { EntityId: row.Id, Entity: { ParentId: parent?.Id ?? null, Version: row.Version }, Place: { After: after?.Id, Before: before?.Id } };
+        try {
+          await call('Update', request, answer => { reason = answer?.Error?.Message ?? ''; });
+        } catch {
+          return reason;
+        }
+        return (await call<{ Entity: Account }>('Retrieve', { EntityId: row.Id })).Entity;
+      },
+    });
+    /* tree.find('…') searches on the server, and tree.menuOf(account) gives the entries for the menu of a row. */
+  }
+}
+`;
+const LARGE_TREE_SERVER = `// A very large tree. The endpoint takes TreeListRequest and TreeSaveRequest<AccountRow>.
+using Lozema.Bridge.Trees;
+
+public sealed class AccountRow : Row<AccountRow.RowFields>, ITreeRow, IConcurrencyVersionRow
+{
+    // Id, ParentId, Name, Place (BIGINT) and Version …
+    [Expression("EXISTS (SELECT 1 FROM [Accounts] c WHERE c.[ParentId] = T0.[Id])")]
+    public bool? HasBelow { get => fields.HasBelow[this]; set => fields.HasBelow[this] = value; }
+
+    Field ITreeRow.ParentIdField => fields.ParentId;
+    Field ITreeRow.PlaceField => fields.Place;
+}
+
+public sealed class AccountListHandler(IRequestContext context) : TreeListHandler<AccountRow>(context);
+
+/// <summary>Refuses a circle, a parent that is gone and a seventh level, and tells the second of two people who move the same account.</summary>
+public sealed class AccountSaveHandler(IRequestContext context) : TreeSaveHandler<AccountRow>(context)
+{
+    protected override int MostLevels => 6;
+}
+
+// A handler that has another base already calls TreeRows.KeepBranch and TreeRows.ProblemAt, as the categories do:
+`;
+
 const wordsIn = lang => (ar, en) => (lang === 'ar' ? ar : en);
 const classOf = (t, more = '') => `import { ListGrid } from '@lozema/bridge/list-grid';
 
@@ -38,18 +94,33 @@ export class OrdersGrid extends ListGrid<Order, Filters, { filters: Filters }> {
       { field: 'customer', name: '${t('العميل', 'Customer')}', width: 230, sortable: true },
       { field: 'status', name: '${t('الحالة', 'Status')}', width: 130, sortable: true },
       { field: 'total', name: '${t('الإجمالي', 'Total')}', width: 150, sortable: true },
+      /* Columns side by side with the same headerGroups: [{ name }] have one title over them. */
     ]);
   }${more}
 }
 `;
 const local = t => `
-/* Data that the page has already: no service is asked, and the browser sorts. */
+/* All rows in the page: they are searched and sorted there. At the top of the file: import { holdRows, type Held } from '@lozema/bridge/list-local'; */
 export class LocalOrdersGrid extends OrdersGrid {
+  declare held: Held<Order>;
   protected override usePager() { return false; }
-  protected override getViewOptions() { return { ...super.getViewOptions(), url: '', localSort: true }; }
+  protected override afterInit() {
+    super.afterInit();
+    this.held = holdRows<Order>(this, {
+      text: ({ code, customer }) => \`\${code} \${customer}\`,
+      fits: ({ status }) => !this.options.filters.status || status === this.options.filters.status,
+    });
+  }
+  override filterBy(filters: Filters) {
+    this.options.filters = filters;
+    this.held.show(filters.q);
+  }
 }
+/* The service answers once, with all rows. */
 const grid = new LocalOrdersGrid({ element: '#orders', filters: { q: '', status: null } });
-grid.view.setItems([{ id: 1, code: 'LZ-1', customer: '${t('منى الحربي', 'Mona Alharbi')}', status: '${t('جديد', 'New')}', total: 250 }], true);
+grid.filterBy({ q: '${t('منى', 'Mona')}', status: null });
+/* Or without a service, with the empty address url: '' in getViewOptions(). */
+grid.held.give([{ id: 1, code: 'LZ-1', customer: '${t('منى الحربي', 'Mona Alharbi')}', status: '${t('جديد', 'New')}', total: 250 }]);
 `;
 
 /** A list of the framework as a React component. `more` stands where the list was made, `states` and `above` belong to what React draws above it. */
@@ -124,11 +195,11 @@ ${local(wordsIn(lang))}
 `,
     react: lang => {
       const t = wordsIn(lang);
-      return `import { arrangeColumns, arrangedColumns, cardsOf, widenColumn } from '@lozema/bridge/list-parts';
+      return `import { arrangeColumns, arrangedColumns, cardsOf, readInOrder, tellProblem, widenColumn } from '@lozema/bridge/list-parts';
 import type { ListGrid } from '@lozema/bridge/list-grid';
 import { FilterBar } from '@lozema/react';
 import { ColumnChooser, ViewSwitch } from '@lozema/react/grid-panels';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 /* The page also loads the styles: lozema-grid-panels.css */
 
 interface Filters { q: string }
@@ -139,13 +210,15 @@ export const Example = ({ list }: { list: ListGrid<object, Filters, { filters: F
   const [columns, setColumns] = useState(() => arrangedColumns(list));
   const [hasCards, setCards] = useState(false);
   const cards = useRef<ReturnType<typeof cardsOf>>(null);
+  /* Failures above the rows, and an order that screen readers can follow. */
+  useEffect(() => { tellProblem(list); readInOrder(list); }, [list]);
   const search = (q: string) => { setFilters({ q }); list.filterBy({ q }); };
   const drawn = () => { setColumns(arrangedColumns(list)); cards.current?.draw(); };
   return (
     <FilterBar search={filters.q} placeholder="${t('رقم الطلب أو العميل', 'Order or customer')}" count={0} onSearch={search} onClear={() => search('')} tools={
       <>
         <ColumnChooser columns={columns} iconOnly canPin={!hasCards}
-          onChange={next => { arrangeColumns(list, next.map(one => ({ ...one, isPinned: Boolean(one.isPinned) }))); drawn(); }}
+          onChange={next => { arrangeColumns(list, next); drawn(); }}
           onUsual={() => { list.usualColumns(); drawn(); }}
           onWidth={hasCards ? undefined : (id, step) => widenColumn(list, id, step)} />
         <ViewSwitch value={hasCards ? 'cards' : 'table'} onChange={view => {
@@ -203,27 +276,42 @@ export const chooseRows = (list: OrdersGrid, tell: (count: number, onPage: numbe
     serenity: lang => {
       const t = wordsIn(lang);
       return `import { reachTotals } from '@lozema/bridge/list-keys';
-import { showTotals, withTotals } from '@lozema/bridge/list-parts';
+import { ratio, showSummaries, withSummaries } from '@lozema/bridge/list-summaries';
 import { serviceCall, type ServiceResponse } from '@serenity-is/corelib';
 import type { OrdersGrid } from './OrdersGrid';
 
-/* The options of the list have showFooterRow: true. */
+const two = (value: number | string) => Number(value).toFixed(2);
+
+/* The options of the list have ...SUMMARY_ROW. For sums alone there is showTotals in '@lozema/bridge/list-parts'. */
 export const addTotals = (list: OrdersGrid) => {
-  showTotals(list, {
-    label: '${t('إجمالي كل النتائج', 'Total of all results')}',
-    columns: { total: sum => sum.toFixed(2) },
-    /* Without read, the rows of the page are added up. Then the label says so. */
+  showSummaries(list, {
+    label: '${t('كل النتائج', 'All results')}',
+    choose: column => \`${t('الرقم أسفل', 'Number below')} \${column}\`,
+    /* The first one stands there until the person chooses another. */
+    columns: {
+      total: {
+        sum: { name: '${t('المجموع', 'Sum')}', of: 'sum', format: two },
+        average: { name: '${t('المتوسط', 'Average')}', of: 'average', format: two },
+        largest: { name: '${t('الأكبر', 'Largest')}', of: 'max', format: two },
+        /* An own formula, from any columns. */
+        perProduct: { name: '${t('لكل منتج', 'Per product')}', of: get => ratio(get('sum', 'total'), get('sum', 'lines')), format: two },
+      },
+    },
+    /* Kept with the arrangement of the columns. */
+    chosen: list.wantedSummaries,
+    onChoose: chosen => list.keepSummaries(chosen),
+    /* Without read, the rows of the page are counted. Then the label says so. */
     read: async () => {
-      const { Total } = await serviceCall<ServiceResponse & { Total: number }>({ service: 'Sales/Order/Sum', request: list.exportRequest() });
-      return { total: Total };
+      const { Total, Average, Largest, Lines } = await serviceCall<ServiceResponse & Record<'Total' | 'Average' | 'Largest' | 'Lines', number>>({ service: 'Sales/Order/Sum', request: list.exportRequest() });
+      return { total: { sum: Total, average: Average, max: Largest }, lines: { sum: Lines } };
     },
   });
   /* When the arrows go from cell to cell, they go on to the totals. */
   reachTotals(list);
-  /* The total of each group, in its own line. */
+  /* The numbers of each group, in its own line. */
   list.groupBy([{
     field: 'status',
-    title: (value, rows) => withTotals(\`\${value} (\${rows.length})\`, rows, [{ name: '${t('الإجمالي', 'Total')}', of: order => order.total }]),
+    title: (value, rows) => withSummaries(\`\${value} (\${rows.length})\`, rows, [{ name: '${t('المتوسط', 'Average')}', of: 'average', field: 'total', format: two }]),
   }]);
 };
 `;
@@ -336,22 +424,12 @@ ${whole('Modules/Sales/Products/writePrices.ts')}`;
     react: () => inReact({
       row: 'interface Category { id: number; parent?: number; name: string }',
       type: 'EntityGrid<Category>',
-      imports: `import { adaptTree } from '@lozema/bridge/rows';
-import { TreeGridMixin } from '@serenity-is/corelib';`,
-      more: `    new TreeGridMixin<Category>({ grid: list, getParentId: category => category.parent, toggleField: 'name', initialCollapse: () => false });
-    adaptTree(list);`,
+      imports: `import { holdTree } from '@lozema/bridge/list-local';`,
+      more: `    /* The answer has show(search), openAll() and closeAll(). */
+    holdTree<Category>(list, { parentOf: category => category.parent, toggle: 'name', text: category => category.name });`,
     }).replaceAll('OrdersGrid', 'CategoriesGrid'),
-    serenity: () => `import { adaptTree } from '@lozema/bridge/rows';
-import { TreeGridMixin, type EntityGrid } from '@serenity-is/corelib';
-
-interface Category { id: number; parent?: number; name: string }
-
-/* In afterInit() of the list. */
-export const makeTree = (list: EntityGrid<Category>) => {
-  new TreeGridMixin<Category>({ grid: list, getParentId: category => category.parent, toggleField: 'name', initialCollapse: () => false });
-  adaptTree(list);
-};
-`,
+    serenity: () => `${LARGE_TREE}\n${whole('Modules/Sales/Categories/CategoriesPage.tsx')}`,
+    csharp: () => `${LARGE_TREE_SERVER}\n${whole('Modules/Sales/Categories/CategoryEndpoint.cs')}`,
   },
   ExportDialog: { csharp: () => `// examples/Lozema.Admin/Modules/Sales/Orders/OrderEndpoint.cs\n${['Task<FileContentResult> Export(', 'ExportColumns(', 'List<ExportColumn<OrderRow>> Columns('].map(start => member(ORDERS, start)).join('\n\n')}\n` },
 };

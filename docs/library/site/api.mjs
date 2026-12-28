@@ -9,7 +9,9 @@ const fromHtml = new Set(['disabled', 'readOnly', 'maxLength', 'placeholder']);
 /** What the playground can offer for a property: a switch, a list of values, a field, or nothing. */
 const kindOf = (project, checker, type, text, node) => {
   const found = checker.getNonNullableType(type);
-  const all = found.isUnionType() ? found.getTypes() : [found];
+  const every = found.isUnionType() ? found.getTypes() : [found];
+  /* An icon can also be a drawing. The playground offers those with a name. */
+  const all = /\b(AnyIcon|IconName)\b/.test(text) ? every.filter(one => one.isStringLiteralType()) : every;
   if (all.every(one => one.isBooleanLiteralType()) || text === 'boolean') return { kind: 'boolean' };
   if (all.every(one => one.isStringLiteralType() || one.isNumberLiteralType())) {
     /* In the order of the source, which goes from the usual one to the others. */
@@ -22,7 +24,7 @@ const kindOf = (project, checker, type, text, node) => {
   return { kind: found.getCallSignatures().length > 0 ? 'event' : 'other' };
 };
 
-const plain = text => text.replace(/\bReact\.(?=\w)/g, '').replace(/\s*\|\s*undefined\b/g, '').replace(/^\((.*)\)$/, (all, inner) => (/^[^()]*(\([^()]*\)[^()]*)*$/.test(inner) && !inner.startsWith(')') ? inner : all));
+const plain = text => text.replace(/\bReact\.(?=\w)/g, '').replace(/\bNoInfer<(\w+)>/g, '$1').replace(/\s*\|\s*undefined\b/g, '').replace(/^\((.*)\)$/, (all, inner) => (/^[^()]*(\([^()]*\)[^()]*)*$/.test(inner) && !inner.startsWith(')') ? inner : all));
 
 /** The words that TypeScript wrote for a type, or those of the source when they are shorter to read. */
 const wordsOf = (checker, type, node) => {
@@ -114,10 +116,11 @@ export const openTypes = root => {
     };
     look(sourceFile);
     if (!tag) return null;
-    const attributes = tag.attributes.properties.map(one => ({ name: one.name.getText(sourceFile), from: one.getStart(sourceFile), to: one.end, ...literal(one.initializer) }));
+    /* `{...form.props}` has no name of its own and stays as it is. */
+    const attributes = tag.attributes.properties.filter(one => one.kind !== SyntaxKind.JsxSpreadAttribute).map(one => ({ name: one.name.getText(sourceFile), from: one.getStart(sourceFile), to: one.end, ...literal(one.initializer) }));
     const words = tag.kind === SyntaxKind.JsxOpeningElement && tag.parent.children.length === 1 && tag.parent.children[0].kind === SyntaxKind.JsxText ? tag.parent.children[0] : null;
     const hasContent = tag.kind === SyntaxKind.JsxOpeningElement;
-    return { end: attributes.at(-1)?.to ?? tag.tagName.end, attributes, ...(hasContent ? { children: words ? { from: words.pos, to: words.end, value: words.text } : { bound: true } } : {}) };
+    return { end: tag.attributes.properties.at(-1)?.end ?? tag.tagName.end, attributes, ...(hasContent ? { children: words ? { from: words.pos, to: words.end, value: words.text } : { bound: true } } : {}) };
   };
 
   /** Every attribute of `<name>` in a piece of code as it is written there. */

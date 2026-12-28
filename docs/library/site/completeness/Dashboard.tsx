@@ -1,9 +1,11 @@
 /** @jsxImportSource react */
 /* How complete the library is: the eighteen measures, and every entry with what it still lacks. */
 import { formatNumber, type Language } from '@lozema/core';
-import { Badge, Field, LozemaProvider, PageHeader, ProgressBar, SegmentedControl, Select, TextInput, type Tone } from '@lozema/react';
+import { Badge, Field, LozemaProvider, PageHeader, ProgressBar, SegmentedControl, Select, TextInput } from '@lozema/react';
 import { useState } from 'react';
-import type { Class, EntryState, Measure, NotApplicable, Unseen } from './measure.mjs';
+import { Additions } from './Additions';
+import { classes } from './classes';
+import type { EntryState, Measure, NotApplicable, Unseen } from './measure.mjs';
 
 export interface CoverageData {
   /** The commit that was measured, and the numbers of the audit at the start. */
@@ -12,17 +14,11 @@ export interface CoverageData {
   entries: EntryState[];
   /** Left out of the measure of the framework, each with its reason. */
   notApplicable: NotApplicable[];
+  /** The second inventory, measured apart. */
+  additions: { measures: Measure[]; entries: EntryState[] };
   unseen: (Unseen & { why: [ar: string, en: string] | null })[];
 }
 
-const classes: Record<Class, [ar: string, en: string, tone: Tone]> = {
-  full: ['مبني ومعروض', 'Built and shown', 'success'],
-  part: ['مبني جزئيًا', 'Partly built', 'warning'],
-  undocumented: ['مبني بلا صفحة', 'Built, without a page', 'warning'],
-  missing: ['غير موجود', 'Not built', 'danger'],
-  other: ['مختلف عن قصد', 'Different on purpose', 'info'],
-  owner: ['ينتظر قرار المالك', 'Waits for the owner', 'info'],
-};
 const categories: Record<string, string> = { Foundations: 'الأساسات', 'Shell and navigation': 'إطار التطبيق والتنقل', 'Buttons and actions': 'الأزرار والإجراءات', Inputs: 'حقول الإدخال', Selection: 'الاختيار', 'Date and time': 'التاريخ والوقت', Forms: 'النماذج', 'Data grid': 'جدول البيانات', 'Lists and records': 'القوائم والسجلات', 'Feedback and status': 'التنبيه والحالة', Overlays: 'النوافذ والطبقات', 'Charts and figures': 'الرسوم والأرقام', 'Admin patterns': 'أنماط صفحات الإدارة' };
 const severities: Record<string, [ar: string, en: string]> = { high: ['مهم', 'High'], medium: ['متوسط', 'Medium'], low: ['بسيط', 'Low'], owner: ['قرار المالك', 'Owner'] };
 
@@ -63,6 +59,7 @@ export function Dashboard({ data, language }: { data: CoverageData; language: La
           })}
         </ul>
       </section>
+      <Additions data={data.additions} language={language} />
       {data.notApplicable.length ? (
         <section className="lib-part" aria-labelledby="not-applicable">
           <h2 id="not-applicable">{t('عناصر لا يقابلها شيء في إطار الإدارة', 'Entries without a counterpart in the administration framework')}</h2>

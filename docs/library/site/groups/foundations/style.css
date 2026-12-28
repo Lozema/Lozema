@@ -1,4 +1,4 @@
-@import '../../../../../src/Lozema.Core/components/layout/layout.css';
+@import '../../../../../src/Lozema.Core/components/layout/columns.css';
 
 /* The examples of the foundations. What they show comes from tokens; only its place is set here. */
 .fnd-steps, .fnd-levels { display: grid; gap: var(--lozema-space-3); margin: 0; padding: 0; list-style: none; }

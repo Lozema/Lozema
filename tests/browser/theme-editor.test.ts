@@ -33,6 +33,11 @@ const open = async (language: 'ar' | 'en' = 'en', width = 1300): Promise<Page> =
   await page.locator('.te-side summary').first().waitFor();
   return page;
 };
+/** For the tests that need a theme without any weak pair to begin with. The default theme has a listed one, the yellow of its charts. */
+const startFromTeal = async (page: Page) => {
+  await page.getByLabel('Start from').selectOption('haly');
+  await page.locator('.te-scope[data-lz-theme="haly"]').waitFor({ state: 'attached' });
+};
 const token = (page: Page, name: string) => page.locator(`[data-token="${name}"] input[type="text"]`);
 const openGroups = (page: Page) => page.locator('.te-side details').evaluateAll(all => { for (const one of all) (one as HTMLDetailsElement).open = true; });
 const download = async (page: Page, name: string): Promise<string> => {
@@ -56,8 +61,23 @@ group('theme editor', () => {
     await page.close();
   });
 
+  test('its preview draws every component of both inventories, the 57 added ones too', async () => {
+    const { pages } = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/library/dist/site/pages.json'), 'utf8')) as { pages: { name: string; ids: string[]; frame: boolean; framework: boolean }[] };
+    const wanted = pages.filter(one => !one.frame && !one.framework);
+    expect(new Set(wanted.flatMap(one => one.ids.filter(id => id.startsWith('LZ-ADD-')))).size).toBe(71);
+    const page = await open();
+    const preview = page.frameLocator('.te-screen iframe').first();
+    await preview.locator('[data-sample="Button"] button').first().waitFor();
+    /* The large ones come after the others. */
+    await expect.poll(() => preview.locator('[data-sample]').count()).toBe(wanted.length);
+    const drawn = await preview.locator('[data-sample]').evaluateAll(all => all.filter(one => one.getBoundingClientRect().height > one.querySelector('h2')!.getBoundingClientRect().height + 40).map(one => (one as HTMLElement).dataset.sample));
+    expect(drawn.toSorted()).toEqual(wanted.map(one => one.name).toSorted());
+    await page.close();
+  });
+
   test('a color that is too weak is named beside its field, in the count and in the table, and undo repairs it', async () => {
     const page = await open();
+    await startFromTeal(page);
     await openGroups(page);
     await page.locator('.te-result', { hasText: 'All colors are easy to read.' }).waitFor();
     await token(page, 'text-primary').fill('#cccccc');
@@ -143,7 +163,7 @@ group('theme editor', () => {
     expect(await token(page, 'accent').inputValue()).toBe('#aa0055');
     await page.getByRole('button', { name: 'Undo all changes' }).click();
     await page.getByRole('button', { name: 'Undo the color of accent' }).waitFor({ state: 'detached' });
-    expect(await token(page, 'accent').inputValue()).toBe('#138296');
+    expect(await token(page, 'accent').inputValue()).toBe('#0071dc');
     await page.close();
   });
 });
@@ -261,7 +281,7 @@ group('theme editor, all values', () => {
     await back.click();
     expect([await size(page, 'body-size').inputValue(), await token(page, 'accent').inputValue()]).toEqual(['0.875rem', '#aa0055']);
     await back.click();
-    expect(await token(page, 'accent').inputValue()).toBe('#138296');
+    expect(await token(page, 'accent').inputValue()).toBe('#0071dc');
     await forward.click();
     await page.getByRole('button', { name: 'Duplicate' }).click();
     await page.getByRole('button', { name: 'Rename' }).click();
@@ -315,6 +335,7 @@ group('theme editor, all values', () => {
 
   test('the checks name text that is too small, steps out of order and a thin focus ring', async () => {
     const page = await open();
+    await startFromTeal(page);
     await openGroups(page);
     const says = async () => (await page.locator('.te-checks li').evaluateAll(all => all.filter(one => !one.textContent.startsWith('Good')).map(one => (one as HTMLElement).dataset['check'])));
     await page.getByRole('tab', { name: 'Checks' }).click();
@@ -342,6 +363,7 @@ group('theme editor, all values', () => {
 
   test('a color that is hard to read gets a suggestion that is easy everywhere', async () => {
     const page = await open();
+    await startFromTeal(page);
     await openGroups(page);
     await token(page, 'text-link').fill('#7fd3df');
     await page.locator('.te-result', { hasText: 'Pairs that are hard to read' }).waitFor();
@@ -378,6 +400,23 @@ group('theme editor, all values', () => {
     await page.close();
   });
 
+  test('the preview follows the width of the window without an error', async ({ expect: here }) => {
+    const page = await open('en', 1100);
+    /* Only WebKit passes this kind of error on as a fault of the page, so the page is asked itself. */
+    await page.evaluate(() => { const told: string[] = []; Object.assign(window, { told }); window.addEventListener('error', event => told.push(event.message)); });
+    const place = page.locator('.te-screen > div');
+    const width = async () => (await place.boundingBox())!.width;
+    for (const wide of [1200, 700, 360, 1300]) {
+      const before = await width();
+      await page.setViewportSize({ width: wide, height: 900 });
+      await here.poll(width).not.toBe(before);
+      /* A page of 1280 by 800 pixels, drawn as large as its place. */
+      await here.poll(async () => Math.abs((await place.boundingBox())!.height - await width() * 0.625)).toBeLessThan(4);
+    }
+    expect(await page.evaluate(() => (window as unknown as { told: string[] }).told)).toEqual([]);
+    await page.close();
+  });
+
   test('before and after stand side by side, also beside another theme', async ({ expect: here }) => {
     const page = await open();
     await openGroups(page);
@@ -403,6 +442,26 @@ group('theme editor, all values', () => {
 
 /* One after the other: the accessibility check keeps the machine busy, and beside each other they took a minute in Safari. */
 describe('theme editor, alone', () => {
+  /* Safari moved the keyboard into the frame when an example there asked for the focus, though `inert` refused it. What was typed at that moment was lost. */
+  test('the preview does not take the keyboard while it draws', async () => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
+    await page.addInitScript(() => {
+      if (window === top) return;
+      const taken: string[] = [];
+      Object.assign(window, { taken });
+      window.addEventListener('focus', event => taken.push(event.target === window ? 'the frame' : (event.target as Element).nodeName), true);
+    });
+    await page.goto(`${server.url}/en/theme-editor.html`);
+    await openGroups(page);
+    await size(page, 'body-size').focus();
+    const frame = page.frameLocator('.te-screen iframe').first();
+    /* The large examples come last. */
+    await frame.locator('.te-samples:not([inert]) [data-sample="FileManager"]').waitFor();
+    expect(await frame.locator('html').evaluate(() => (window as unknown as { taken: string[] }).taken)).toEqual([]);
+    await size(page, 'body-size').evaluate(one => { if (document.activeElement !== one) throw new Error('The field lost the focus.'); });
+    await page.close();
+  });
+
   test('the pages in the frame wear the draft, and really work', async () => {
     const page = await open();
     await openGroups(page);
@@ -457,7 +516,7 @@ describe('theme editor, alone', () => {
     }
     await page.close();
     expect(problems).toEqual([]);
-  }, 60_000);
+  });
 });
 
 test('every place of a pair has a name in Arabic', () => {

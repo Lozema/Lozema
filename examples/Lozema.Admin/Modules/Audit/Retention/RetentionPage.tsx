@@ -8,12 +8,11 @@ import { ask, inPage, momentText, pageData, reader, Refusal, say, zone } from '.
 import { usePasswordAgain } from '../../Shared/passwordAgain.tsx';
 import { NEW_HOLD, scopeOf, toRequest, type Hold, type HoldForm, type Retention } from './holds.ts';
 
-const { Types: types, Choices: choices } = pageData<{ Types: Record<string, string>; Choices: number[] }>();
+const { Types: types, Choices: choices, Longest: longest } = pageData<{ Types: Record<string, string>; Choices: number[]; Longest: Record<'Reason' | 'RecordId', number> }>();
 const text = (key: string, ...values: string[]) => stringFormat(say(`Site.Retention.${key}`), ...values);
 const title = (field: string) => say(`Db.Audit.AuditHold.${field}`);
 const number = (value: number) => formatNumber(value, reader);
 const yearsText = (years: number) => (years === 1 ? text('OneYear') : years === 2 ? text('TwoYears') : text('Years', number(years)));
-const LONGEST = 500;
 
 interface Person { UserId: number; Username: string }
 /** Sends a change and shows the state that the server answers with. It fails with a `Refusal`. */
@@ -70,10 +69,10 @@ function PlacePanel({ people, change, onClose }: { people: readonly Person[]; ch
       footer={<Button variant="main" busy={isBusy} onClick={save}>{text('PlaceNow')}</Button>}>
       <div className="host-fields">
         <ErrorSummary errors={errors} attempt={attempt} />
-        <Field id="hold-Reason" label={text('Reason')} required error={errorOf('Reason')}><TextArea maxLength={LONGEST} value={form.reason} onChange={reason => set({ reason })} /></Field>
+        <Field id="hold-Reason" label={text('Reason')} required error={errorOf('Reason')}><TextArea maxLength={longest.Reason} value={form.reason} onChange={reason => set({ reason })} /></Field>
         <p>{text('ScopeHelp')}</p>
         <Field id="hold-RecordType" label={title('RecordType')} error={errorOf('RecordType')}><Select items={Object.entries(types).map(([value, name]) => ({ value, text: name }))} value={form.type} placeholder={text('AnyType')} onChange={type => set({ type })} /></Field>
-        <Field id="hold-RecordId" label={title('RecordId')} error={errorOf('RecordId')}><TextInput dir="ltr" maxLength={50} value={form.record} onChange={record => set({ record })} /></Field>
+        <Field id="hold-RecordId" label={title('RecordId')} error={errorOf('RecordId')}><TextInput dir="ltr" maxLength={longest.RecordId} value={form.record} onChange={record => set({ record })} /></Field>
         <Field id="hold-UserId" label={title('UserId')} hint={text('PersonHint')}><Select items={people.map(person => ({ value: String(person.UserId), text: person.Username }))} value={form.person} placeholder={text('AnyPerson')} onChange={person => set({ person })} /></Field>
         <Field id="hold-FromTime" label={say('Site.Audit.From')}><DatePicker value={form.from} max={form.to ?? undefined} onChange={(from, problem) => { if (!problem) set({ from }); }} /></Field>
         <Field id="hold-ToTime" label={say('Site.Audit.To')} error={errorOf('ToTime')}><DatePicker value={form.to} min={form.from ?? undefined} onChange={(to, problem) => { if (!problem) set({ to }); }} /></Field>
@@ -102,7 +101,7 @@ function ReleaseDialog({ hold, change, onClose }: { hold: Hold; change: Change; 
       footer={<><Button variant="main" type="submit" busy={isBusy}>{text('Release')}</Button><Button onClick={onClose}>{text('Cancel')}</Button></>}>
       <p><strong><bdi>{hold.Reason}</bdi></strong></p>
       <p>{text('ReleaseHelp')}</p>
-      <Field label={text('Reason')} required error={problem}><TextArea maxLength={LONGEST} value={reason} onChange={setReason} /></Field>
+      <Field label={text('Reason')} required error={problem}><TextArea maxLength={longest.Reason} value={reason} onChange={setReason} /></Field>
     </Dialog>
   );
 }

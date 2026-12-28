@@ -1,15 +1,16 @@
 /** @jsxImportSource react */
 import { formatMoney, formatNumber } from '@lozema/core';
 import { Badge } from '@lozema/react';
-import { resolveUrl, serviceCall, stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
+import { resolveUrl, stringFormat, type ListResponse } from '@serenity-is/corelib';
 import type { Column, GridOptions, ItemMetadata } from '@serenity-is/sleekgrid';
 import { ListGrid, type ListLayout } from '@lozema/bridge/list-grid';
 import type { OpenRows } from '@lozema/bridge/list-parts';
-import { drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
-import { CURRENCY, toRequest, TONES, type Filters, type Order, type PageData } from './orders.ts';
+import { drawn, groupTitle, momentText, reader, say } from '../../Shared/page.tsx';
+import { toRequest, type Filters } from './orderList.ts';
+import { CURRENCY, type Order, type PageData } from './orders.ts';
 
 interface Options {
-  page: Pick<PageData, 'Statuses' | 'Payments'>;
+  page: Pick<PageData, 'Statuses' | 'Payments' | 'Tones'>;
   filters: Filters;
   layout?: ListLayout;
   /** A press on a number. A press that asks for a new tab still opens the page of the order. */
@@ -37,7 +38,7 @@ export class OrdersGrid extends ListGrid<Order, Filters, Options> {
   protected override getIdProperty() { return 'OrderId'; }
   protected override getService() { return 'Sales/Order'; }
   protected override getInitialTitle(): string { return say('Site.Orders.Title'); }
-  protected override toRequest(filters: Filters) { return toRequest(filters, zone); }
+  protected override toRequest(filters: Filters) { return toRequest(filters); }
   protected override usualSort() { return ['OrderId desc']; }
 
   /** The number is that of the loaded orders, because the group can go on on the next page. */
@@ -61,24 +62,23 @@ export class OrdersGrid extends ListGrid<Order, Filters, Options> {
       { field: 'OrderId', name: title('OrderId'), width: 150, minWidth: this.isNarrow ? 110 : 148, format: ({ item }) => item ? this.numberOf(item) : '' },
       { field: 'CustomerName', name: title('CustomerName'), width: 230, minWidth: 160, format: ({ item }) => drawn(<bdi>{item?.CustomerName}</bdi>) },
       { field: 'OrderDate', name: title('OrderDate'), width: 170, minWidth: 150, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.OrderDate)}</span>) : '' },
-      { field: 'Status', name: title('Status'), width: 135, minWidth: 115, format: ({ item }) => item ? drawn(<Badge tone={TONES[item.Status]}>{this.options.page.Statuses[item.Status] ?? item.Status}</Badge>) : '' },
+      { field: 'Status', name: title('Status'), width: 135, minWidth: 115, format: ({ item }) => item ? drawn(<Badge tone={this.options.page.Tones.Statuses[item.Status]}>{this.options.page.Statuses[item.Status] ?? item.Status}</Badge>) : '' },
       { field: 'LineCount', name: title('LineCount'), width: 145, minWidth: 135, format: ({ item }) => drawn(<span className="lz-num">{formatNumber(item?.LineCount ?? 0, reader)}</span>) },
       { field: 'Total', name: title('Total'), width: 160, minWidth: 115, format: ({ item }) => item ? drawn(money(item.Total)) : '' },
     ];
     return this.fit((this.isNarrow ? columns.filter(({ field }) => NARROW.includes(field!)) : columns).map(column => ({ ...column, sortable: true })));
   }
 
-  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), showFooterRow: true }; }
+  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), showFooterRow: true, footerRowHeight: 48 }; }
 
   protected override afterInit() {
     super.afterInit();
-    void import('@lozema/bridge/list-parts').then(({ openRows, showTotals, withTotals }) => {
+    /* What all orders of the list come to, not only those of this page. */
+    void import('./orderTotals.tsx').then(({ showOrderTotals }) => {
+      this.sumAgain = showOrderTotals(this, () => this.toRequest(this.options.filters));
+    });
+    void import('@lozema/bridge/list-parts').then(({ openRows, withTotals }) => {
       this.withTotals = withTotals;
-      /* What all orders of the list come to, not only those of this page. */
-      this.sumAgain = showTotals(this, {
-        label: say('Site.Orders.AllResults'), columns: { Total: sum => drawn(money(sum)) },
-        read: async () => ({ Total: (await serviceCall<ServiceResponse & { Total: number }>({ service: 'Sales/Order/Sum', request: this.toRequest(this.options.filters), errorMode: 'none' })).Total }),
-      });
       this.lines = openRows<Order>(this, {
         name: order => String(order.OrderId),
         label: order => stringFormat(say('Site.Orders.ShowLines'), order.OrderId),

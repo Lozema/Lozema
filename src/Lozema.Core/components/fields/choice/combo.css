@@ -14,7 +14,7 @@ select.lz-input option {
   select:not([multiple]):not([size]) {
     --at: calc(100% - 0.75rem);
 
-    padding-inline: 0.65rem 1.75rem;
+    padding-inline: var(--lozema-field-pad) 1.75rem;
     background-image: linear-gradient(45deg, transparent 50%, currentcolor 0), linear-gradient(-45deg, transparent 50%, currentcolor 0);
     background-position: calc(var(--at) - 4px) 50%, var(--at) 50%;
     background-size: 4px 4px;
@@ -100,6 +100,11 @@ select.lz-input option {
   padding: var(--lozema-space-2) var(--lozema-space-3);
   color: var(--lozema-text-muted);
 }
+/* The name of a group is its label too, so it is written once and read once. */
+.lz-pop-list [role="group"]::before {
+  display: block;
+  content: attr(aria-label);
+}
 .lz-option {
   color: var(--lozema-text-field);
   scroll-margin-block: var(--lozema-space-1);
@@ -117,5 +122,5 @@ select.lz-input option {
 .lz-option mark {
   background: none;
   color: inherit;
-  font-weight: 700;
+  font-weight: var(--lozema-body-strong-weight);
 }

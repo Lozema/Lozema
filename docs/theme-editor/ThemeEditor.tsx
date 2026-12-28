@@ -14,7 +14,7 @@ import { paletteFrom, suggestionFor } from './palette';
 import { Preview, type Worn } from './Preview';
 import { ColorRow, SizeRow, type Change, type Words } from './rows';
 import { sizeOf, sizes, variantsOf, type SizeGroup } from './sizes';
-import { bases, colorGroups, colorOf, cssOf, isTitle, jsonOf, keyOf, lockedThemes, madeOf, nameProblem, partsOf, sizesOf, valueOf, writtenIn, type ColorGroup, type Draft } from './theme';
+import { bases, colorGroups, colorOf, cssOf, isTitle, jsonOf, keyOf, lockedThemes, madeOf, nameProblem, partsOf, sizesOf, unused, valueOf, writtenIn, type ColorGroup, type Draft } from './theme';
 
 const dates = { now: '2026-12-22T12:00:00Z', timeZone: 'Asia/Riyadh' };
 
@@ -72,10 +72,10 @@ const lookOf = (place: HTMLElement, draft: Draft): Look => {
   return look;
 };
 /** The color tokens of all themes: a file may be based on any of them. */
-const allColors = (place: HTMLElement): ReadonlySet<string> => new Set(bases.flatMap(base => {
+const allColors = (place: HTMLElement): ReadonlySet<string> => new Set([...unused, ...bases.flatMap(base => {
   wear(place, { base, changes: {} });
   return Object.values(colorGroups(place, base)).flat();
-}));
+})]);
 
 function Editor({ t, language, scope }: { t: Words; language: 'ar' | 'en'; scope: HTMLElement }) {
   const [colors] = useState(() => allColors(scope));
@@ -112,7 +112,7 @@ function Editor({ t, language, scope }: { t: Words; language: 'ar' | 'en'; scope
   const written = useMemo(() => writtenIn(draft.base), [draft.base]);
   const start = useMemo(() => sizesOf(draft.base), [draft.base]);
   const { follows, followers } = useMemo(() => {
-    const isOffered = (name: string) => colors.has(name) || sizeOf.has(name);
+    const isOffered = (name: string) => (colors.has(name) && !unused.includes(name)) || sizeOf.has(name);
     const up = new Map<string, string>();
     const down = new Map<string, string[]>();
     for (const [key, value] of written) {

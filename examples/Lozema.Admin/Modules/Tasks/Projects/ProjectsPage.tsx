@@ -3,6 +3,7 @@ import { Button, Callout, EmptyState, Field, FilterBar, SegmentedControl, Select
 import type { ListResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { PageActions } from '../../Shared/PageActions.tsx';
 import { ask, inPage, zone } from '../../Shared/page.tsx';
 import { openingOf, type Shown } from '../../Shared/views.ts';
 import { may } from '../client.ts';
@@ -30,7 +31,7 @@ const valuesIn = ({ address, sort }: Shown) => {
 };
 /* Somebody who chose a view for the beginning finds it when the address says nothing else. */
 if (!location.search && words.Views) {
-  const { view, ...shown } = openingOf('', words.Views);
+  const { view, ...shown } = await openingOf('', words.Views);
   if (view) history.replaceState(null, '', `?${new URLSearchParams(Object.entries({ ...valuesIn(shown), view: String(view) }).filter(([name, value]) => value !== START[name as keyof typeof START]))}`);
 }
 
@@ -95,7 +96,7 @@ function Projects() {
   return (
     <>
       <div className="task-tools">
-        <div className="project-tools">{add}{mayGroup ? <Button onClick={() => setOpened('folders')}>{text('Folders')}</Button> : null}</div>
+        <PageActions>{add}</PageActions><div className="project-tools">{mayGroup ? <Button onClick={() => setOpened('folders')}>{text('Folders')}</Button> : null}</div>
         <div className="project-tools"><SegmentedControl label={text('Look')} value={look === 'cards' ? 'cards' : 'list'} onChange={value => set({ look: value })} items={[{ value: 'list', text: text('AsList') }, { value: 'cards', text: text('AsCards') }]} />
         {words.Views ? <Suspense><ViewsMenu list="projects" data={words.Views} view={view} shown={{ address: addressIn(values), sort: sort === START.sort ? [] : [sort] }} tidy={address => addressIn(valuesIn({ address, sort: [] }))}
           onView={(id, next) => change({ ...(next ? valuesIn(next) : {}), view: id === null ? '' : String(id) })} /></Suspense> : null}</div>

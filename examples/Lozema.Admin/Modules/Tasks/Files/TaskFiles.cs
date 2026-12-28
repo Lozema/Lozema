@@ -58,6 +58,19 @@ public sealed partial class TaskFiles(TaskDesk desk, TaskEvents events, AuditLog
     /// <summary>Which files of a task that the actor sees are open to them.</summary>
     private static string Sees(TaskActor actor, string alias) => $"""({TaskComments.Sees(actor, alias)} AND (NOT {alias}."IsDraft" OR {alias}."InsertUserId" = {actor.UserId}))""";
 
+    /// <summary>
+    /// Whether an address shows a picture of this task to everybody who sees the task, so that its description may hold it. A file of an internal
+    /// note, or one that is not sent yet, would be an empty place for most readers.
+    /// </summary>
+    internal static bool IsPictureOf(IDbConnection connection, int taskId, string address) =>
+        PictureAddress().Match(address) is { Success: true } match && int.TryParse(match.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var fileId)
+        && connection.Query<int>("""
+            SELECT 1 FROM "TaskFiles" WHERE "FileId" = @fileId AND "TaskId" = @taskId AND "RemovedDate" IS NULL AND NOT "IsDraft" AND NOT "IsInternal" AND "ContentType" LIKE 'image/%'
+            """, new { fileId, taskId }).Any();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^/tasks/files/([0-9]+)/view\z")]
+    private static partial System.Text.RegularExpressions.Regex PictureAddress();
+
     /// <summary>The number of files of a task, for a list of tasks.</summary>
     /// <param name="task">An expression with the key of the task.</param>
     internal static string CountOf(TaskActor actor, string task) =>

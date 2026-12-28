@@ -3,6 +3,7 @@ import { Badge, Button, Callout, CloseButton, ConfirmDialog, Dialog, EmptyState,
 import { resolveUrl, type ServiceResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { PageActions } from '../../Shared/PageActions.tsx';
 import { ask, inPage, momentText } from '../../Shared/page.tsx';
 import { number } from '../parts.tsx';
 import { comma, RUN_TONES, text, type Names, type Rule, type Rules, type Run } from './rules.ts';
@@ -69,7 +70,7 @@ function RulesPage() {
     <>
       {problem ? <Callout tone="danger" title={text('NotLoaded')} announce>{problem}</Callout> : null}
       {rules.length ? <>
-        <div>{add}</div>
+        <PageActions>{add}</PageActions>
         <ul className="task-list task-rules">{rules.map(rule => {
           const items: MenuEntry[] = [
             ...(rule.MayEdit ? [{ text: text('Edit'), icon: 'edit' as const, onSelect: () => setOpen(String(rule.RuleId)) }] : []),

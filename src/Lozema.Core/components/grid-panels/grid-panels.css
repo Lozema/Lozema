@@ -37,7 +37,7 @@
   align-items: center;
   gap: var(--lozema-space-2) var(--lozema-space-3);
   padding: var(--lozema-space-2) var(--lozema-space-3);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-raised);
 }
@@ -83,22 +83,22 @@
 /* A list as cards, in place of its table. */
 .lz-row-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   align-content: start;
   gap: var(--lozema-space-3);
   margin: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   padding: var(--lozema-space-3);
   overflow-y: auto;
   list-style: none;
 }
 .lz-row-cards > li {
   display: grid;
-  gap: var(--lozema-space-2);
   align-content: start;
+  gap: var(--lozema-space-2);
   content-visibility: auto;
   contain-intrinsic-size: auto 11rem;
   padding: var(--lozema-space-3);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
 }
@@ -118,21 +118,32 @@
   overflow-wrap: anywhere;
 }
 .lz-row-cards > li > div:first-child > :not(input) {
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .lz-row-cards > li > div:first-child > :first-child:not(input),
 .lz-row-cards input + div {
   flex: 1;
 }
-/* A card shows its record, and what opens below a row of the table has no place in it. */
-.lz-row-cards .lz-detail-toggle {
-  display: none;
+/* The details of a row stand at the end of its card, as wide as it. */
+.lz-row-cards .lz-detail {
+  display: block;
+  position: static;
+  inline-size: auto;
+  margin: 0;
+  border-radius: var(--lozema-radius-sm);
 }
 .lz-row-cards a {
   text-decoration: none;
 }
 .lz-row-cards-group {
   grid-column: 1 / -1;
+}
+/* The framework gives every element a transition of 1ms for people who ask for less motion. A card out of sight can miss its end,
+   and then keeps the colors of the theme before. The rows of the table have the same rule in the bridge. */
+@media (prefers-reduced-motion: reduce) {
+  .lz-row-cards * {
+    transition-property: none;
+  }
 }
 /* The list could not be loaded. */
 .lz-grid-problem {

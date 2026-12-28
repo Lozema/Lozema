@@ -1,0 +1,16 @@
+export const usage = {
+  ChartExplorer: {
+    when: ['لأسئلة لا يعرفها أحد مسبقًا: يجرب القارئ قياسًا وتقسيمًا بعد آخر حتى يجد ما يفسر الرقم.', 'For questions that nobody knows beforehand: people try one value and one division after another until they find what explains the number.'],
+    not: ['للأسئلة المعروفة رسم ثابت أوضح: `ColumnChart` أو `LineChart`. ولمن يحتاج إلى الأرقام في صفوف وأعمدة ضع `PivotTable`.', 'For known questions a fixed chart is clearer: `ColumnChart` or `LineChart`. For people who need the numbers in rows and columns there is `PivotTable`.'],
+    keys: [['Tab', 'بين الاختيارات الأربعة، ثم أزرار الإطار والرسم.', 'Through the four choices, then the buttons of the frame and the chart.'], ['ArrowUp ArrowDown', 'يغيّر الاختيار في القائمة المركّز عليها.', 'Changes the choice in the list that has the focus.'], ['ArrowLeft ArrowRight', 'في الرسم ينقل القراءة إلى القيمة المجاورة.', 'In the chart it reads the next value.']],
+    reader: ['يُعلَن اسم الرسم الجديد حين تصل أرقامه، وتُقرأ الأشكال غير المتاحة مع أسبابها، ولكل رسم جدول بأرقامه.', 'The name of the new chart is announced when its numbers come. The kinds that are not offered are read with their reasons, and every chart has a table of its numbers.'],
+    arabic: ['تبدأ الأعمدة والزمن من اليمين، وتبقى المبالغ مقروءة من اليسار إلى اليمين.', 'In Arabic columns and time start at the right, and amounts still read from left to right.'],
+    anatomy: [['fields', 'القيمة، وحسب ماذا، وتقسيم ثانٍ، وشكل الرسم.', 'The value, by what, a second division, and the kind of chart.'], ['frame', 'الرسم أو جدوله، على الصفحة أو على الشاشة كلها.', 'The chart or its table, in the page or on the whole screen.'], ['refused', 'الأشكال غير المتاحة وسبب كل منها.', 'The kinds that are not offered, each with its reason.']],
+    responsive: ['على الهاتف الاختيارات تحت بعضها، والرسم بعرض الشاشة.', 'On a phone the choices stand below each other, and the chart is as wide as the screen.'],
+    performance: ['سؤال واحد للخادم مع كل تغيير في القيمة أو التقسيم، ولا سؤال عند تغيير الشكل. ويُحمَّل كود الرسوم حين تلزم.', 'One question to the server for each change of the value or a division, and none when the kind changes. The code of the charts is loaded when it is needed.'],
+    right: [['اجعل الخادم يضع قائمة القياسات من صلاحيات الشخص، ويرفض ما ليس فيها.', 'Let the server make the list of measures from the rights of the person, and refuse what is not in it.'], ['ضع `adds: false` للمتوسطات والنسب، فلا تُعرض كأجزاء من كل.', 'Set `adds: false` for averages and rates, so that they are never shown as parts of a whole.'], ['أرسل كل يوم أو شهر في الفترة، حتى ما لا طلبات فيه، وإلا وصل الخط بين يومين متباعدين.', 'Send every day or month of the period, also those without orders, or a line joins two days that are far apart.']],
+    wrong: [['لا تضع عشرات القياسات في القائمة. ابدأ بما يسأل عنه الناس فعلًا.', 'Do not put dozens of measures into the list. Begin with what people really ask for.']],
+    limits: [['قياس واحد وتقسيمان على الأكثر.', 'One measure and two divisions at most.'], ['من الأسماء يظهر أكبر ثلاثين، ويُذكر كم اسمًا تُرك.', 'Of names the largest thirty are shown, and how many were left out is said.']],
+    near: 'PivotTable ChartFrame ColumnChart SavedViews',
+  },
+};

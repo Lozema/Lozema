@@ -65,11 +65,11 @@ describe.each([['ar', undefined], ['en', PHONE]] as const)('%s', (lang, device) 
     await call(page, 'Inventory/Stock/Receive', { RequestId: crypto.randomUUID(), ProductId: product, WarehouseId: warehouse, Quantity: 10 });
     order = (await call<{ OrderId: number }>(page, 'Sales/Order/SaveDraft', { RequestId: crypto.randomUUID(), CustomerName: 'عميل الاسترداد', CustomerLanguage: lang, Payment: 'transfer', Lines: [{ ProductId: product, Quantity: 4 }] })).OrderId;
     await page.goto(`/orders/${order}/edit`);
-    await page.locator('#Discount').fill('500');
+    await page.locator('#order-Discount').fill('500');
     await press(page, w.saveDraft);
-    await expect.poll(() => page.locator('[role=alert] a[href="#Discount"], .lz-errors a[href="#Discount"]').count()).toBe(1);
-    await page.locator('#Discount').fill('40');
-    await page.locator('#Shipping').fill('23');
+    await expect.poll(() => page.locator('[role=alert] a[href="#order-Discount"], .lz-errors a[href="#order-Discount"]').count()).toBe(1);
+    await page.locator('#order-Discount').fill('40');
+    await page.locator('#order-Shipping').fill('23');
     /* 400 less 40 is 360, with 54 of tax and 23 of shipping. */
     await expect.poll(() => page.locator('.host-facts dd').last().innerText()).toMatch(/437\.00/);
     expect(await problems(page)).toEqual([]);

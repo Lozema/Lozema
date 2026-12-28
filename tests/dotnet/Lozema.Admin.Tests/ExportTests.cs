@@ -58,7 +58,7 @@ public sealed class ExportTests(AdminServer server)
     {
         using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
         // Somebody who does nothing else: other tests export at the same time as the administrator.
-        using var reader = await server.WithRightsAsync("export-reader", ProductPermissions.View, OrderPermissions.View, AuditPermissions.Read);
+        using var reader = await server.WithRightsAsync("export-reader", ProductPermissions.View, OrderPermissions.All, AuditPermissions.Read);
         var before = await server.Database.ReadAsync<long>("""SELECT coalesce(max("AuditEntryId"), 0)::bigint FROM "AuditEntries" """);
         foreach (var service in new[] { "Sales/Product", "Sales/Order", "Audit/AuditEntry" })
         {

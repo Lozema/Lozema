@@ -10,7 +10,7 @@
     var files = $"{address}/files/{Model.Module.Version}/";
 }
 <!DOCTYPE html>
-<html lang="@culture.Name" dir="@LozemaCultures.Direction(culture)" data-lz-theme="@look.ShownTheme" data-grid-density="@look.GridDensity" data-in-frame>
+<html lang="@culture.Name" dir="@LozemaCultures.Direction(culture)" data-lz-theme="@look.ShownTheme" data-grid-density="@look.GridDensity" data-digits="@(culture.Name == LozemaCultures.Arabic ? look.Digits : Lozema.Admin.Settings.Appearance.LatinDigits)" data-in-frame>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,8 @@
   <script type="module" src="~/host/modules.js" asp-append-version="true"></script>
 </head>
 <body class="host-framed">
-  <div class="host-record" data-module="@address" data-title="@Model.Reply?.Title" data-scripts="@string.Join(' ', (Model.Reply?.Scripts ?? []).Select(script => files + script))" data-failed="@AddOnTexts.Failed.ToString(Texts)">
+  @* Inactive until modules.js has started: a link would lead the frame itself away, to a page that it may not show. *@
+  <div inert class="host-record" data-module="@address" data-title="@Model.Reply?.Title" data-scripts="@string.Join(' ', (Model.Reply?.Scripts ?? []).Select(script => files + script))" data-failed="@AddOnTexts.Failed.ToString(Texts)">
     @if (Model.Problem is not null)
     {
       <partial name="~/Modules/Administration/Account/_Message.cshtml" model='new AccountMessage("danger", Model.Problem)' />

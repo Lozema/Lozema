@@ -11,6 +11,7 @@ public static class AccessTexts
     public static readonly LocalText UnknownRight = "إحدى الصلاحيات غير معروفة.";
     public static readonly LocalText NoSuchPerson = "المستخدم غير موجود.";
     public static readonly LocalText NoSuchRole = "الدور غير موجود.";
+    public static readonly LocalText NoSuchWarehouse = "المستودع غير موجود.";
     public static readonly LocalText InvalidRoleKey = "يبدأ المفتاح بحرف لاتيني صغير، ويحتوي على حروف لاتينية صغيرة وأرقام وشرطات فقط.";
     public static readonly LocalText InvalidUsername = "يبدأ اسم المستخدم بحرف لاتيني، ويحتوي على حروف لاتينية وأرقام والرموز . - _ @ فقط.";
     public static readonly LocalText UsernameTaken = "اسم المستخدم مستخدم من قبل.";
@@ -47,12 +48,13 @@ public static class PeopleTexts
     public static readonly LocalText OwnAccount = "هذا حسابك. لا يمكنك تغيير أدوارك أو صلاحياتك أو كلمة مرورك أو حالة حسابك من هنا.";
     public static readonly LocalText OwnRights = "صلاحيات خاصة";
     public static readonly LocalText OwnRightsHelp = "تضاف إلى صلاحيات الأدوار أو تمنعها عن هذا المستخدم.";
+    public static readonly LocalText Warehouses = "المستودعات";
+    public static readonly LocalText WarehousesHint = "تحدد الطلبات التي يراها من له صلاحية «عرض طلبات مستودعاته».";
     public static readonly LocalText FromRoles = "حسب الأدوار";
     public static readonly LocalText Given = "ممنوحة";
     public static readonly LocalText Refused = "ممنوعة";
     public static readonly LocalText Rights = "الصلاحيات";
     public static readonly LocalText AllRights = "لهذا الدور كل الصلاحيات، ولا يمكن تغييرها.";
-    public static readonly LocalText KeyHint = "لا يتغير بعد الحفظ، مثل sales-team.";
     public static readonly LocalText Save = "حفظ";
     public static readonly LocalText Saved = "حُفظت التغييرات.";
     public static readonly LocalText DeleteRole = "حذف الدور";
@@ -90,10 +92,7 @@ public static class PeopleTexts
     public static readonly LocalText IsTurnedOff = "عُطّل حساب {0}.";
     public static readonly LocalText IsTurnedOn = "فُعّل حساب {0}.";
     public static readonly LocalText Actions = "إجراءات";
-    public static readonly LocalText NameNeeded = "أدخل الاسم.";
-    public static readonly LocalText UsernameNeeded = "أدخل اسم المستخدم.";
     public static readonly LocalText PasswordNeeded = "أدخل كلمة مرور أولى.";
-    public static readonly LocalText KeyNeeded = "أدخل المفتاح.";
     public static readonly LocalText AskPassword = "تأكيد كلمة المرور";
     public static readonly LocalText AskPasswordHelp = "أدخل كلمة مرورك مرة أخرى قبل تغيير المستخدمين أو الأدوار أو الصلاحيات.";
     public static readonly LocalText Password = "كلمة المرور";

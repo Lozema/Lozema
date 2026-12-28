@@ -11,6 +11,8 @@ public sealed class DashboardPageModel
 {
     public required IReadOnlyDictionary<string, string> OrderStatuses { get; init; }
     public required IReadOnlyDictionary<string, string> StockStates { get; init; }
+    /// <summary>What the values mean, by the name of their list here.</summary>
+    public required IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Tones { get; init; }
     public required IReadOnlyDictionary<string, string> AuditActions { get; init; }
     public required IReadOnlyDictionary<string, string> RecordTypes { get; init; }
     /// <summary>For the tasks. Named as in TaskPageModel, because the parts of the tasks read it there.</summary>
@@ -32,6 +34,7 @@ public sealed class DashboardPage(ITextLocalizer texts, DashboardBoards boards, 
         {
             OrderStatuses = EnumNames.Of(typeof(OrderStatus), texts),
             StockStates = EnumNames.Of(typeof(StockStates), texts),
+            Tones = new Dictionary<string, IReadOnlyDictionary<string, string>> { [nameof(DashboardPageModel.OrderStatuses)] = EnumNames.TonesOf(typeof(OrderStatus)), [nameof(DashboardPageModel.StockStates)] = EnumNames.TonesOf(typeof(StockStates)) },
             AuditActions = found.Actions,
             RecordTypes = found.Types.ToDictionary(type => type.Key, type => type.Value.Name),
             Priorities = EnumNames.Of(typeof(TaskPriority), texts),

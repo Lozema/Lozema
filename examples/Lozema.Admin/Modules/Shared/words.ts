@@ -1,5 +1,6 @@
 import { readQuery, writeQuery, type GridField } from '@lozema/react/grid-tools';
-import type { Asked } from './conditions.ts';
+import { toCriteria } from '@lozema/bridge/lists';
+import type { Asked, ListField } from './conditions.ts';
 
 /** The same columns, named by their keys and not in the language of a reader. */
 export const withoutLanguage = (fields: readonly GridField[]): GridField[] =>
@@ -11,16 +12,21 @@ export function inWordsOf(target: readonly GridField[], typed: string, fields: r
   return query.problems.length || !query.filters.length ? typed : writeQuery(query, target);
 }
 
+const HERE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+/** Conditions that were read, with what they mean for the server. This and the reader itself come with the tools, so a list that nobody searches does not load them. */
+export const withCriteria = ({ text, filters }: Pick<Asked, 'text' | 'filters'>, fields: readonly ListField[], zone = HERE): Asked =>
+  ({ text, filters, criteria: toCriteria(filters, Object.fromEntries(fields.map(({ id, stored }) => [id, stored])), zone) });
+
 /** An address may hold a condition that nobody can read. Then the whole of it is searched for, so that the list never shows more than was asked. */
-export function askedFor(q: string, fields: readonly GridField[]): Asked {
+export function askedFor(q: string, fields: readonly ListField[], zone?: string): Asked {
   const { problems, text, filters } = readQuery(q, fields);
-  return problems.length ? { text: q.trim(), filters: [] } : { text, filters };
+  return problems.length ? { text: q.trim(), filters: [] } : withCriteria({ text, filters }, fields, zone);
 }
 
 /** What stands in the search field and what it means. A saved view names the columns by their keys, and the reader sees their names. */
-export function readTyped(typed: string, fields: readonly GridField[]): { q: string; asked: Asked } {
+export function readTyped(typed: string, fields: readonly ListField[], zone?: string): { q: string; asked: Asked } {
   const q = inWordsOf(fields, typed, fields);
-  return { q, asked: askedFor(q, fields) };
+  return { q, asked: askedFor(q, fields, zone) };
 }
 
 /** An address as a view keeps it: a shared view is read in both languages. */

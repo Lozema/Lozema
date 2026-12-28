@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import type { Browser, Page } from 'playwright';
 import { launch } from './browser.mjs';
+import { watchRequests } from './quiet';
 import { serve } from './serve.mjs';
 import { ROOT } from './source-files.mjs';
 
@@ -20,27 +21,31 @@ export const openStage = async () => {
   const addressOf = (name: string, language: Language, theme: string, values: Values) =>
     `${server.url}/${language}/stage/${name}.html#${new URLSearchParams({ language, theme, ...Object.fromEntries(Object.entries(values).map(([key, value]) => [`p.${key}`, JSON.stringify(value)])) })}`;
   return {
-    /** A new page with the example. `faults` collects what the console and the network report. */
+    /** A new page with the example. `faults` collects what the console and the network report, `quiet` waits until nothing is on its way. */
     open: async (name: string, language: Language, { theme = 'haly', width = 1300, height = 900, values = {} }: { theme?: string; width?: number; height?: number; values?: Values } = {}) => {
       const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
       const faults: string[] = [];
       page.on('pageerror', error => faults.push(error.message));
       page.on('console', message => { if (message.type() === 'error') faults.push(message.text()); });
       page.on('response', response => { if (response.status() >= 400 && !response.url().endsWith('/favicon.ico')) faults.push(`${response.url()} is missing`); });
+      const quiet = watchRequests(page);
       await page.goto(addressOf(name, language, theme, values));
       await page.locator('.site-stage > *').first().waitFor({ state: 'attached' });
-      return { page, faults };
+      /* The example listens to keys in effects, and these run after its first drawing. A key pressed before that goes nowhere. */
+      await page.evaluate(() => new Promise<void>(done => { requestAnimationFrame(() => requestAnimationFrame(() => done())); }));
+      return { page, faults, quiet };
     },
     /** Another theme, state or language in the same page. */
     change: (page: Page, name: string, language: Language, theme: string, values: Values = {}) => page.evaluate(address => {
       location.hash = new URL(address).hash;
       const drawn = () => new Promise<void>(done => { requestAnimationFrame(() => requestAnimationFrame(() => done())); });
       /* The admin framework fades every element to its new color, for a moment also with reduced motion. When the color of a parent
-         has arrived, the fade of what inherits it can start, so this looks again until nothing moves. */
-      const settled = async (): Promise<void> => {
+         has arrived, the fade of what inherits it can start, so this looks again until nothing moves twice in a row. On a slow machine Safari's engine
+         begins the second fade a little after the end of the first. */
+      const settled = async (still = 0): Promise<void> => {
         await drawn();
         const moving = document.getAnimations().filter(one => one.playState === 'running' && one.effect?.getComputedTiming().endTime !== Infinity);
-        if (!moving.length) return undefined;
+        if (!moving.length) return still ? undefined : settled(1);
         await Promise.allSettled(moving.map(one => one.finished));
         return settled();
       };
@@ -57,10 +62,10 @@ export const openStage = async () => {
 export const checkAccess = async (page: Page, whole = true): Promise<string[]> => {
   if (!(await page.evaluate(() => 'axe' in globalThis))) await page.addScriptTag({ content: axe });
   return page.evaluate(async isPage => {
-    const { run } = (globalThis as unknown as { axe: { run(where: object, options: object): Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe;
+    const { run } = (globalThis as unknown as { axe: { run(where: object, options: object): Promise<{ violations: { id: string; nodes: { target: string[]; any: { data?: { fgColor?: string; bgColor?: string } }[] }[] }[] }> } }).axe;
     /* No rule here reads style sheets. To load them ahead, axe asks for the imports of a sheet beside the page, where they are not. */
     const { violations } = await run(document, { preload: false, runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'], rules: { 'page-has-heading-one': { enabled: isPage } } });
-    return violations.map(one => `${one.id}: ${one.nodes.map(node => node.target.join(' ')).join(', ')}`);
+    return violations.map(one => `${one.id}: ${one.nodes.map(({ target, any: [first] }) => `${target.join(' ')}${first?.data?.fgColor ? ` ${first.data.fgColor} on ${first.data.bgColor}` : ''}`).join(', ')}`);
   }, whole);
 };
 

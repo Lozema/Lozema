@@ -13,6 +13,8 @@ export interface ListItem {
   /** At the end, such as an amount or a badge. */
   value?: ReactNode;
   actions?: ReactNode;
+  /** Items with the same group stand together under its name. */
+  group?: string | undefined;
 }
 export interface ItemListProps {
   /** Names the list when no heading does. */
@@ -27,26 +29,40 @@ export interface ItemListProps {
   /** A button under the list asks for more items. Leave it out when all are there. */
   onMore?: (() => void) | undefined;
   loadingMore?: boolean | undefined;
+  /** The ids of the chosen items. With `onChoose` a box stands before each item. */
+  chosen?: readonly string[] | undefined;
+  onChoose?: ((chosen: string[]) => void) | undefined;
 }
 
 /** A short list of records. For many records use the grid. */
-export function ItemList({ label, items, current, empty, loading = false, onMore, loadingMore = false }: ItemListProps) {
+export function ItemList({ label, items, current, empty, loading = false, onMore, loadingMore = false, chosen = [], onChoose }: ItemListProps) {
   const texts = useTexts();
   if (loading) return <section aria-busy="true" aria-label={label ?? texts.loading}><Skeleton count={3} /></section>;
   if (!items.length) return empty ?? <p className="lz-muted">{texts.noDataTitle}</p>;
+  const item = ({ id, media, title, href, text, value, actions }: ListItem) => (
+    <li key={id} aria-current={id === current || undefined}>
+      {/* Not `Checkbox`: its groups and cards would come along to every page with a short list. */}
+      {onChoose ? <label className="lz-check"><input type="checkbox" className="lz-check-box" aria-label={title} checked={chosen.includes(id)} onChange={event => onChoose(event.target.checked ? [...chosen, id] : chosen.filter(one => one !== id))} /></label> : null}
+      {media}
+      <div className="lz-items-text">
+        {href ? <a href={href}><bdi>{title}</bdi></a> : <bdi>{title}</bdi>}
+        {text ? <div className="lz-muted">{text}</div> : null}
+      </div>
+      {value === undefined ? null : <div>{value}</div>}
+      {actions}
+    </li>
+  );
   const list = (
     <ul className="lz-items" aria-label={label}>
-      {items.map(({ id, media, title, href, text, value, actions }) => (
-        <li key={id} aria-current={id === current || undefined}>
-          {media}
-          <div className="lz-items-text">
-            {href ? <a href={href}><bdi>{title}</bdi></a> : <bdi>{title}</bdi>}
-            {text ? <div className="lz-muted">{text}</div> : null}
-          </div>
-          {value === undefined ? null : <div>{value}</div>}
-          {actions}
-        </li>
-      ))}
+      {[...new Set(items.map(one => one.group))].map(group => {
+        const members = items.filter(one => one.group === group).map(item);
+        return group ? (
+          <li key={group} className="lz-items-group">
+            <div className="lz-menu-title" aria-hidden="true">{group}</div>
+            <ul className="lz-items" aria-label={group}>{members}</ul>
+          </li>
+        ) : members;
+      })}
     </ul>
   );
   return onMore ? <div className="lz-feed-box">{list}<Button busy={loadingMore} onClick={onMore}>{texts.showMore}</Button></div> : list;

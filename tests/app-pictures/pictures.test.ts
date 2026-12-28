@@ -31,6 +31,19 @@ beforeAll(async () => {
 });
 afterAll(async () => { await browser?.close(); });
 
+/** For a picture of the whole page the browser makes the window 1 x 1 for a moment. A page that changes with the width would draw its table anew just then, and the
+    times that `show` has replaced would come back. So the page does not hear of that moment. */
+const oneSize = () => {
+  const isPicture = () => innerWidth === 1;
+  const real = window.matchMedia.bind(window);
+  window.matchMedia = query => {
+    const media = real(query);
+    media.addEventListener('change', event => { if (isPicture()) event.stopImmediatePropagation(); });
+    return media;
+  };
+  window.addEventListener('resize', event => { if (isPicture()) event.stopImmediatePropagation(); }, true);
+};
+
 async function visit(scene: Scene, lang: 'ar' | 'en', size: (typeof SIZES)[number]): Promise<Page> {
   const view = { viewport: { width: size.width, height: size.height } };
   const address = scene.address.replace('{product}', String(records.product)).replace('{order}', String(records.order)).replace('{person}', String(records.person));
@@ -47,6 +60,7 @@ async function visit(scene: Scene, lang: 'ar' | 'en', size: (typeof SIZES)[numbe
     await route.fulfill({ response: answer, body: html });
   });
   await scene.before?.(page);
+  await page.addInitScript(oneSize);
   await page.goto(address);
   if (await page.evaluate(() => document.documentElement.lang) !== lang) {
     if (!nobody) throw new Error(`${scene.name} is not in the language ${lang}`);
@@ -92,6 +106,15 @@ const show = (page: Page, theme: string) => page.evaluate(async t => {
     /* The browser can go on listing a transition that has ended. */
     still = document.getAnimations().some(a => a instanceof CSSTransition && a.playState !== 'finished') ? 0 : still + 1;
   }
+  /* The head of a grid has another height in some themes, and the framework gives the rows the rest about 200 ms later. A picture before that and one after it
+     differ in the line below the last row. */
+  const heights = () => [...document.querySelectorAll('.slick-viewport')].map(part => part.getBoundingClientRect().height).join();
+  if (document.querySelector('.slick-viewport')) for (let last = heights(), since = performance.now(), start = since; performance.now() - since < 300;) {
+    if (performance.now() - start > 5000) throw new Error('The grid does not come to rest after a change of theme.');
+    await frame();
+    const now = heights();
+    if (now !== last) [last, since] = [now, performance.now()];
+  }
 }, theme);
 
 /** The whole page is checked in the first theme. The others change only colors. */
@@ -108,7 +131,7 @@ const faults = (page: Page, whole: boolean) => page.evaluate(async all => {
 /* The library beside the application has pictures of its own, see tests/visual/. */
 test.runIf(MEASURE)('every page of the menu has its pictures', async () => {
   const page = await open(browser, 'app-en', '/');
-  const menu = await page.$$eval('.lz-side a[href]:not([href^="/library/"])', links => links.map(link => new URL((link as HTMLAnchorElement).href).pathname));
+  const menu = await page.$$eval('.lz-side nav a[href]:not([href^="/library/"])', links => links.map(link => new URL((link as HTMLAnchorElement).href).pathname));
   await page.context().close();
   expect(menu.length).toBeGreaterThan(10);
   expect(menu.filter(address => !SCENES.some(scene => scene.address === address))).toEqual([]);
@@ -118,10 +141,15 @@ test.runIf(MEASURE)('a planted fault is found in every theme', async () => {
   const page = await visit({ name: 'planted', address: '/account/profile' }, 'en', SIZES[2]!);
   await page.evaluate(axe);
   for (const theme of THEMES) {
-    await page.evaluate(color => { document.querySelector('h1')!.style.color = color; }, theme === 'azure-dark' ? '#444' : '#ccc');
+    await page.evaluate(color => {
+      /* The name of the page stands in the header for wide windows and in the page for narrow ones. */
+      const title = [...document.querySelectorAll('h1')].find(one => one.checkVisibility())!;
+      title.id = 'planted';
+      title.style.color = color;
+    }, theme === 'azure-dark' ? '#444' : '#ccc');
     await show(page, theme);
     const found = await faults(page, theme === THEMES[0]);
-    expect(found.some(f => f.startsWith('color-contrast: h1')), theme).toBe(true);
+    expect(found.some(f => f.startsWith('color-contrast: #planted')), theme).toBe(true);
   }
   await page.evaluate(() => { document.querySelector<HTMLElement>('main form')!.style.width = '900px'; });
   expect((await faults(page, true)).some(f => f.startsWith('sideways scroll'))).toBe(true);

@@ -35,7 +35,7 @@ Copy the files from `artifacts/packages` into a folder `packages` of your applic
 npm install ./packages/lozema-core-0.1.0.tgz ./packages/lozema-react-0.1.0.tgz react react-dom
 ```
 
-Write `<html lang="ar" dir="rtl" data-lz-theme="haly">`, or `lang="en" dir="ltr"` for English. Then:
+Write `<html lang="ar" dir="rtl" data-lz-theme="azure-accessible">`, or `lang="en" dir="ltr"` for English. Then:
 
 ```tsx
 import '@lozema/core/styles.css';
@@ -63,13 +63,13 @@ export const App = () => (
 
 | For applications | For Lozema itself |
 | --- | --- |
-| [Getting started](docs/guides/en/getting-started.md) | [Architecture](docs/guides/en/architecture.md) |
+| [Getting started](docs/guides/en/getting-started.md), [install the application with Docker](docs/guides/en/docker.md) | [Architecture](docs/guides/en/architecture.md) |
 | [React components](docs/guides/en/react.md) | [Working on Lozema](docs/guides/en/developer.md) |
 | [Design system](docs/guides/en/design-system.md) | [Contributing a component](docs/guides/en/contributing-components.md) |
 | [Themes](docs/guides/en/themes.md) | [Testing](docs/guides/en/testing.md) |
 | [Arabic and right to left](docs/guides/en/arabic-rtl.md) | [Versions and migration](docs/guides/en/versioning-migration.md) |
 | [Accessibility](docs/guides/en/accessibility.md) | [Licenses](docs/guides/en/licenses.md) |
-| [C# and ASP.NET Core](docs/guides/en/csharp.md), [the free admin framework](docs/guides/en/serenity.md) | [State of the work](docs/IMPLEMENTATION-STATUS.md) |
+| [C# and ASP.NET Core](docs/guides/en/csharp.md), [fields defined once](docs/guides/en/metadata.md), [write a module](docs/guides/en/modules.md), [the free admin framework](docs/guides/en/serenity.md) | [State of the work](docs/IMPLEMENTATION-STATUS.md) |
 
 `pnpm build --web` makes the website of the component library, with a live example of each component, in `docs/library/dist/site`.
 

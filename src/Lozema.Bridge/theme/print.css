@@ -9,7 +9,7 @@
 }
 .lz-print-table :is(th, td) {
   padding: var(--lozema-space-1) var(--lozema-space-2);
-  border-block-end: 1px solid var(--lozema-grid-line);
+  border-block-end: 1px solid var(--lozema-grid-line) /* lint-ok: paper has no theme */;
   text-align: start;
   vertical-align: top;
 }
@@ -22,5 +22,5 @@
 }
 .lz-print-table tfoot {
   display: table-row-group;
-  font-weight: 600;
+  font-weight: 600 /* lint-ok: paper has no theme */;
 }

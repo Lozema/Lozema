@@ -1,0 +1,45 @@
+/* A chart that people put together, in lozema-chart-explorer.css. The frame is in chart-frame.css, the charts in charts.css, advanced-data.css and heatmap.css. */
+.lz-explorer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lozema-space-4);
+}
+.lz-explorer:focus {
+  outline: none;
+}
+.lz-explorer > p {
+  margin: 0;
+}
+.lz-explorer-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--lozema-space-3);
+}
+/* About as high as a chart, so that what stands below does not jump. */
+.lz-explorer-place {
+  min-block-size: 17rem;
+}
+/* The frame has the same title. It still names the table. */
+.lz-explorer .lz-heat > figcaption {
+  display: none;
+}
+.lz-explorer-refused {
+  color: var(--lozema-text-muted);
+  font-size: var(--lozema-caption-size);
+}
+.lz-explorer-refused > p {
+  margin: 0;
+}
+.lz-explorer-refused > ul {
+  margin: var(--lozema-space-1) 0 0;
+  padding-inline-start: var(--lozema-space-5);
+}
+.lz-explorer-refused strong {
+  color: var(--lozema-text-primary);
+  font-weight: var(--lozema-body-strong-weight);
+}
+@media print {
+  .lz-explorer-refused {
+    display: none;
+  }
+}

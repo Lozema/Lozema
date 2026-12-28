@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Lozema.Admin.Host;
+using Lozema.Admin.Host.Identity;
 using Lozema.AspNetCore.Culture;
 using Microsoft.Extensions.DependencyInjection;
 using Serenity.Abstractions;
@@ -65,6 +66,22 @@ public sealed partial class LanguageTests(AdminServer server)
         Assert.Contains(English, await second.GetStringAsync(new Uri("/account/profile", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("en", English)]
+    [InlineData("fr", Arabic)]
+    public async Task One_answer_can_be_asked_for_in_a_language_and_the_choice_stays(string asked, string shown)
+    {
+        server.AddPerson($"test-once-{asked}");
+        using var browser = await server.SignedInAsync($"test-once-{asked}");
+        (await SwitchAsync(browser, "ar", "/")).Dispose();
+        var profile = new Uri("/account/profile", UriKind.Relative);
+
+        browser.DefaultRequestHeaders.Add(SavedLanguage.OnceHeader, asked);
+        Assert.Contains(shown, await browser.GetStringAsync(profile, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        browser.DefaultRequestHeaders.Remove(SavedLanguage.OnceHeader);
+        Assert.Contains(Arabic, await browser.GetStringAsync(profile, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task An_unknown_language_cannot_be_chosen()
     {
@@ -85,8 +102,9 @@ public sealed partial class LanguageTests(AdminServer server)
         Assert.True(missing.Count == 0, "No English text for:\n" + string.Join('\n', missing));
 
         // The other way round: a text that exists only in English would show in Arabic pages.
-        string[] applicationParts = ["Site.", "Db.Administration.", "Db.Audit.", "Db.Sales.", "Db.Texts.", "Enums.Sales.", "Forms.Texts.", "Columns.Texts.", "Permission.", "Navigation."];
-        var onlyEnglish = keys.Except(own).Where(key => applicationParts.Any(part => key.StartsWith(part, StringComparison.Ordinal))).Order().ToList();
+        string[] applicationParts = ["Site.", "Db.Administration.", "Db.Audit.", "Db.Sales.", "Db.Texts.", "Enums.Sales.", "Forms.Texts.", "Forms.Sales.", "Columns.Texts.", "Permission.", "Navigation."];
+        // Only "15%" and the like, without a letter, reads the same in both.
+        var onlyEnglish = keys.Except(own).Where(key => applicationParts.Any(part => key.StartsWith(part, StringComparison.Ordinal)) && (registry.TryGet("ar", key, false) ?? registry.TryGet("en", key, false) ?? "?a").Any(char.IsLetter)).Order().ToList();
         Assert.True(onlyEnglish.Count == 0, "No Arabic text for:\n" + string.Join('\n', onlyEnglish));
     }
 

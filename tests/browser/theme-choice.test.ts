@@ -1,6 +1,7 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
+import { watchRequests } from '../lib/quiet';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 
@@ -36,7 +37,9 @@ const sent = async (act: (page: Page) => Promise<unknown>) => {
     requests.push(route.request().postDataJSON().Choices);
     await route.fulfill({ json: {} });
   });
-  await page.goto(`${server.url}/choices`, { waitUntil: 'networkidle' });
+  const quiet = watchRequests(page);
+  await page.goto(`${server.url}/choices`);
+  await quiet();
   await act(page);
   await expect.poll(() => requests.length).toBe(1);
   await page.close();

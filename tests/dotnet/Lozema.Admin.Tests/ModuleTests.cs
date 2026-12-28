@@ -179,6 +179,10 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
         var parts = await admin.GetStringAsync(new Uri("/m/parts/home", UriKind.Relative), Now);
         Assert.Contains("from the module", parts, StringComparison.Ordinal);
         Assert.DoesNotContain("inner detail", parts, StringComparison.Ordinal);
+        // A card is data for the script of the page, and one that fails says so like a part.
+        Assert.Contains("""data-module-card="{&quot;kind&quot;:&quot;figure&quot;,""", parts, StringComparison.Ordinal);
+        Assert.DoesNotContain("<b>card</b>", parts, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-only=\"/m/", parts, StringComparison.Ordinal);
     }
 
     [Fact]

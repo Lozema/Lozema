@@ -75,7 +75,8 @@ internal sealed class Colleague(HttpClient browser, int userId, string name, Adm
         return JsonDocument.Parse(text).RootElement.GetProperty("Error").Text("Code");
     }
 
-    private static string Path(string service) => service.Count(sign => sign == '/') == 1 ? "Tasks/" + service : service;
+    /// <summary>A name with a slash in front is the whole name.</summary>
+    private static string Path(string service) => service.StartsWith('/') ? service[1..] : service.Count(sign => sign == '/') == 1 ? "Tasks/" + service : service;
 
     public async Task<int> AddAsync(object entity) => (await OkAsync("Task/Create", new { RequestId = Guid.NewGuid(), Entity = entity })).Number("TaskId");
 

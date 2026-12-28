@@ -4,7 +4,8 @@
    <button data-action="delete" data-values='{"id":5}' data-confirm="Delete it?" data-after="~/list">
    data-after: "reload" opens the page again, "~/<page>?x=y" opens a page of the module, and without it nothing more happens.
 
-   A script in web/ exports a function: export default ({ root, call, language, direction }) => { … }
+   A script in web/ exports a function: export default ({ root, call, language, direction, digits }) => { … }
+   It can import the components of the application from a folder kit beside it, see docs/modules/react.md.
 
    A module that nobody trusts shows its pages in a closed frame, which reaches neither the application nor any server. This file runs on both sides
    then: in the frame it does the same as above, but asks the page around it for every action and every other page. */
@@ -132,6 +133,10 @@ const start = async root => {
     }
     run(button, JSON.parse(button.dataset.values ?? '{}'), button);
   });
+  /* The server sends a page of a module inactive, because a form or a link that somebody uses before this point would go the wrong way. */
+  root.inert = false;
+  /* The browser passed over this field meanwhile. In a frame it does so anyway. */
+  if (!inFrame && document.activeElement === document.body) root.querySelector('[autofocus]')?.focus();
   for (const address of (root.dataset.styles ?? '').split(' ').filter(Boolean)) {
     const style = document.createElement('link');
     style.rel = 'stylesheet';
@@ -140,7 +145,7 @@ const start = async root => {
   }
   for (const address of (root.dataset.scripts ?? '').split(' ').filter(Boolean)) {
     const { default: begin } = await import(new URL(address, location.href));
-    begin?.({ root, call, language: document.documentElement.lang, direction: document.documentElement.dir });
+    begin?.({ root, call, language: document.documentElement.lang, direction: document.documentElement.dir, digits: document.documentElement.dataset.digits });
   }
 };
 
@@ -230,5 +235,7 @@ for (const place of document.querySelectorAll('[data-module-parts]')) {
     /* Written by this server and by modules that it trusts. Others are in frames. */
     place.innerHTML = await answer.text();
     begin(place);
+    /* Cards are drawn by a script of their own, see moduleCards.tsx. It may be here before them or after them. */
+    document.dispatchEvent(new Event('module:parts'));
   }, () => {});
 }

@@ -14,8 +14,8 @@ export interface CalendarEvent {
   href?: string | undefined;
   /** A small sign before the title, and what it means in words: "Overdue". */
   sign?: { icon: IconName; text: string } | undefined;
-  /** It is only planned and has no record yet. */
-  isPlanned?: boolean | undefined;
+  /** It cannot be moved. */
+  fixed?: boolean | undefined;
 }
 export type CalendarView = 'month' | 'week' | 'day' | 'agenda';
 export interface Period {

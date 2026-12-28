@@ -12,7 +12,8 @@ function hearArrows(list: List, hear: (event: KeyboardEvent, active: { row: numb
   const place = grid.getContainerNode();
   const onKey = (event: KeyboardEvent) => {
     const active = grid.getActiveCell();
-    if (!active || !event.key.startsWith('Arrow') || event.ctrlKey || event.altKey || event.metaKey || grid.getEditorLock().isActive()) return;
+    /* In the choice of a total the arrows go through what it offers. */
+    if (!active || (event.target as Element).matches('select') || !event.key.startsWith('Arrow') || event.ctrlKey || event.altKey || event.metaKey || grid.getEditorLock().isActive()) return;
     if (!hear(event, active)) return;
     event.preventDefault();
     event.stopPropagation();

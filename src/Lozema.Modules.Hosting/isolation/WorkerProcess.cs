@@ -368,6 +368,8 @@ internal sealed class WorkerProcess : IDisposable
         {
             // It has ended.
         }
+        // Counted before anybody hears of it. Otherwise the next look at modules in trouble could miss this end.
+        ended(this, Short(reason));
         ready.TrySetResult(new(WireKind.Failed, Text: ""));
         foreach (var call in calls.Values)
         {
@@ -381,7 +383,6 @@ internal sealed class WorkerProcess : IDisposable
                 // The call has just ended.
             }
         }
-        ended(this, Short(reason));
         // Takes the entry from the list of processes. The pipes close by themselves then.
         _ = Task.Run(async () =>
         {

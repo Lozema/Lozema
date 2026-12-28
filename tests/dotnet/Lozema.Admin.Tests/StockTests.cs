@@ -199,7 +199,7 @@ public sealed class StockTests(AdminServer server)
     public async Task Returned_goods_are_sold_again_only_after_they_were_approved()
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
-        using var desk = await server.WithRightsAsync("test-returns-desk", OrderPermissions.Returns);
+        using var desk = await server.WithRightsAsync("test-returns-desk", OrderPermissions.Returns, OrderPermissions.All);
         var product = await ProductAsync(admin, 10);
         var order = await OrderAsync((product, 5));
         await StepAsync(admin, order, "Confirm");
@@ -328,8 +328,8 @@ public sealed class StockTests(AdminServer server)
     public async Task Every_step_needs_its_right()
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
-        using var viewer = await server.WithRightsAsync("test-flow-view", OrderPermissions.View);
-        using var canceller = await server.WithRightsAsync("test-flow-cancel", OrderPermissions.Cancel);
+        using var viewer = await server.WithRightsAsync("test-flow-view", OrderPermissions.All);
+        using var canceller = await server.WithRightsAsync("test-flow-cancel", OrderPermissions.Cancel, OrderPermissions.All);
         var order = await OrderAsync((await ProductAsync(admin, 5), 1));
         foreach (var step in new[] { "Confirm", "ReserveMissing", "StartPacking", "StepBack", "Ship", "Deliver", "Cancel", "ExpectReturn", "ReceiveReturn", "InspectReturn", "ApproveReturn", "RefuseReturn" })
             Assert.Equal("AccessDenied", await RefusedAsync(viewer, order, step));

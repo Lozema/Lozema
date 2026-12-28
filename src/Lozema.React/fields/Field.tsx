@@ -105,12 +105,21 @@ export const useFieldLink = (own: Own = {}) => {
   };
 };
 
-/** Shows an error that the control found, and clears it when the control goes away. */
+/**
+ * Shows an error that the control found, and clears it when the control goes away. While something is pressed it waits: pressing "Save" leaves the field, and an error
+ * that appears at that moment would move the button away from under the pointer, so that the press would do nothing.
+ */
 export const useOwnError = (error: string | null) => {
   const report = useContext(FieldContext)?.report;
   useEffect(() => {
-    report?.(error);
-    return () => report?.(null);
+    if (!error) return;
+    /* Not at once: Firefox knows what is pressed only after the field was left. */
+    const timer = setInterval(() => {
+      if (document.querySelector(':active')) return;
+      clearInterval(timer);
+      report?.(error);
+    }, 20);
+    return () => { clearInterval(timer); report?.(null); };
   }, [report, error]);
 };
 export const useOwnHint = (hint: string | null) => {

@@ -23,6 +23,7 @@ const classes = [
   { id: 'Size of an icon', why: 'The three sizes that `Icon` offers by number: 16, 20 and 24 pixels.', fits: (d, value, file) => file.endsWith('icons/icon.css') },
   { id: 'Height of one line in a field', why: 'Keeps the first line of a text area on the line of a text field. The height itself is `--lozema-control-height`.', fits: (d, value, file) => file.endsWith('text/field.css') && rem(value) < 0.5 },
   { id: 'Smallest height of a row to press', why: 'A row in a list of results, a legend or an accordion stays large enough in the compact density.', fits: (d, value) => d.name === 'min-block-size' && rem(value) <= 2.5 },
+  { id: 'Measures of a drawing', why: 'The nodes of a diagram stand on lines that are worked out in the same pixels, `WIDTH` and `HEIGHT` in `diagram/layers.ts`. A token would part them from their lines.', fits: (d, value, file) => file.endsWith('diagram/diagram.css') && [168, 56].includes(px(value)) },
   { id: 'Room for content', why: 'From here on a column moves to the next line, a list scrolls, or a menu stops growing. It depends on what stands inside, not on the theme, and is in rem, so it grows with the letters.', fits: (d, value) => rem(value) >= 5 },
 ];
 

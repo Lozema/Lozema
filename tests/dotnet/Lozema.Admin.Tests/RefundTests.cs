@@ -37,8 +37,8 @@ public sealed class RefundTests(AdminServer server)
     public async Task What_is_paid_and_cancelled_goes_back_after_an_approval_by_another_person()
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
-        using var finance = await server.WithRightsAsync("test-refund-finance", OrderPermissions.ApproveRefunds, OrderPermissions.CompleteRefunds);
-        using var desk = await server.WithRightsAsync("test-refund-desk", OrderPermissions.Cancel, OrderPermissions.Payments);
+        using var finance = await server.WithRightsAsync("test-refund-finance", OrderPermissions.ApproveRefunds, OrderPermissions.All, OrderPermissions.CompleteRefunds);
+        using var desk = await server.WithRightsAsync("test-refund-desk", OrderPermissions.Cancel, OrderPermissions.All, OrderPermissions.Payments);
         var order = await OrderAsync(admin, "Confirm", 0, 0, (await ProductAsync(admin, 100), 4));
         Assert.Equal("TooMuch", await RefusedAsync(admin, order, "OrderMoney/Pay", Payment(460.01m)));
         await StepAsync(desk, order, "OrderMoney/Pay", Payment(400));
@@ -84,7 +84,7 @@ public sealed class RefundTests(AdminServer server)
     public async Task The_same_refund_is_paid_once_however_often_it_is_sent()
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
-        using var finance = await server.WithRightsAsync("test-refund-twice", OrderPermissions.ApproveRefunds, OrderPermissions.CompleteRefunds, OrderPermissions.Payments);
+        using var finance = await server.WithRightsAsync("test-refund-twice", OrderPermissions.ApproveRefunds, OrderPermissions.All, OrderPermissions.CompleteRefunds, OrderPermissions.Payments);
         var order = await OrderAsync(admin, "Confirm", 0, 0, (await ProductAsync(admin, 10), 2));
         await server.Database.ReadAsync<int>(Sql($"""UPDATE "Orders" SET "CustomerEmail" = 'customer@example.com' WHERE "OrderId" = {order} RETURNING 1"""));
         await StepAsync(admin, order, "OrderMoney/Pay", Payment(23));
@@ -270,8 +270,8 @@ public sealed class RefundTests(AdminServer server)
     public async Task Every_step_of_the_money_needs_its_right()
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
-        using var viewer = await server.WithRightsAsync("test-money-view", OrderPermissions.View);
-        using var changer = await server.WithRightsAsync("test-money-all-but", OrderPermissions.ChangeStatus, OrderPermissions.Cancel, OrderPermissions.ApproveReturns);
+        using var viewer = await server.WithRightsAsync("test-money-view", OrderPermissions.All);
+        using var changer = await server.WithRightsAsync("test-money-all-but", OrderPermissions.ChangeStatus, OrderPermissions.All, OrderPermissions.Cancel, OrderPermissions.ApproveReturns);
         var order = await OrderAsync(admin, "Confirm", 0, 0, (await ProductAsync(admin, 100), 1));
         foreach (var step in new[] { "Pay", "VoidPayment", "RequestRefund", "ApproveRefund", "RefuseRefund", "CompleteRefund" })
         {

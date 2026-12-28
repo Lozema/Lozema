@@ -137,7 +137,7 @@ public sealed class DashboardTests(AdminServer server)
     [Fact]
     public async Task Each_part_needs_its_own_right_and_a_real_time_zone()
     {
-        using var orders = await WithRightAsync("test-figures-orders", "Orders:View");
+        using var orders = await WithRightAsync("test-figures-orders", "Orders:All");
         using var products = await WithRightAsync("test-figures-products", "Products:View");
         using var nobody = await server.SignedInAsync(AdminServer.WithoutRights);
         using var stranger = server.Browser();
@@ -171,7 +171,7 @@ public sealed class DashboardTests(AdminServer server)
     [Fact]
     public async Task Everyone_arranges_only_the_own_dashboard()
     {
-        using var orders = await WithRightAsync("test-board-orders", "Orders:View");
+        using var orders = await WithRightAsync("test-board-orders", "Orders:All");
         using var products = await WithRightAsync("test-board-products", "Products:View");
         Assert.Equal(["sales", "orders", "average", "chart", "latest", "status", "progress"], await AllowedAsync(orders));
         Assert.Equal(["restock", "enough"], await AllowedAsync(products));

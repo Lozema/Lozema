@@ -1,12 +1,13 @@
 /** @jsxImportSource react */
 import { useRef, type RefObject } from 'react';
-import { useTexts } from '../shared/reader';
+import { useDateSettings, useTexts } from '../shared/reader';
 import { usePopover } from '../shared/usePopover';
 import { Calendar, type CalendarProps } from './Calendar';
 
 /** The calendar of a date field, below it. */
 export function CalendarPanel({ id, anchor, onClose, ...calendar }: CalendarProps & { id: string; anchor: RefObject<HTMLElement | null>; onClose: (giveBack: boolean) => void }) {
   const texts = useTexts();
+  const { calendar: View = Calendar } = useDateSettings();
   const panel = useRef<HTMLDivElement>(null);
   usePopover({ panel, anchor, onClose: () => onClose(false), onShown: element => element.querySelector<HTMLElement>('.lz-day[tabindex="0"]')?.focus() });
   return (
@@ -28,7 +29,7 @@ export function CalendarPanel({ id, anchor, onClose, ...calendar }: CalendarProp
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && !anchor.current?.contains(event.relatedTarget)) onClose(false);
       }}
     >
-      <Calendar {...calendar} />
+      <View {...calendar} />
     </div>
   );
 }

@@ -26,10 +26,16 @@ async function capture(root, sabotage = '', themes = THEMES) {
     const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, reducedMotion: 'reduce' });
     /* "Two days ago" and the day of today would change from one picture to the next. Only the date stands still, the timers go on. */
     await page.clock.setFixedTime(new Date('2026-12-24T09:00:00Z'));
+    /* For the message when a page is not drawn: what it said, and which files did not arrive. */
+    let said = [];
+    page.on('pageerror', error => said.push(error.message));
+    page.on('requestfailed', request => said.push(`${request.url()}: ${request.failure()?.errorText}`));
+    /* What is out of sight is drawn too: its height is a guess until then, and the picture of a long list would sometimes be taken with the guess. */
     for (const scene of scenes(root)) for (const { lang, dir } of LANGUAGES) {
-      server.pages.set(`/${scene.name}-${lang}`, `<!doctype html><html lang="${lang}" dir="${dir}">${lettersFirst(scene.html(lang))}<style>${sabotage}</style></html>`);
+      said = [];
+      server.pages.set(`/${scene.name}-${lang}`, `<!doctype html><html lang="${lang}" dir="${dir}">${lettersFirst(scene.html(lang))}<style>* { content-visibility: visible !important; } ${sabotage}</style></html>`);
       await page.goto(`${server.url}/${scene.name}-${lang}`);
-      if (lettersFirst(scene.html(lang)) !== scene.html(lang)) await page.waitForSelector('html[data-drawn]');
+      if (lettersFirst(scene.html(lang)) !== scene.html(lang)) await page.waitForSelector('html[data-drawn]').catch(error => { throw new Error(`${scene.name} in ${lang}, ${size.name}, of ${root} was not drawn. ${said.join(' ') || 'The page reported no error.'}`, { cause: error }); });
       /* A native select may keep the text it drew before its font arrived. It is laid out once more. */
       await page.evaluate(async () => {
         await document.fonts.ready;
@@ -39,11 +45,15 @@ async function capture(root, sabotage = '', themes = THEMES) {
           select.style.removeProperty('display');
         }
         /* The lists of the library ask a played server, which answers after 250 ms. */
-        /* A grid measures itself once more about 200 ms after it was made, and drops rows. A picture taken at that moment differs. */
-        if (document.querySelector('.slick-container, .grid-demo')) await new Promise(done => {
+        /* A grid measures itself once more about 200 ms after it was made, and drops rows. A picture taken at that moment differs. The list of attachments comes after 120 ms, the people of the record picker after 30 ms, a folder after 100 ms, and a document is read first. The charts of a filter and of the chart explorer come with their first use. */
+        if (document.querySelector('.slick-container, .grid-demo, .lz-attach-drop, .lz-picker, .lz-fm, .lz-doc, .lz-explorer, .lz-filter-chart, .lz-smart, .lz-skeleton')) await new Promise(done => {
           let timer = setTimeout(done, 500);
           new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, 500); }).observe(document.body, { childList: true, subtree: true });
         });
+        /* A document is read from its file first. On a busy machine that takes longer than the page stands still. */
+        while (document.querySelector('.lz-doc .lz-skeleton')) await new Promise(done => { setTimeout(done, 50); });
+        /* A small picture far down is fetched only when it comes near, and the whole page is drawn at once. */
+        await Promise.all([...document.querySelectorAll('.lz-fm img, .lz-doc img')].map(async image => { image.loading = 'eager'; await image.decode().catch(() => {}); }));
       });
       for (const theme of themes.filter(one => !scene.themes || scene.themes.includes(one))) {
         /* With reduced motion the framework still changes colors over 1 ms, and the old ones stay for some frames until that starts. The picture waits for the end. */

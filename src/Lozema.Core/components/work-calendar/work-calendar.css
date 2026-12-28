@@ -1,0 +1,84 @@
+/* Weeks, marks and two calendars in one, in lozema-work-calendar.css. The days themselves are those of fields/date/date.css. */
+.lz-cal-work {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+.lz-cal-names {
+  display: grid;
+  text-align: center;
+}
+/* Below each other where the place is too narrow for both, such as beside a menu. */
+.lz-cal-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lozema-space-3) var(--lozema-space-5);
+}
+/* A press takes the week, so the pointer shows the week. */
+.lz-cal-work[data-pick="week"] tr:hover > td {
+  background: var(--lozema-bg-hover);
+}
+.lz-cal-work .lz-day {
+  position: relative;
+}
+.lz-cal-marks {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  display: flex;
+  gap: 1px;
+}
+/* A kind has a shape as well as a color. */
+.lz-cal-mark {
+  display: inline-block;
+  inline-size: var(--lozema-space-2);
+  block-size: var(--lozema-space-2);
+  background: var(--lozema-accent);
+  forced-color-adjust: none;
+}
+.lz-cal-mark[data-tone="success"] {
+  background: var(--lozema-success-text);
+}
+.lz-cal-mark[data-tone="warning"] {
+  background: var(--lozema-warning-text);
+}
+.lz-cal-mark[data-tone="danger"] {
+  background: var(--lozema-danger-text);
+}
+.lz-cal-mark[data-shape="0"] {
+  border-radius: 50%;
+}
+.lz-cal-mark[data-shape="2"] {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.lz-cal-mark[data-shape="3"] {
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.lz-cal-mark[data-shape="4"] {
+  clip-path: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%);
+}
+.lz-cal-work [aria-selected="true"] .lz-cal-mark {
+  background: currentColor;
+}
+.lz-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lozema-space-1) var(--lozema-space-4);
+  margin: var(--lozema-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--lozema-caption-size);
+}
+.lz-cal-legend > li {
+  display: flex;
+  gap: var(--lozema-space-1);
+  align-items: center;
+}
+.lz-clock {
+  display: flex;
+  gap: var(--lozema-space-2);
+  align-items: center;
+}
+.lz-clock > :first-child {
+  flex: 1;
+  min-inline-size: 0;
+}

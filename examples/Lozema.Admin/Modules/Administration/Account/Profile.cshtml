@@ -3,7 +3,7 @@
     ViewData["Title"] = AccountTexts.Profile.ToString(Texts);
 }
 <div class="host-account">
-  <h1>@AccountTexts.Profile.ToString(Texts)</h1>
+  <h1 class="lz-in-content">@AccountTexts.Profile.ToString(Texts)</h1>
   <p>@AccountTexts.Username.ToString(Texts): <bdi>@Model.Username</bdi></p>
   @if (Model.Message is not null)
   {

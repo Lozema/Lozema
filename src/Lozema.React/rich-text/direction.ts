@@ -2,6 +2,7 @@ import { Extension } from '@tiptap/core';
 import type { Node } from '@tiptap/pm/model';
 import { Plugin, type EditorState, type Transaction } from '@tiptap/pm/state';
 
+export type TextAlign = 'start' | 'center' | 'end';
 export type TextSide = 'rtl' | 'ltr' | 'auto';
 
 declare module '@tiptap/core' {
@@ -9,6 +10,8 @@ declare module '@tiptap/core' {
     direction: {
       /** For the paragraphs and titles of the selection. `auto` follows the first letter. */
       setDirection: (side: TextSide) => ReturnType;
+      /** For the same ones. `start` is where a line begins, right in Arabic. */
+      setAlign: (align: TextAlign) => ReturnType;
     };
   }
 }
@@ -48,11 +51,12 @@ const settle = (state: EditorState): Transaction | null => {
 export const Direction = Extension.create({
   name: 'direction',
   addGlobalAttributes: () => [
-    { types: TEXTS, attributes: { dir: { default: 'auto', parseHTML: element => (['rtl', 'ltr'].includes(element.dir) ? element.dir : 'auto') } } },
+    { types: TEXTS, attributes: { dir: { default: 'auto', parseHTML: element => (['rtl', 'ltr'].includes(element.dir) ? element.dir : 'auto') }, align: { default: null, parseHTML: element => ['center', 'end'].find(one => one === element.dataset['align']) ?? null, renderHTML: ({ align }) => (align ? { 'data-align': align as string } : {}) } } },
     { types: AROUND, attributes: { dir: { default: null, parseHTML: element => (['rtl', 'ltr'].includes(element.dir) ? element.dir : null) } } },
   ],
   addCommands: () => ({
     setDirection: side => ({ commands }) => TEXTS.map(type => commands.updateAttributes(type, { dir: side })).some(Boolean),
+    setAlign: align => ({ commands }) => TEXTS.map(type => commands.updateAttributes(type, { align: align === 'start' ? null : align })).some(Boolean),
   }),
   addProseMirrorPlugins: () => [new Plugin({ appendTransaction: (all, _, state) => (all.some(one => one.docChanged) ? settle(state) : null) })],
   onCreate() {

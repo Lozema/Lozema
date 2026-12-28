@@ -4,8 +4,15 @@ import type { ComponentType } from 'react';
 import type { Example } from '../../samples';
 // oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
 import './style.css';
+// oxlint-disable-next-line import/no-unassigned-import -- the same
+import '../../../../../src/Lozema.Core/components/filter-set/filter-set.css';
+// oxlint-disable-next-line import/no-unassigned-import -- the same
+import '../../../../../src/Lozema.Core/components/chart-choice/chart-choice.css';
+// oxlint-disable-next-line import/no-unassigned-import -- the same
+import '../../../../../src/Lozema.Core/components/visual-filters/visual-filters.css';
 import { chooseLanguage, Frame, type PageId } from '../shell/Frame';
 import { AccountPage } from './AccountPage';
+import { AnalysisPage } from './AnalysisPage';
 import { AuditPage } from './AuditPage';
 import { Dashboard } from './Dashboard';
 import { DashboardEditor } from './DashboardEditor';
@@ -43,3 +50,4 @@ export const AccountPattern: Example = inFrame(AccountPage, 'account');
 export const ReportPattern: Example = inFrame(ReportPage, 'reports');
 export const DashboardEditorPattern: Example = inFrame(DashboardEditor, 'dashboard');
 export const JobsPattern: Example = inFrame(JobsPage, 'jobs');
+export const AnalysisPattern: Example = inFrame(AnalysisPage, 'orders');

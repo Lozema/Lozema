@@ -6,13 +6,15 @@ import { stringFormat, type ListResponse, type ServiceResponse } from '@serenity
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Entry } from '../Audit/entries.ts';
-import { TONES, type Order } from '../Sales/Orders/orders.ts';
-import { CURRENCY, nameIn, STOCK_LOOK, type Product } from '../Sales/Products/products.ts';
+import type { Order } from '../Sales/Orders/orders.ts';
+import { CURRENCY, ICONS, nameIn, type Product } from '../Sales/Products/products.ts';
+import { PageActions } from '../Shared/PageActions.tsx';
 import { inPage, momentText, pageData, reader, say, zone } from '../Shared/page.tsx';
+import type { Part } from '../Shared/usePart.ts';
 import { TASK_PARTS, taskQuestion, type TaskPartKey } from '../Tasks/Reports/dashboardParts.ts';
 import { standardOf, type PartKey } from './board.ts';
 import { growth, ordersOf, PERIODS, readPeriod, type CategorySales, type PageData, type Period, type ProgressResponse, type SalesResponse } from './dashboard.ts';
-import { Card, first, Shown, usePart, withFirst, type Part } from './parts.tsx';
+import { Card, first, Shown, usePart, withFirst } from './parts.tsx';
 
 /* Not waited for: its place is kept. */
 const SalesChart = lazy(() => import('./SalesChart.tsx'));
@@ -78,7 +80,7 @@ function LatestOrders() {
         <ul className="host-rows">{Entities.map(order => (
           <li key={order.OrderId}>
             <span><a href={`orders/${order.OrderId}`}><bdi className="lz-num">{order.OrderId}</bdi> · <bdi>{order.CustomerName}</bdi></a><small><span className="lz-num lz-ltr">{momentText(order.OrderDate)}</span></small></span>
-            <Badge tone={TONES[order.Status]}>{page.OrderStatuses[order.Status] ?? order.Status}</Badge>
+            <Badge tone={page.Tones.OrderStatuses[order.Status]}>{page.OrderStatuses[order.Status] ?? order.Status}</Badge>
             <span className="lz-num">{money(order.Total)}</span>
           </li>
         ))}</ul>
@@ -145,7 +147,7 @@ function Restock() {
             <li key={product.ProductId}>
               {/* Without a limit there is nothing to measure against. */}
               <span>{product.LowStockLimit ? <Meter label={nameIn(reader.language, product)} value={product.Available} max={product.LowStockLimit} /> : <bdi>{nameIn(reader.language, product)}</bdi>}<small><span className="lz-num lz-ltr">{product.Code}</span></small></span>
-              <Badge {...STOCK_LOOK[product.StockState]}>{page.StockStates[product.StockState]}</Badge>
+              <Badge tone={page.Tones.StockStates[product.StockState]} icon={ICONS[product.StockState]}>{page.StockStates[product.StockState]}</Badge>
             </li>
           ))}</ul>
         </>
@@ -206,12 +208,12 @@ function Dashboard() {
   const close = () => { setArranging(false); setTimeout(() => arrange.current?.focus()); };
   return (
     <>
-      <header className="host-record-head">
+      <header className="host-record-head lz-in-content">
         <h1>{text('Title')}</h1>
-        <div className="host-filter-ends">
+        <PageActions><div className="host-filter-ends">
           {hasSales || board.some(part => WITH_PERIOD.includes(part.Key)) ? <SegmentedControl<Period> label={text('Period')} value={period} onChange={choose} items={PERIODS.map(value => ({ value, text: PERIOD_TEXT[value] }))} /> : null}
           {isArranging ? null : <Button ref={arrange} icon="columns" onClick={() => setArranging(true)}>{text('Arrange')}</Button>}
-        </div>
+        </div></PageActions>
       </header>
       {hasArrived || isArranging ? null : <div className="host-arriving"><Skeleton shape="card" count={3} /></div>}
       {isArranging ? (

@@ -1,12 +1,15 @@
 using System.Data;
 using Lozema.Admin.Audit;
+using Lozema.Admin.Administration;
 using Lozema.Admin.Host.Services;
+using Lozema.Admin.Notices;
+using Lozema.Admin.Sales;
 using Npgsql;
 
 namespace Lozema.Admin.Tasks;
 
 /// <summary>Writes teams and who is in them. A team is switched off and never deleted, because tasks and projects of the past name it.</summary>
-public sealed class TeamDesk(AuditLog log, ITextLocalizer texts, TimeProvider clock)
+public sealed class TeamDesk(AuditLog log, NoticeStore notices, ITextLocalizer texts, TimeProvider clock)
 {
     private const int LongestName = 100, LongestNote = 300, MostMembers = 500;
 
@@ -48,6 +51,10 @@ public sealed class TeamDesk(AuditLog log, ITextLocalizer texts, TimeProvider cl
         var added = people.Except((before?.Members ?? []).Select(one => one.UserId)).ToArray();
         if (connection.Query<int>("""SELECT count(*)::int FROM "Users" WHERE "UserId" = ANY(@added) AND "IsActive" = 1""", new { added }).Single() != added.Length)
             throw Refuse("NoSuchPerson", F.Members, TaskRuleTexts.NoSuchPerson);
+        // Whoever sees the orders of a team would see more through a new member, so nobody arranges that who does not see them all.
+        if ((added.Length > 0 || before?.IsActive == 0) && after.IsActive == 1 && !actor.Has(OrderPermissions.All)
+            && people.Intersect(notices.PeopleWith(connection, OrderPermissions.Team)).Except(notices.PeopleWith(connection, OrderPermissions.All)).Any())
+            throw Refuse("MoreThanOwn", F.Members, AccessTexts.MoreThanOwn);
 
         var values = new { id = teamId, actor.CompanyId, after.ArabicName, after.EnglishName, after.Note, after.IsActive, now = clock.GetUtcNow(), actor.UserId };
         try

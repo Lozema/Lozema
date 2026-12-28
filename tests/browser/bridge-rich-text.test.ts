@@ -32,7 +32,8 @@ test.each([['ar', 390], ['en', 1000]] as const)('the editor for formatted text l
     </script></html>`);
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
   await page.goto(`${server.url}/${lang}`);
-  await page.locator('#tiptap_Read .ProseMirror[contenteditable=false]').waitFor();
+  /* Each editor loads by itself, and the last one is not always the last to be there. */
+  for (const editor of ['#tiptap_Text .ProseMirror', '#tiptap_Wrong .ProseMirror', '#tiptap_Read .ProseMirror[contenteditable=false]']) await page.locator(editor).waitFor();
   await page.evaluate(() => document.getElementById('tiptap_Wrong')!.classList.add('error'));
   const look = (selector: string) => page.locator(selector).evaluate(element => {
     for (const running of document.getAnimations()) running.finish();

@@ -1,5 +1,6 @@
-/* Makes the npm packages as files, for a test or for an application outside this repository: node build/packages.mjs [folder]
-   Without a folder they go to artifacts/packages. Nothing is published: every package keeps "private": true, and npm refuses to publish such a package.
+/* Makes the packages as files, for a test, a module or an application outside this repository: node build/packages.mjs [folder] [--npm|--dotnet]
+   The three npm packages and the packages for modules go to one folder, artifacts/packages when none is named. Nothing is published: every npm package keeps
+   "private": true, and npm refuses to publish such a package.
    Inside the repository the types of a package are its sources. A packed one brings type files instead, so that an application never compiles Lozema itself. */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -8,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FOLDERS = ['Lozema.Core', 'Lozema.React', 'Lozema.Bridge'];
+/** What somebody needs who writes a module: its interface, what installs it in a test, and the command `lozema-module`. */
+export const MODULE_PACKAGES = ['Lozema.Modules', 'Lozema.Modules.Worker', 'Lozema.Modules.Hosting', 'Lozema.Modules.Testing', 'Lozema.Modules.Cli'];
 const run = (program, args, cwd = ROOT) => execFileSync(program, args, { cwd, stdio: ['ignore', 'pipe', 'inherit'] }).toString();
 const manifests = Object.fromEntries(FOLDERS.map(folder => [folder, JSON.parse(fs.readFileSync(path.join(ROOT, 'src', folder, 'package.json'), 'utf8'))]));
 const versions = Object.fromEntries(Object.values(manifests).map(({ name, version }) => [name, version]));
@@ -58,8 +61,8 @@ const withVersions = (list = {}) => Object.fromEntries(Object.entries(list).map(
 
 /** Makes the packages in `folder` and returns the files. The built files have to be there: `pnpm build --web`. */
 export function makePackages(folder) {
-  fs.rmSync(folder, { recursive: true, force: true });
-  return FOLDERS.map(name => {
+  clear(folder, /^lozema-(?:core|react|bridge)-.*\.tgz$/);
+  const files = FOLDERS.map(name => {
     const source = path.join(ROOT, 'src', name);
     const place = path.join(folder, 'work', name);
     if (!fs.existsSync(path.join(source, 'dist'))) throw new Error(`src/${name}/dist is missing. Run: pnpm build --web`);
@@ -79,10 +82,29 @@ export function makePackages(folder) {
     run('pnpm', ['pack', '--pack-destination', folder], place);
     return path.join(folder, `${rest.name.slice(1).replace('/', '-')}-${rest.version}.tgz`);
   });
+  fs.rmSync(path.join(folder, 'work'), { recursive: true });
+  return files;
+}
+
+/** Makes the .NET packages for modules in `folder` and returns the files. */
+export function makeModulePackages(folder) {
+  clear(folder, /^Lozema\.Modules(?:\.[A-Z]\w*)?\.\d.*\.nupkg$/);
+  for (const name of MODULE_PACKAGES) run('dotnet', ['pack', path.join('src', name), '-c', 'Release', '-o', folder, '--nologo', '-v', 'quiet']);
+  return fs.readdirSync(folder).filter(file => file.endsWith('.nupkg')).map(file => path.join(folder, file));
+}
+
+/** The folder may be anywhere and hold other things, so only what an earlier run left there goes away. */
+function clear(folder, names) {
+  fs.mkdirSync(folder, { recursive: true });
+  for (const file of fs.readdirSync(folder).filter(one => names.test(one))) fs.rmSync(path.join(folder, file));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const files = makePackages(path.resolve(process.argv[2] ?? path.join(ROOT, 'artifacts/packages')));
-  for (const file of files) console.log(`${path.relative(process.cwd(), file)}  ${Math.round(fs.statSync(file).size / 1024)} KB`);
-  console.log('packages: made as files, nothing is published');
+  const given = process.argv.slice(2);
+  const unknown = given.find(one => one.startsWith('-') && !['--npm', '--dotnet'].includes(one));
+  if (unknown) throw new Error(`There is no ${unknown}. Usage: node build/packages.mjs [folder] [--npm|--dotnet]`);
+  const folder = path.resolve(given.find(one => !one.startsWith('-')) ?? path.join(ROOT, 'artifacts/packages'));
+  const files = [...(given.includes('--dotnet') ? [] : makePackages(folder)), ...(given.includes('--npm') ? [] : makeModulePackages(folder))];
+  for (const file of files) console.log(`${path.basename(file)}  ${Math.round(fs.statSync(file).size / 1024)} KB`);
+  console.log(`packages: made as files in ${folder}, nothing is published`);
 }

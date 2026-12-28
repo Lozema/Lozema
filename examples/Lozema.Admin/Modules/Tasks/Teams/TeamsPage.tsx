@@ -3,6 +3,7 @@ import { Badge, Button, Callout, EmptyState, Field, FilterBar, Icon, Select, Ske
 import type { ListResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { PageActions } from '../../Shared/PageActions.tsx';
 import { ask, inPage } from '../../Shared/page.tsx';
 import { may, nameOf } from '../client.ts';
 import { Facts, number, text as shared } from '../parts.tsx';
@@ -33,7 +34,7 @@ function Teams() {
   const id = Number(opened);
   return (
     <>
-      {add ? <div className="task-tools">{add}</div> : null}
+      {add ? <PageActions><div className="task-tools">{add}</div></PageActions> : null}
       <FilterBar search={q} onSearch={value => set({ q: value })} placeholder={text('Find')} count={count} onClear={clear} result={found ? text('Found', number(found.total)) : undefined}>
         <Field label={text('State')}><Select required value={state} items={[{ value: 'active', text: text('Active') }, { value: 'closed', text: text('Closed') }, { value: 'all', text: text('All') }]} onChange={value => set({ state: value ?? 'active' })} /></Field>
       </FilterBar>

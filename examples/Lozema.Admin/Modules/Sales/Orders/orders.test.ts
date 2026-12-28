@@ -1,8 +1,12 @@
 import { expect, test } from 'vitest';
+import { valuesOf } from '../../Shared/forms.ts';
 import { readQuery } from '@lozema/react/grid-tools';
-import { draftOf, draftSums, withChosen, type DraftLine } from './drafts.ts';
+import { linesOf, draftSums, withChosen, type DraftLine } from './drafts.ts';
 import { sums } from './money.ts';
-import { cancellable, isShort, orderFields, NO_FILTERS, readFilters, reservedIn, returnable, shipsFrom, stepBefore, toRequest, writeFilters, type Choice, type Filters, type OrderState } from './orders.ts';
+import { conditionFields, orderFields, NO_FILTERS, readFilters, tidied, toRequest, writeFilters, type Filters } from './orderList.ts';
+import { cancellable, isShort, reservedIn, returnable, shipsFrom, stepBefore, type Choice, type OrderState } from './orders.ts';
+import { readMore, withMeaning } from './orderConditions.ts';
+import { described } from '../../Shared/described.ts';
 import { askedFor, inWordsOf, withoutLanguage } from '../../Shared/words.ts';
 
 /** Ten chairs, three of them shipped and one cancelled, and two tables. Four chairs wait in the first warehouse, and two chairs and the tables in the second. */
@@ -48,9 +52,11 @@ test('a draft: the tax is rounded line by line, and what was agreed stays when o
   expect(withChosen(lines, [table])).toEqual([{ ...table, Quantity: 1 }]);
 
   const stored = { OrderId: 1, CustomerName: 'سامي', OrderDate: '', Status: 'new', Payment: 'card', Version: 1, Total: 0, Lines: [{ OrderLineId: 1, ProductId: 1, Quantity: 2, Price: 4 }, { OrderLineId: 2, Quantity: 1, Price: 4 }, { OrderLineId: 3, ProductId: 1, Quantity: 4, Cancelled: 1, Price: 4 }, { OrderLineId: 4, ProductId: 2, Quantity: 1, Cancelled: 1, Price: 4 }] };
-  expect(draftOf(stored, [chair, table])).toEqual({ CustomerName: 'سامي', CustomerEmail: '', CustomerLanguage: 'ar', Payment: 'card', Lines: [{ ...chair, Price: 4, Quantity: 5 }], Discount: null, Shipping: null });
-  /* The form sends both back, so losing them here would empty them in the order. */
-  expect(draftOf({ ...stored, CustomerEmail: 'sami@example.com', CustomerLanguage: 'en' }, [])).toMatchObject({ CustomerEmail: 'sami@example.com', CustomerLanguage: 'en' });
+  expect(linesOf(stored, [chair, table])).toEqual([{ ...chair, Price: 4, Quantity: 5 }]);
+  /* The form sends these back, so losing them here would empty them in the order. */
+  const form = described({ CustomerEmail: 'text', CustomerLanguage: { initial: 'ar' }, Payment: 'choice' });
+  expect(valuesOf(form, { ...stored, CustomerEmail: 'sami@example.com', CustomerLanguage: 'en' })).toEqual({ CustomerEmail: 'sami@example.com', CustomerLanguage: 'en', Payment: 'card' });
+  expect(valuesOf(form)).toEqual({ CustomerEmail: null, CustomerLanguage: 'ar', Payment: null });
 });
 
 test('a discount is shared out by price, its parts add up, and it lowers the tax', () => {
@@ -64,21 +70,44 @@ test('a discount is shared out by price, its parts add up, and it lowers the tax
   expect(draftSums([line(1, 5)], 8)).toMatchObject({ discount: 5, total: 0 });
 });
 
-const page = { Statuses: { new: 'جديد', done: 'مكتمل' }, Payments: { cash: 'نقدًا' } };
-const fields = orderFields(field => ({ Total: 'الإجمالي', Status: 'الحالة' })[field] ?? field, page);
-const request = ({ q = '', ...part }: Partial<Filters>) => toRequest({ ...NO_FILTERS, ...part, q, asked: askedFor(q, fields) }, 'Asia/Riyadh');
+const listOf = (total: string, status: string, names: Record<string, string>, cash: string) => described({
+  OrderDate: 'moment', LineCount: 'number', CustomerName: 'text', Total: { kind: 'number', label: total },
+  Status: { kind: 'choice', label: status, choices: Object.entries(names).map(([value, text]) => ({ value, text })) }, Payment: { kind: 'choice', choices: [{ value: 'cash', text: cash }] },
+});
+const list = listOf('الإجمالي', 'الحالة', { new: 'جديد', done: 'مكتمل' }, 'نقدًا');
+const fields = orderFields(list);
+const request = ({ q = '', ...part }: Partial<Filters>) => toRequest({ ...NO_FILTERS, ...part, q, asked: askedFor(q, fields) });
 
 test('filters come back from the address, and what is not known is left out', () => {
-  const all = { ...NO_FILTERS, q: 'سامي الإجمالي>100', status: 'new', from: '2026-12-01', to: '2026-12-22', groups: ['Status', 'Payment'] };
+  const all = { ...NO_FILTERS, q: 'سامي الإجمالي>100', status: 'new', groups: ['Status', 'Payment'] };
   expect(readFilters(writeFilters(all), ['new'])).toEqual(all);
   expect(readFilters('?status=gone&from=x&groups=Status,Version,Status', ['new'])).toEqual({ ...NO_FILTERS, groups: ['Status'] });
   expect(writeFilters(NO_FILTERS)).toBe('');
 });
 
+test('a period and conditions come back from the address, and fixed days stand in it as before', () => {
+  const zone = 'Asia/Riyadh';
+  const conditions = conditionFields(list);
+  const more = (address: string) => { const { period, where } = readMore(address, conditions, zone); return { period, where }; };
+  const between = { kind: 'between' as const, from: '2026-12-01', to: '2026-12-22' };
+  expect(writeFilters({ ...NO_FILTERS, period: between })).toBe('?from=2026-12-01&to=2026-12-22');
+  expect(more('?from=2026-12-01&to=2026-12-22')).toEqual({ period: between, where: [] });
+  expect(more('?to=2026-12-22')).toEqual({ period: { kind: 'until', date: '2026-12-22' }, where: [] });
+  expect(more('?from=x&where=[7]')).toEqual({ period: null, where: [] });
+  const asked = { period: { kind: 'last' as const, count: 7, unit: 'day' as const }, where: [{ field: 'Payment', operator: 'noneOf' as const, value: ['cash'] }] };
+  const address = writeFilters({ ...NO_FILTERS, ...asked });
+  expect(more(address)).toEqual(asked);
+  expect(new URLSearchParams(tidied(`${address}&status=gone`, ['new']))).toEqual(new URLSearchParams(address));
+  /* A moving period gives the days of today. */
+  const { Criteria } = toRequest({ ...NO_FILTERS, ...withMeaning(asked.period, [], conditions, zone, () => '2026-12-26') });
+  expect(Criteria).toEqual([[['OrderDate'], '>=', '2026-12-19T21:00:00.000Z'], 'and', [['OrderDate'], '<', '2026-12-26T21:00:00.000Z']]);
+});
+
 test('words, conditions, the tab and the days are one request', () => {
+  const december = withMeaning({ kind: 'between', from: '2026-12-01', to: '2026-12-22' }, [], [], 'Asia/Riyadh');
   const days = [[['OrderDate'], '>=', '2026-11-30T21:00:00.000Z'], 'and', [['OrderDate'], '<', '2026-12-22T21:00:00.000Z']];
-  expect(request({ q: 'سامي', status: 'new', from: '2026-12-01', to: '2026-12-22' })).toEqual({ ContainsText: 'سامي', EqualityFilter: { Status: 'new' }, Criteria: days });
-  expect(request({ q: 'سامي الإجمالي>100 الحالة:مكتمل', from: '2026-12-01', to: '2026-12-22' })).toEqual({ ContainsText: 'سامي', EqualityFilter: {}, Criteria: [days, 'and', [[['Total'], '>', 100], 'and', [['Status'], 'in', [['done']]]]] });
+  expect(request({ q: 'سامي', status: 'new', ...december })).toEqual({ ContainsText: 'سامي', EqualityFilter: { Status: 'new' }, Criteria: days });
+  expect(request({ q: 'سامي الإجمالي>100 الحالة:مكتمل', ...december })).toEqual({ ContainsText: 'سامي', EqualityFilter: {}, Criteria: [days, 'and', [[['Total'], '>', 100], 'and', [['Status'], 'in', [['done']]]]] });
   expect(request({})).toEqual({ ContainsText: '', EqualityFilter: {} });
 });
 
@@ -87,7 +116,7 @@ test('a condition that nobody can read is searched for, and never left out', () 
 });
 
 test('a view that is saved in one language opens in the other', () => {
-  const english = orderFields(field => ({ Total: 'Total amount', Status: 'State' })[field] ?? field, { Statuses: { new: 'New', done: 'Done' }, Payments: { cash: 'Cash' } });
+  const english = orderFields(listOf('Total amount', 'State', { new: 'New', done: 'Done' }, 'Cash'));
   const typed = 'سامي الإجمالي>100 الحالة:جديد، مكتمل OrderDate>=01/12/2026';
   const stored = inWordsOf(withoutLanguage(fields), typed, fields);
   expect(stored).not.toMatch(/الإجمالي|جديد/);

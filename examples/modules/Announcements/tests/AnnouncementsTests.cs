@@ -24,12 +24,46 @@ public sealed class AnnouncementsTests
         Assert.Contains("مثبت", page.Html, StringComparison.Ordinal);
         Assert.DoesNotContain("/edit", page.Html, StringComparison.Ordinal);
         Assert.Contains("العيد", (await host.PartAsync(ModulePlaces.Dashboard, "latest", Reader)).Html, StringComparison.Ordinal);
+        var news = (await host.PartAsync(ModulePlaces.Dashboard, "news", Reader)).Card!.Value;
+        Assert.Equal("timeline", news.GetProperty("kind").GetString());
+        Assert.Equal("نُشر إعلان: العيد <b>قريب</b>", news.GetProperty("entries")[0].GetProperty("text").GetString());
         Assert.Equal((1, "example.announcements/announced"), Assert.Single(await host.PublishedAsync()) is var (company, name, _) ? (company, name) : default);
 
         await host.ActionAsync("save", new { id = $"{id}", title = "انتهى", text = "شكرًا" }, Writer);
         Assert.Contains("value=\"انتهى\"", (await host.PageAsync("edit", Writer, new { id })).Html, StringComparison.Ordinal);
         await host.ActionAsync("delete", new { id }, Writer);
         await Assert.ThrowsAsync<ModuleProblem>(() => host.PageAsync("edit", Writer, new { id }));
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task The_list_is_searched_sorted_and_cut_into_pages(bool isolated)
+    {
+        await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);
+        foreach (var title in new[] { "أحمد ينضم إلينا", "Zoo trip", "إجازة 50%" })
+            await host.ActionAsync("save", new { title, text = "نص" }, Writer);
+        await host.ActionAsync("save", new { title = "عند غيرنا", text = "نص" }, Writer with { CompanyId = 2 });
+
+        Assert.Equal("3: Zoo trip, أحمد ينضم إلينا", await FindAsync(new { sort = "title", isDown = false, page = 1, pageSize = 2 }));
+        Assert.Equal("3: Zoo trip", await FindAsync(new { sort = "title", isDown = true, page = 2, pageSize = 2 }));
+        Assert.Equal("1: أحمد ينضم إلينا", await FindAsync(new { search = " احمد " }));
+        Assert.Equal("1: إجازة 50%", await FindAsync(new { search = "%" }));
+        // The filters above the list. A period without an end is open there.
+        await host.ActionAsync("save", new { title = "مثبت", text = "نص", pinned = true }, Writer);
+        Assert.Equal("1: مثبت", await FindAsync(new { isPinned = true }));
+        Assert.Equal("3: إجازة 50%", await FindAsync(new { isPinned = false, isDown = true, pageSize = 1 }));
+        var today = DateTime.UtcNow.Date;
+        Assert.Equal("4: مثبت", await FindAsync(new { from = $"{today.AddDays(-1):yyyy-MM-dd}", to = $"{today.AddDays(1):yyyy-MM-dd}", isDown = true, pageSize = 1 }));
+        Assert.Equal("4: مثبت", await FindAsync(new { from = $"{today.AddDays(-1):yyyy-MM-dd}", isDown = true, pageSize = 1 }));
+        Assert.Equal("0: ", await FindAsync(new { to = $"{today.AddDays(-2):yyyy-MM-dd}" }));
+        // A name that is not a column of the list is never part of the command.
+        Assert.Equal("4: مثبت", await FindAsync(new { sort = "title; DROP TABLE announcements", isDown = true, pageSize = 1 }));
+        await Assert.ThrowsAsync<ModuleAccessException>(() => host.ActionAsync("find", new { }, Reader));
+
+        async Task<string> FindAsync(object asked)
+        {
+            var found = await host.ActionAsync("find", asked, Writer);
+            return $"{found.GetProperty("total")}: {string.Join(", ", found.GetProperty("rows").EnumerateArray().Select(row => row.GetProperty("title").GetString()))}";
+        }
     }
 
     [Theory, InlineData(false), InlineData(true)]

@@ -1,7 +1,13 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
+import { ROOT } from '../lib/source-files.mjs';
 import { call, LANGUAGES, open, sql } from './app.ts';
+
+/* What the owner looks at to close finding F-002: every stored entry as the database holds it, and its picture beside it. */
+const EVIDENCE = path.join(ROOT, 'artifacts/audit-examples');
 
 /* F-002 and AD-05.2. Real changes through the real services, read back from the database, and compared with what a person sees on
    the page of the audit log. The finding itself is closed only by the owner. */
@@ -73,6 +79,7 @@ describe.each(LANGUAGES)('%s', lang => {
     const page = await open(browser, `app-${lang}`, '/');
     const mark = `AU${lang.toUpperCase()}`;
     const id = await makeChanges(page, mark);
+    fs.mkdirSync(EVIDENCE, { recursive: true });
     const stored = sql<Stored[]>(`SELECT json_agg(json_build_object('id', "AuditEntryId", 'action', "Action", 'changes', "Changes") ORDER BY "AuditEntryId" DESC) FROM "AuditEntries" WHERE "RecordType" = 'Sales.Product' AND "RecordId" = '${id}'`);
     expect(stored.map(e => e.action)).toEqual(['Delete', 'Update', 'Update', 'Update', 'Update', 'Update', 'Insert']);
 
@@ -92,6 +99,9 @@ describe.each(LANGUAGES)('%s', lang => {
         return entry.action === 'Insert' ? { from: undefined, to } : { from: isSet(change.Old) ? readable(change, change.Old, change.OldText) : w.empty, to };
       }));
       compared += rows.length;
+      const name = path.join(EVIDENCE, `${lang}-${stored.length - i}-${entry.action.toLowerCase()}`);
+      await panel.screenshot({ path: `${name}.png`, animations: 'disabled' });
+      fs.writeFileSync(`${name}.json`, JSON.stringify(entry, null, 2));
       await page.keyboard.press('Escape');
       await panel.waitFor({ state: 'detached' });
     }

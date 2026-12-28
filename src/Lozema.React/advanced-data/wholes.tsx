@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import { formatNumber, formatPercent } from '@lozema/core';
-import { useState } from 'react';
-import { useReader } from '../index';
+import { use, useState } from 'react';
+import { chartChoosing, useReader } from '../index';
 import { MOST_SERIES, useFills } from '../charts/marks';
 import { ringPath, sharesOf, type Part, type Share } from './shares';
 import { useWords } from './words';
@@ -23,7 +23,8 @@ const useParts = () => {
 /** The part under the pointer, in the picture and in the list: the others step back. The numbers are always there, so nobody needs a pointer. */
 const useOver = () => {
   const [over, setOver] = useState<string>();
-  return (id: string) => ({ className: over && (over === id ? 'lz-over' : 'lz-behind'), onPointerEnter: () => setOver(id), onPointerLeave: () => setOver(undefined) });
+  const choosing = use(chartChoosing);
+  return (id: string) => ({ className: over ? (over === id ? 'lz-over' : 'lz-behind') : choosing?.look(id), onPointerEnter: () => setOver(id), onPointerLeave: () => setOver(undefined), onClick: () => choosing?.press(id) });
 };
 type Over = ReturnType<typeof useOver>;
 
@@ -31,13 +32,14 @@ type Over = ReturnType<typeof useOver>;
 function PartList({ label, shares, format, over }: { label: string; shares: readonly Share[]; format: (value: number) => string; over: Over }) {
   const reader = useReader();
   const { patterns, fill } = useParts();
+  const choosing = use(chartChoosing);
   return (
     <ul className="lz-parts" aria-label={label}>
       {shares.map(({ id, name, value, share }, place) => (
         <li key={id} {...over(id)}>
           <svg width="12" height="12" aria-hidden="true">{place ? null : patterns}<rect width="12" height="12" rx="2" fill={fill(place)} /></svg>
           {/* The box keeps an English name at the side of the page. */}
-          <span><bdi>{name}</bdi></span>
+          <span>{choosing ? choosing.name(id, name) : <bdi>{name}</bdi>}</span>
           <bdi className="lz-num">{format(value)}</bdi>
           <bdi className="lz-num lz-muted">{formatPercent(share, reader)}</bdi>
         </li>

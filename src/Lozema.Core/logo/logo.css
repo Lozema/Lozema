@@ -1,6 +1,6 @@
 /* The logo: white on its own red box, the same in every theme and in high contrast. It never mirrors.
-   Up to 1199px only the L is shown.
-     <a class="lz-logo lz-logo-header" href="/" aria-label="Lozema"></a>    as tall as the header
+   Up to 1199px only the L is shown, and in the app menu always.
+     <a class="lz-logo lz-logo-header" href="/" aria-label="Lozema"></a>    at the top of the app menu
      <span class="lz-logo" role="img" aria-label="Lozema"></span>           on its own, for example on the sign-in page */
 .lz-logo {
   --lz-logo-box: 129px;
@@ -17,13 +17,6 @@
   color: #fff /* lint-ok: the logo is white in every theme */;
   forced-color-adjust: none;
   print-color-adjust: exact;
-}
-.lz-logo-header {
-  --lz-logo-box: 139px;
-  align-self: stretch;
-  block-size: auto;
-  min-block-size: var(--lozema-header-height);
-  border-radius: 0;
 }
 .lz-logo::after {
   content: "";
@@ -55,8 +48,23 @@
     --lz-logo-art: 21px;
     --lz-logo-shape: var(--lz-logo-mark);
   }
-  .lz-logo-header {
-    --lz-logo-box: 48px;
-    --lz-logo-art: 22px;
-  }
+}
+/* The mark of another company in the same place. */
+.lz-logo-own {
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  overflow: hidden;
+  block-size: var(--lozema-header-height);
+}
+.lz-logo-own > * {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+}
+.lz-logo-header {
+  --lz-logo-art: 28px;
+  --lz-logo-shape: var(--lz-logo-mark);
+  inline-size: auto;
+  block-size: var(--lozema-header-height);
+  border-radius: 0;
 }

@@ -1,5 +1,5 @@
 import { formatNumber } from '@lozema/core';
-import { focusCell, gridOf, isArabic, viewOf, type Item, type List, type RowsView } from './framework.ts';
+import { digitsOf, focusCell, gridOf, isArabic, viewOf, type Item, type List, type RowsView } from './framework.ts';
 
 const words = {
   ar: { loading: 'جارٍ تحميل صفوف أخرى', shown: 'المعروض # من #', failed: 'تعذّر تحميل بقية الصفوف.', again: 'المحاولة مرة أخرى' },
@@ -18,7 +18,7 @@ const AHEAD = 1.5;
 export function loadWhileScrolling(list: List, { size = 200 }: { size?: number } = {}): void {
   const [grid, view] = [gridOf(list), viewOf(list) as OpenView];
   const w = words[isArabic(list.domNode) ? 'ar' : 'en'];
-  const reader = { language: isArabic(list.domNode) ? 'ar' : 'en' } as const;
+  const reader = { language: isArabic(list.domNode) ? 'ar' : 'en', digits: digitsOf() } as const;
   const container = grid.getContainerNode();
   const id = view.getIdPropertyName();
   view.rowsPerPage = size;

@@ -3,6 +3,7 @@ import { Button, Callout, Combobox, EmptyState, Field, Toasts, useAddress } from
 import type { ListResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { PageActions } from '../../Shared/PageActions.tsx';
 import { ask, inPage } from '../../Shared/page.tsx';
 import { may, newTask } from '../client.ts';
 import { text as shared } from '../parts.tsx';
@@ -31,7 +32,7 @@ function Timeline() {
         <div className="task-filters">
           {projects?.length ? <Field label={text('Project')}><Combobox items={projects.map(one => ({ value: String(one.ProjectId), text: one.Name, detail: one.Code }))} value={project ? String(project) : null} onChange={value => { if (value) choose(value); }} /></Field> : null}
         </div>
-        {project && may('Create') ? <Button variant="main" icon="plus" onClick={() => newTask({ ProjectId: project })}>{shared('New')}</Button> : null}
+        {project && may('Create') ? <PageActions><Button variant="main" icon="plus" onClick={() => newTask({ ProjectId: project })}>{shared('New')}</Button></PageActions> : null}
       </div>
       {problem ? <Callout tone="danger" title={text('NotLoaded')} announce actions={<Button size="sm" onClick={() => setAsked(asked + 1)}>{shared('Reload')}</Button>}>{problem}</Callout> : null}
       {project ? <Suspense fallback={<Waiting />}><Plan key={project} project={project} /></Suspense> : projects ? <EmptyState kind="noData" title={text('NoProject')} text={text('NoProjectText')} /> : problem ? null : <Waiting />}

@@ -7,7 +7,7 @@
   min-inline-size: 0;
   min-block-size: 0;
   overflow: auto;
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
 }
@@ -76,7 +76,7 @@
 .lz-kanban-count,
 .lz-kanban-none {
   color: var(--lozema-text-secondary);
-  font-weight: 400;
+  font-weight: var(--lozema-body-weight);
 }
 .lz-kanban-none {
   margin: 0;
@@ -104,7 +104,7 @@
   gap: var(--lozema-space-2);
   min-block-size: 6rem;
   padding: var(--lozema-space-2);
-  border: 1px solid transparent;
+  border: var(--lozema-line) transparent;
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-page);
 }
@@ -130,7 +130,7 @@
 .lz-kanban-card {
   display: flow-root;
   padding: var(--lozema-space-2) var(--lozema-space-3);
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
   cursor: grab;

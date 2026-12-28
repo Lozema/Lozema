@@ -16,6 +16,7 @@ public sealed class CalendarEndpoint(TaskActors actors, CalendarDesk calendar) :
     {
         ArgumentNullException.ThrowIfNull(request);
         calendar.Move(uow, actors.Current, request);
-        return new() { TaskId = request.TaskId };
+        var version = uow.Connection.Query<int>("SELECT \"Version\" FROM \"Tasks\" WHERE \"TaskId\" = @id", new { id = request.TaskId }).Single();
+        return new() { TaskId = request.TaskId, Version = version };
     }
 }

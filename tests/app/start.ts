@@ -15,9 +15,11 @@ export interface RunningApp {
   url: string;
   password: string;
   /** The packages of the example module: signed by a publisher that the application trusts, and by a stranger. */
-  modules: { trusted: string; guest: string; newer: string; stranger: string };
+  modules: { trusted: string; guest: string; quiet: string; newer: string; stranger: string };
   /** How the publisher of the guest manages this installation: the file that the application asks for, and the key that signs it. */
   management: { file: string; key: string; installation: string };
+  /** The file with everything that the application wrote, for a test that fails and nobody knows why. */
+  log: string;
   /** The file with every usage report that arrived. */
   reports: string;
   /** Where the database is, for `sql` in `app.ts`. */
@@ -101,7 +103,16 @@ export default async function start(project: TestProject) {
     .replace(/"access": \{/, '"access": {\n    "network": [{ "host": "news.example.com", "reason": { "ar": "عناوين الأخبار", "en": "Headlines" } }],'));
   tool('keys', 'guest');
   tool('pack', guest, '--key', 'guest.private.pem', '--out', 'guest');
-  const modules = { trusted, guest: path.join(made, 'guest/guest.announcements-1.0.0.lzmod'), newer: trusted.replace('1.0.0', '1.1.0'), stranger: packed('stranger') };
+  /* And one that asks for nothing at all, as every new module does. */
+  const quiet = path.join(ROOT, 'artifacts/app-tests/Quiet/src');
+  fs.rmSync(path.dirname(quiet), { recursive: true, force: true });
+  fs.cpSync(path.join(ROOT, 'examples/modules/Announcements/src'), quiet, { recursive: true, filter: file => !/[\\/](?:bin|obj)$/.test(file) });
+  const alone = path.join(quiet, 'module.json');
+  fs.writeFileSync(alone, fs.readFileSync(alone, 'utf8').replace('"example.announcements"', '"guest.quiet"').replace(/ {2}"access": \{[^}]*\},\n/, ''));
+  const source = path.join(quiet, 'AnnouncementsModule.cs');
+  fs.writeFileSync(source, fs.readFileSync(source, 'utf8').replace(/\n\s*\.On\("core\/sales\.order\/update", OrderChangedAsync\)/, ''));
+  tool('pack', quiet, '--key', 'guest.private.pem', '--out', 'guest');
+  const modules = { trusted, guest: path.join(made, 'guest/guest.announcements-1.0.0.lzmod'), quiet: path.join(made, 'guest/guest.quiet-1.0.0.lzmod'), newer: trusted.replace('1.0.0', '1.1.0'), stranger: packed('stranger') };
 
   const management = { file: path.join(made, 'configuration.json'), key: fs.readFileSync(path.join(made, 'guest.private.pem'), 'utf8'), installation: 'the-installation-of-the-tests' };
   /* It also takes the usage reports, as a receiver would. */
@@ -168,8 +179,10 @@ export default async function start(project: TestProject) {
       SELECT 'app-en', replace("NormalizedUsername", 'AR', 'EN'), 'en', 'Test Administrator', "Source", "PasswordHash", "PasswordSalt", "InsertDate", "InsertUserId", "IsActive" FROM "Users" WHERE "Username" = 'app-ar';
       INSERT INTO "UserRoles" ("UserId", "RoleId") SELECT n."UserId", r."RoleId" FROM "Users" n, "Users" o JOIN "UserRoles" r ON r."UserId" = o."UserId" WHERE n."Username" = 'app-en' AND o."Username" = 'app-ar'`);
     let log = '';
+    const written = path.join(made, 'application.log');
+    fs.writeFileSync(written, '');
     app = spawn(program, [], { cwd: folder, env });
-    for (const s of [app.stdout, app.stderr]) s?.on('data', (d: Buffer) => { log = (log + d.toString()).slice(-4000); });
+    for (const s of [app.stdout, app.stderr]) s?.on('data', (d: Buffer) => { log = (log + d.toString()).slice(-4000); fs.appendFileSync(written, d); });
     const url = `http://127.0.0.1:${port}`;
     let ready = false;
     for (let i = 0; i < 120 && !ready && app.exitCode === null; i++) {
@@ -178,7 +191,7 @@ export default async function start(project: TestProject) {
     }
     if (!ready) throw new Error(`The application does not answer: ${log}`);
     if (!isChromium) proxy = await secure(port);
-    project.provide('app', { url: proxy ? `https://localhost:${(proxy.address() as net.AddressInfo).port}` : url, password, modules, management, reports, database });
+    project.provide('app', { url: proxy ? `https://localhost:${(proxy.address() as net.AddressInfo).port}` : url, password, modules, management, reports, log: written, database });
   } catch (error) {
     await stop();
     throw error;

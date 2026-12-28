@@ -36,15 +36,17 @@
         "The 20 parts of section 27"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
-        "deployed": "open",
+        "implemented": "done",
+        "tested": "none",
+        "merged": "none",
+        "deployed": "none",
         "verified": "open"
       },
       "pull_requests": [],
       "evidence": [],
-      "left": []
+      "left": [
+        "The owner reads it; it is a private document, outside the repository"
+      ]
     }
   ]
 }

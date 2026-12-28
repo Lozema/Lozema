@@ -22,10 +22,13 @@ namespace Lozema.Admin.Host;
 /// <param name="Icon">A name of <see cref="Lozema.AspNetCore.LozemaIcons"/>.</param>
 public sealed record MenuPage(LocalText? Section, LocalText Name, string Icon, string Address, string? Permission = null, string? Words = null);
 
+/// <summary>The main button of a page, which stands in the header on a wide screen. The page hands it over in <c>ViewData["MainAction"]</c> and keeps a copy with <c>lz-in-content</c> for narrow ones.</summary>
+public sealed record PageAction(string Address, string Icon, LocalText Name);
+
 /// <param name="Id">Empty for a page that is a section by itself, such as the dashboard.</param>
 public sealed record MenuSection(string Id, LocalText Name, string Icon, IReadOnlyList<MenuPage> Pages)
 {
-    /// <summary>Stands at the foot of the rail, below the arrows.</summary>
+    /// <summary>Stands at the foot of the rail, above the notices.</summary>
     public const string Settings = "settings";
     public bool IsPage => Id.Length == 0;
 }
@@ -51,7 +54,9 @@ public static class MainMenu
         new(TaskTexts.Section, ReportPageTexts.Title, "chart", ReportPages.Address, TaskReportPermissions.View, "تقرير إنجاز تأخير توزيع العمل المتبقي زمن completion overdue workload burndown burnup cycle lead time"),
         new(TaskTexts.Section, TaskSettingPageTexts.Title, "gear", TaskSettingPages.Address, TaskPermissions.Settings, "سير العمل حالات تصنيفات حقول خطوات workflow statuses categories custom fields steps"),
         new(ShellTexts.Sales, ProductTexts.Title, "box", "~/products", ProductPermissions.View, "أصناف سلع مخزون بضاعة items goods stock catalog inventory"),
+        new(ShellTexts.Sales, CategoryTexts.Title, "list", "~/categories", ProductPermissions.View, "تصنيفات أقسام مجموعات شجرة categories groups tree hierarchy"),
         new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View, "مبيعات عملاء فواتير شحن sales customers purchases shipping"),
+        new(ShellTexts.Sales, OrderAnalysisTexts.Title, "chart", "~/orders/analysis", OrderPermissions.View, "رسوم إحصاء مبيعات عملاء فترات charts statistics customers periods insights"),
         new(ShellTexts.Sales, RefundTexts.List, "history", "~" + RefundsPage.Address, RefundsPage.Right, "مرتجعات استرجاع رد مبالغ مدفوعات تسويات refunds returns money back payments adjustments"),
         new(ShellTexts.Sales, ReportTexts.Title, "columns", "~/reports", OrderPermissions.View, "تحليل جدول محوري مقارنة analysis pivot table compare"),
         new(InventoryTexts.Stock, InventoryTexts.Movements, "list", "~/stock-movements", InventoryPermissions.View, "بضاعة جرد استلام نقل كميات stock ledger receive count transfer quantities"),
@@ -82,7 +87,7 @@ public static class MainMenu
     {
         ArgumentNullException.ThrowIfNull(modules);
         return modules.Current.Running.Values.OrderBy(module => module.Manifest.Id, StringComparer.Ordinal).SelectMany(module => module.Manifest.Menu.Select(line => new MenuPage(
-            ShellTexts.Modules, new LocalText(ModuleNames.MenuKey(module.Manifest, line)), LozemaIcons.Has(line.Icon) ? line.Icon : "box",
+            ShellTexts.Modules, new LocalText(ModuleNames.MenuKey(module.Manifest, line)), LozemaIcons.Has(line.Icon) || LozemaIcons.IsDrawing(line.Icon) ? line.Icon : "box",
             $"~/m/{module.Manifest.Id}{(line.Page.Length == 0 ? "" : "/")}{line.Page}", line.Right is null ? null : ModulePermissionKeys.ThatGive(module.Manifest, line.Right))));
     }
 

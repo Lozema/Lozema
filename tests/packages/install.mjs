@@ -71,13 +71,14 @@ function everyImport() {
   return `${lines.map((name, i) => `import * as all${i} from '${name}';`).join('\n')}\nexport default [${lines.map((_, i) => `all${i}`).join(', ')}];\n`;
 }
 
-/** Every example of the guides as a file of the application. The Arabic guides have the same ones, see tests/guides. */
+/** Every example of the guides, and of the page about React in modules, as a file of the application. The Arabic guides have the same ones, see tests/guides. */
 function writeExamples() {
   const folder = path.join(place, 'src/guides');
   fs.mkdirSync(folder);
   /* The style sheet that an example of the guide about themes loads. */
   fs.writeFileSync(path.join(folder, 'my-theme.css'), '');
-  return ORDER.flatMap(name => codeOf(readMarkdown('en', name)).flatMap(({ lang, text }, i) => {
+  const pages = [...ORDER.map(name => [name, readMarkdown('en', name)]), ['modules-react', fs.readFileSync(path.join(ROOT, 'docs/modules/react.md'), 'utf8')]];
+  return pages.flatMap(([name, markdown]) => codeOf(markdown).flatMap(({ lang, text }, i) => {
     if (!['ts', 'tsx', 'css'].includes(lang)) return [];
     const file = path.join(folder, `${name}-${i}.${lang}`);
     fs.writeFileSync(file, `${text}\n`);

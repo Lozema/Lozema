@@ -26,6 +26,7 @@ public static class CalendarPageTexts
     public static readonly LocalText HourNeedsDay = "اختر اليوم الذي تتبعه هذه الساعة.";
     public static readonly LocalText BadDates = "صحح التاريخ أو الساعة أولًا.";
     public static readonly LocalText Planned = "مخططة، لم تُنشأ بعد";
+    public static readonly LocalText DayOff = "يوم عطلة";
     public static readonly LocalText Repeats = "متكررة";
     public static readonly LocalText Make = "إنشاؤها الآن";
     public static readonly LocalText Made = "أُنشئت المهمة";

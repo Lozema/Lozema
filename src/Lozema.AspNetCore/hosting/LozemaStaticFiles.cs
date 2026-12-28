@@ -88,7 +88,7 @@ public static partial class LozemaStaticFiles
     [GeneratedRegex(@"\.(css|js|json|map|svg|txt)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Compressible();
 
-    [GeneratedRegex(@"-[A-Z0-9]{8}\.js$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"-[A-Z0-9]{8}\.(js|css)$", RegexOptions.CultureInvariant)]
     private static partial Regex HashInName();
 
     /// <summary>The type of "page.js.br" is that of "page.js".</summary>

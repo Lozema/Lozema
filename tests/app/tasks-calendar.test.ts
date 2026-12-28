@@ -39,16 +39,15 @@ test('a task is dragged, stretched and added with the mouse, and the same with t
   await drag(page, task(page, id), cell(page, 15));
   await expect.poll(() => stored(id)).toEqual([null, null, on(15), null]);
   await ready(page);
-  await drag(page, task(page, id).locator('.lz-event-end'), cell(page, 17));
+  await drag(page, task(page, id).locator('[data-end]'), cell(page, 17));
   await expect.poll(() => stored(id)).toEqual([on(15), null, on(17), null]);
   await ready(page);
 
   await task(page, id).first().locator('.lz-event').focus();
   await page.keyboard.press('Alt+ArrowUp');
   await page.keyboard.press('Alt+ArrowLeft');
+  /* One key right after the other: no press is lost and none is refused, though the first is still being stored. */
   await page.keyboard.press('Alt+Shift+ArrowRight');
-  expect(stored(id)).toEqual([on(15), null, on(17), null]);
-  await page.keyboard.press('Enter');
   await expect.poll(() => stored(id)).toEqual([on(9), null, on(10), null]);
   await ready(page);
 
@@ -78,13 +77,12 @@ test('hours move by the clock of the reader, and a new task takes the hour that 
   await task(page, id).locator('.lz-event').focus();
   await page.keyboard.press('Alt+ArrowDown');
   await page.keyboard.press('Alt+ArrowDown');
-  await page.keyboard.press('Enter');
   /* The clocks of the task stay those of Cairo. */
   await expect.poll(() => stored(id)).toEqual([on(12), '10:30', on(12), '11:30']);
   await page.locator(`[data-event="${id}"] .lz-event`, { hasText: before!.Start.slice(11, 13) }).waitFor();
-  const grid = (await page.locator('.lz-hours-grid').boundingBox())!;
+  const grid = (await page.locator('.lz-hours ol').boundingBox())!;
   await page.locator('.lz-hours').evaluate(box => { box.scrollTop = 0; });
-  const top = (await page.locator('.lz-hours-grid').boundingBox())!;
+  const top = (await page.locator('.lz-hours ol').boundingBox())!;
   await page.mouse.click(grid.x + 30, top.y + (top.height / 24) * 3.1);
   const form = page.getByRole('dialog', { name: 'New task' });
   expect(await form.getByLabel('Time', { exact: true }).inputValue()).toBe('03:00');
@@ -154,16 +152,16 @@ test('a day of a series can be created early or skipped, and not dragged', async
   await page.goto(`/tasks/calendar?who=all&project=${ProjectId}&view=agenda`);
   await page.getByRole('button', { name: 'التالي' }).click();
   await ready(page);
-  const planned = page.locator('.lz-event-planned');
+  const planned = page.locator('[data-event*="@"] > .lz-event');
   await expect.poll(() => planned.count()).toBeGreaterThan(27);
   const all = await planned.count();
-  expect(await planned.first().getAttribute('aria-keyshortcuts')).toBeNull();
+  expect(await page.locator('[data-event*="@"] [data-end]').count()).toBe(0);
   await planned.nth(1).click();
   await page.getByRole('button', { name: 'تخطي هذه المرة' }).click();
   await expect.poll(() => planned.count()).toBe(all - 1);
   await planned.nth(1).click();
   await page.getByRole('button', { name: 'إنشاؤها الآن' }).click();
-  await expect.poll(() => page.locator('.lz-event:not(.lz-event-planned)').count()).toBe(1);
+  await expect.poll(() => page.locator('[data-event]:not([data-event*="@"]) > .lz-event').count()).toBe(1);
   await page.context().close();
 }, 60_000);
 
@@ -178,7 +176,7 @@ test('nobody sees the day of a task that is not theirs to see, and whoever only 
   await ready(reader);
   await task(reader, shown).waitFor();
   expect(await task(reader, hidden).count()).toBe(0);
-  expect(await task(reader, shown).locator('.lz-event-end').count()).toBe(0);
+  expect(await task(reader, shown).locator('[data-end]').count()).toBe(0);
   await drag(reader, task(reader, shown), cell(reader, 18));
   await editor.goto(`/tasks/calendar?who=all&project=${ProjectId}`);
   await ready(editor);

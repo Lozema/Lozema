@@ -44,7 +44,7 @@ try {
 
   const arabic = await fetch(url);
   const first = await arabic.text();
-  expect(first.includes('lang="ar" dir="rtl" data-lz-theme="haly"') && first.includes('مرحبًا'), `it does not start in Arabic:\n${first}`);
+  expect(first.includes('lang="ar" dir="rtl" data-lz-theme="azure-accessible"') && first.includes('مرحبًا'), `it does not start in Arabic:\n${first}`);
   expect(first.includes('<svg'), 'the icon is missing');
   expect(arabic.headers.get('content-security-policy'), 'it sends no content security policy');
   const chosen = await fetch(`${url}/language/en`, { method: 'POST', redirect: 'manual' });

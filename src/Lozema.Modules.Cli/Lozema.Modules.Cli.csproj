@@ -12,7 +12,7 @@
     <!-- The files of a new module. They are compiled there and not here. -->
     <Compile Remove="template/**" />
     <None Remove="template/**" />
-    <EmbeddedResource Include="template/**" LogicalName="template/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="template/**" WithCulture="false" LogicalName="template/%(RecursiveDir)%(Filename)%(Extension)" />
     <None Include="README.md" Pack="true" PackagePath="/" />
     <ProjectReference Include="../Lozema.Modules/Lozema.Modules.csproj" />
   </ItemGroup>

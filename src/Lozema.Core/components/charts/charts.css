@@ -53,6 +53,11 @@
   stroke-width: 4;
   paint-order: stroke;
 }
+.lz-chart-note {
+  fill: var(--lozema-text-secondary);
+  stroke: var(--lozema-text-secondary);
+  stroke-dasharray: 2 3;
+}
 .lz-chart-band {
   fill: var(--lozema-bg-hover);
 }

@@ -6,10 +6,30 @@ namespace Lozema.Admin.Host.Services;
 /// A list whose search box follows the Arabic rules. Every typed word must be in one of the quick search fields, in any order.
 /// Fields that are not texts, such as numbers, are compared with everything that was typed, as usual.
 /// A condition that a text contains something follows the same rules.
+/// No list is without end: a request gets at most <see cref="Most"/> rows, and one that takes longer than <see cref="LongestWait"/> is stopped.
 /// </summary>
 public abstract class SearchListHandler<TRow>(IRequestContext context) : ListRequestHandlerAsync<TRow>(context)
     where TRow : class, IRow, new()
 {
+    /// <summary>Also for a request that names no number. The total count tells that there are more. Only the server itself may ask for more, with <see cref="WholeListRequest"/>.</summary>
+    public const int Most = 1000;
+
+    /// <summary>The database stops the query then, and does not go on for somebody who no longer waits.</summary>
+    protected virtual TimeSpan LongestWait => TimeSpan.FromSeconds(Request is WholeListRequest ? 30 : 15);
+
+    /// <summary>The request named no number of rows, so it means all of them, which are usually few. Two steps would only be slower.</summary>
+    private bool wantsAll;
+
+    protected override async Task ValidateRequestAsync(CancellationToken cancellationToken = default)
+    {
+        await base.ValidateRequestAsync(cancellationToken);
+        if (ExecutionMode == ListExecutionMode.QueryCapture || Request is WholeListRequest)
+            return;
+        wantsAll = Request.Take <= 0;
+        if (wantsAll || Request.Take > Most)
+            Request.Take = Most;
+    }
+
     /// <summary>Texts to search besides the quick search fields, in SQL as their index is written, unless the request names one field.</summary>
     protected virtual IEnumerable<string> OtherTexts => [];
 
@@ -26,7 +46,7 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
     protected virtual IReadOnlyList<Together> AllTogether => [];
 
     /// <summary>A page is read in two steps: which rows stand on it, with nothing but what decides that, and then those rows with all they show.</summary>
-    private bool IsPage => Request.Take is > 0 and <= 1000 && ExecutionMode != ListExecutionMode.QueryCapture && DistinctFields is null && Row.IdField is not null;
+    private bool IsPage => !wantsAll && Request.Take is > 0 and <= Most && ExecutionMode != ListExecutionMode.QueryCapture && DistinctFields is null && Row.IdField is not null;
 
     /// <summary>The second step of a page.</summary>
     private bool isShowing;
@@ -98,6 +118,20 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
     }
 
     protected override async Task ExecuteQueryAsync(CancellationToken cancellationToken = default)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(LongestWait);
+        try
+        {
+            await ReadRowsAsync(limit.Token);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new ValidationError("TooSlow", null, ListTexts.TooSlow.ToString(Localizer));
+        }
+    }
+
+    private async Task ReadRowsAsync(CancellationToken cancellationToken)
     {
         if (!IsPage || Row.IdField is not { } id)
         {
@@ -187,6 +221,15 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
             ApplyFieldContainsText(field, containsText, id, ref found, ref orFalse);
         query.Where(~found);
     }
+}
+
+/// <summary>For the server itself, such as a file. A request from outside never becomes one, so it says how many rows it takes and nothing cuts them.</summary>
+public sealed class WholeListRequest : ListRequest;
+
+[NestedLocalTexts(Prefix = "Site.Lists.")]
+public static class ListTexts
+{
+    public static readonly LocalText TooSlow = "القائمة احتاجت وقتًا أطول من المسموح. ضيّق البحث أو الفترة ثم حاول مرة أخرى.";
 }
 
 /// <param name="Alias">Its name in the query.</param>

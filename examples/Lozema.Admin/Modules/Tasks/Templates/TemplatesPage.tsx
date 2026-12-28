@@ -3,6 +3,7 @@ import { Badge, Button, Callout, ConfirmDialog, EmptyState, FilterBar, Field, Ic
 import { resolveUrl, type ServiceResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { PageActions } from '../../Shared/PageActions.tsx';
 import { ask, inPage } from '../../Shared/page.tsx';
 import { may, page } from '../client.ts';
 import { Facts, number, text as shared } from '../parts.tsx';
@@ -38,7 +39,7 @@ function Templates() {
   const menu = (one: Template): MenuEntry[] => (one.MayEdit ? [{ text: text('Edit'), icon: 'edit', onSelect: () => setOpened({ what: 'edit', one }) }, 'separator', { text: text('Delete'), icon: 'trash', danger: true, onSelect: () => setOpened({ what: 'delete', one }) }] : []);
   return (
     <>
-      {add ? <div className="task-tools">{add}</div> : null}
+      {add ? <PageActions><div className="task-tools">{add}</div></PageActions> : null}
       <FilterBar search={q} onSearch={value => set({ q: value })} placeholder={text('Find')} count={count} onClear={clear} result={templates ? text('Found', number(templates.length)) : undefined}>
         <Field label={text('Kind')}><Select value={kind || null} placeholder={text('All')} items={[{ value: 'task', text: text('OfTask') }, { value: 'project', text: text('OfProject') }]} onChange={value => set({ kind: value ?? '' })} /></Field>
         <Field label={text('Whose')}><Select value={own || null} placeholder={text('All')} items={[{ value: 'own', text: text('Mine') }, { value: 'others', text: text('Others') }]} onChange={value => set({ own: value ?? '' })} /></Field>

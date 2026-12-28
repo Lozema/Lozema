@@ -1,3 +1,5 @@
+using Lozema.AspNetCore.Metadata;
+
 namespace Lozema.Admin.Inventory;
 
 /// <summary>Counting, receiving and moving goods needs the right that changes the stock of a product: <c>ProductPermissions.Stock</c>.</summary>
@@ -14,30 +16,30 @@ public static class InventoryPermissions
 [EnumKey("Inventory.MovementKind")]
 public abstract class MovementKind : StringEnum
 {
-    [DescriptionText("رصيد افتتاحي")]
+    [DescriptionText("رصيد افتتاحي"), Tone(ChoiceTone.Neutral)]
     public const string Opening = "opening";
-    [DescriptionText("استلام بضاعة")]
+    [DescriptionText("استلام بضاعة"), Tone(ChoiceTone.Success)]
     public const string Receipt = "receipt";
-    [DescriptionText("تصحيح بعد الجرد")]
+    [DescriptionText("تصحيح بعد الجرد"), Tone(ChoiceTone.Warning)]
     public const string Count = "count";
-    [DescriptionText("نقل بين المستودعات")]
+    [DescriptionText("نقل بين المستودعات"), Tone(ChoiceTone.Neutral)]
     public const string Transfer = "transfer";
-    [DescriptionText("حجز لطلب")]
+    [DescriptionText("حجز لطلب"), Tone(ChoiceTone.Info)]
     public const string Reserve = "reserve";
-    [DescriptionText("إلغاء حجز")]
+    [DescriptionText("إلغاء حجز"), Tone(ChoiceTone.Info)]
     public const string Release = "release";
-    [DescriptionText("شحن")]
+    [DescriptionText("شحن"), Tone(ChoiceTone.Info)]
     public const string Shipment = "shipment";
-    [DescriptionText("مرتجع معتمد")]
+    [DescriptionText("مرتجع معتمد"), Tone(ChoiceTone.Success)]
     public const string Return = "return";
-    [DescriptionText("تالف إلى الحجر")]
+    [DescriptionText("تالف إلى الحجر"), Tone(ChoiceTone.Warning)]
     public const string Quarantine = "quarantine";
-    [DescriptionText("إعادة من الحجر")]
+    [DescriptionText("إعادة من الحجر"), Tone(ChoiceTone.Success)]
     public const string Restore = "restore";
-    [DescriptionText("إتلاف")]
+    [DescriptionText("إتلاف"), Tone(ChoiceTone.Danger)]
     public const string Scrap = "scrap";
     /// <summary>The product was deleted with goods still on hand.</summary>
-    [DescriptionText("حذف المنتج")]
+    [DescriptionText("حذف المنتج"), Tone(ChoiceTone.Danger)]
     public const string Removed = "removed";
 }
 
@@ -51,6 +53,8 @@ public static class InventoryTexts
     public static readonly LocalText Warehouse = "المستودع";
     public static readonly LocalText Stock = "المخزون";
     public static readonly LocalText SearchHint = "رمز المنتج أو اسمه";
+    public static readonly LocalText WarehouseHint = "رمز المستودع أو اسمه";
+    public static readonly LocalText WarehousesShown = "المستودعات المعروضة: {0} من {1}";
     public static readonly LocalText AllKinds = "كل الأنواع";
     public static readonly LocalText AllWarehouses = "كل المستودعات";
     public static readonly LocalText From = "من تاريخ";
@@ -83,13 +87,9 @@ public static class InventoryTexts
     public static readonly LocalText NotRead = "تعذرت قراءة المخزون";
     public static readonly LocalText TryAgain = "المحاولة مرة أخرى";
     public static readonly LocalText Add = "إضافة مستودع";
-    public static readonly LocalText EnglishNameHint = "بدونه يظهر الاسم العربي.";
-    public static readonly LocalText CodeHint = "مثل RUH-1.";
-    public static readonly LocalText MakeDefault = "المستودع الافتراضي";
-    public static readonly LocalText DefaultHint = "تُحجز منه الطلبات أولًا، وإليه تدخل كميات المنتجات الجديدة.";
+    public static readonly LocalText Default = "الافتراضي";
     public static readonly LocalText InUse = "يعمل";
     public static readonly LocalText Closed = "متوقف";
-    public static readonly LocalText CloseHint = "لا يُوقف مستودع فيه بضاعة.";
     public static readonly LocalText WarehouseSaved = "حُفظ المستودع.";
     public static readonly LocalText Order = "الطلب {0}";
 

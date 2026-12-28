@@ -1,18 +1,18 @@
 /** @jsxImportSource react */
 import { Button, DatePicker, Field, FilterBar, Select, Skeleton, ToggleButton } from '@lozema/react';
-import type { GridField } from '@lozema/react/grid-tools';
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { daysNeedArchive, NO_FILTERS, type Filters, type Names } from './entries.ts';
+import type { ListField } from '../Shared/conditions.ts';
 import { say, zone } from '../Shared/page.tsx';
 import { ListQuery } from '../Shared/tools.tsx';
 
-export const title = (field: string) => say(`Db.Audit.AuditEntry.${field}`);
+const title = (field: string) => say(`Db.Audit.AuditEntry.${field}`);
 const DaysChart = lazy(() => import('./DaysChart.tsx'));
 const BY_DAY = 'lozema-audit-by-day';
 export interface Person { UserId: number; Username: string }
 
 /** The filters work together. A day that is not right yet changes nothing. */
-export function AuditFilters({ names, fields, people, filters, onChange, onRefresh, more }: { names: Names; fields: readonly GridField[]; people: readonly Person[]; filters: Filters; onChange: (filters: Filters) => void; onRefresh: () => void; more: ReactNode }) {
+export function AuditFilters({ names, fields, people, filters, onChange, onRefresh, more }: { names: Names; fields: readonly ListField[]; people: readonly Person[]; filters: Filters; onChange: (filters: Filters) => void; onRefresh: () => void; more: ReactNode }) {
   const [isByDay, setByDay] = useState(() => localStorage.getItem(BY_DAY) === 'open');
   const turnByDay = () => {
     localStorage.setItem(BY_DAY, isByDay ? 'closed' : 'open');

@@ -2,14 +2,18 @@
 import { formatDateTime, formatNumber, fromMoment, isLanguage, type Reader } from '@lozema/core';
 import { LozemaProvider } from '@lozema/react';
 import { localText, serviceCall, stringFormat, type ServiceError, type ServiceResponse } from '@serenity-is/corelib';
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
+/* From here and not from `react`, which this file would otherwise load for one name. */
+import { Fragment } from 'react/jsx-runtime';
 
 export const say = (key: string): string => localText(key);
 
-const lang = document.documentElement.lang;
-export const reader: Reader = { language: isLanguage(lang) ? lang : 'ar' };
+const { lang, dataset } = document.documentElement;
+export const reader: Reader = { language: isLanguage(lang) ? lang : 'ar', digits: dataset['digits'] === 'arab' ? 'arab' : 'latn' };
+/* The framework writes the numbers of its pager itself. */
+if (reader.digits === 'arab') void import('@lozema/bridge/pager-digits').then(({ pagersInArabic }) => pagersInArabic());
 /** The zone of the device. Every time and every day of the page is in it. */
 export const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -43,8 +47,8 @@ export const groupTitle = (column: string, value: string, count: number): Docume
 
 /** The server refused, in its own words and in the language of the reader. `field` is the name of the field that is wrong. */
 export class Refusal extends Error {
-  readonly code: string | undefined;
-  readonly field: string | undefined;
+  declare readonly code: string | undefined;
+  declare readonly field: string | undefined;
   constructor(message: string, code?: string, field?: string, cause?: unknown) {
     super(message, { cause });
     this.code = code;
@@ -52,11 +56,11 @@ export class Refusal extends Error {
   }
 }
 
-/** Calls a service of the server. When it refuses, the error is a `Refusal`. */
-export async function ask<Response extends ServiceResponse>(service: string, request: object): Promise<Response> {
+/** Calls a service of the server. When it refuses, the error is a `Refusal`. Without `blockUI` the page can be used while it waits, such as for one of several parts. */
+export async function ask<Response extends ServiceResponse>(service: string, request: object, blockUI = true): Promise<Response> {
   let refusal: ServiceError | undefined;
   try {
-    return await serviceCall<Response>({ service, request, errorMode: 'none', onError: response => { refusal = response?.Error; return true; } });
+    return await serviceCall<Response>({ service, request, blockUI, errorMode: 'none', onError: response => { refusal = response?.Error; return true; } });
   } catch (error) {
     throw refusal?.Message ? new Refusal(refusal.Message, refusal.Code, refusal.Arguments, error) : error;
   }

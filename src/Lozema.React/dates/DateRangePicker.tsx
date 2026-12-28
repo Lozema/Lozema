@@ -23,6 +23,8 @@ export interface DateRangePickerProps extends DayLimits {
   /** Ready periods. Without it: today, the last 7 and 30 days, and this month. `[]` shows none. */
   presets?: readonly DatePreset[] | undefined;
   disabled?: boolean | undefined;
+  /** Shows two months beside each other, on screens with room for them. For periods that cross the end of a month. */
+  twoMonths?: boolean | undefined;
 }
 
 /* Counted words need every plural form, so they are not among the replaceable texts. */
@@ -40,7 +42,7 @@ const problemOf = ({ from, to }: DateRange, limits: DayLimits, maxDays = Infinit
 };
 
 /** Two dates. Put it in a `Field` with `group`, which gives it its name. */
-export function DateRangePicker({ value, onChange, maxDays, presets, disabled, ...limits }: DateRangePickerProps) {
+export function DateRangePicker({ value, onChange, maxDays, presets, disabled, twoMonths, ...limits }: DateRangePickerProps) {
   const reader = useReader();
   const texts = useTexts();
   const today = useToday();
@@ -64,7 +66,7 @@ export function DateRangePicker({ value, onChange, maxDays, presets, disabled, .
       <label className="lz-field-hint" htmlFor={`${id}-${name}`}>
         {name === 'from' ? texts.rangeFrom : texts.rangeTo}
       </label>
-      <DateBox id={`${id}-${name}`} aria-invalid={typed.problem !== null || (typing === null && problem !== null) || aria['aria-invalid']} typed={typed} value={value[name]} range={value} disabled={disabled} {...limits} />
+      <DateBox id={`${id}-${name}`} aria-invalid={typed.problem !== null || (typing === null && problem !== null) || aria['aria-invalid']} typed={typed} value={value[name]} range={value} twoMonths={twoMonths} disabled={disabled} {...limits} />
     </div>
   );
   return (

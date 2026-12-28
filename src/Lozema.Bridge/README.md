@@ -7,6 +7,10 @@ It replaces no widget and holds no code of the paid edition.
 
 An application without the admin framework loads `@lozema/bridge/grid.css` and calls `adaptGrid(grid)` for each table. The [React guide](https://github.com/Lozema/Lozema/blob/develop/docs/guides/en/react.md) has a complete example.
 
+## Records in React
+
+`RecordGrid` from `@lozema/bridge/record-grid` is the grid as a React component for records with columns that people sort: the page gives it the rows and what they are sorted by, and says what opens a record. It needs `@lozema/react`, `@serenity-is/sleekgrid` and the styles of `@lozema/bridge/grid.css`, and stands inside `LozemaProvider`. <!-- dependency-note -->
+
 ## Use
 
 A Razor page of an application that references `Lozema.Bridge.csproj` writes `<partial name="_LozemaBridge" />` in its head, after the link to `lozema-core.css`. It loads everything below in the right order, with the texts, dates and numbers of the page's language. A page with a date editor of the framework also writes `ViewData["LozemaCalendar"] = true`, because the calendar is 17 KB that most pages do not need. The dates of the React components have a calendar of their own.
@@ -79,7 +83,9 @@ A condition that a text contains something is sent as `like`. PostgreSQL then co
 | `order`, `hearOrder` | The order that the reader chose, for an address or a saved view |
 | `hearHeaders` | Calls with each header, for controls such as `ColumnFilter` |
 | `exportRequest` | What the list shows now on all its pages |
-| option `layout` | `{ content, keep }`: how a person arranged the list. The page keeps the text, such as with the account. With it columns can be pinned |
+| option `layout` | `{ content, keep }`: how a person arranged the list. The page keeps the text, such as with the account. With it columns can be pinned at both ends |
+| `holdColumns`, `hasOwnColumns`, `hearColumns` | For saved views with columns of their own: while one is open, changes to the columns belong to it, and what the person arranged stays |
+| `wantedFilters`, `keepFilters` | The filters that the person wants above the list, for `FilterSet` |
 | `usualColumns`, `wantsCards`, `keepCards` | Takes back what the person arranged; whether the person wants cards |
 
 The number of rows on a page is kept on the device, for every list. The lists of `examples/Lozema.Admin` are built on it.
@@ -88,13 +94,42 @@ The number of rows on a page is kept on the device, for every list. The lists of
 
 `@lozema/bridge/list-parts` is a file of its own. Its functions belong to the components of `@lozema/react/grid-panels`; the look is in `lozema-grid-panels.css`.
 
-- `arrangedColumns(list)`, `arrangeColumns(list, columns)` and `widenColumn(list, id, step)` are what `ColumnChooser` needs: which columns there are, their order, which are pinned, and their width. A column with `togglable: false` always stays.
+- `arrangedColumns(list)`, `arrangeColumns(list, columns)` and `widenColumn(list, id, step)` are what `ColumnChooser` needs: which columns there are, their order, which are pinned at the start (`true`) or at the end (`'end'`), and their width. A column with `togglable: false` always stays.
 - `cardsOf(list, { title, selection })` shows the rows as cards on any screen. Order, filters, pages, groups and chosen rows are those of the table. Cells are not edited in cards.
 - `openRows(list, { render, name })` opens rows that show something below them. `render` is called when a row is opened, may load, and its failure offers to try again. Open rows stay open when the list is read again. The details stand beside pinned columns, and longer ones than `height` scroll.
 - `hearRowMenu(list, tell)` tells of a right press, a long press or the menu key on a row, for `RowMenu`.
 - `tellProblem(list)` says above the rows why they could not be loaded, with a button to ask again.
+- `readInOrder(list)` is for readers of the screen: with an order of several columns each one says its place and direction, and the rows stand in the page in the order in which they are seen, also after scrolling up.
 - `showTotals(list, { label, columns, read })` writes totals below a list with `showFooterRow: true`. The label says whether they cover the page or all results; `read` asks the server for those of all results. `withTotals(text, rows, totals)` puts sums behind the title of a group.
 - `shownRows(list)` gives the visible columns and the rows of the page, for `ExportDialog`.
+
+`@lozema/bridge/list-summaries` writes more than sums below a list and with its groups: average, count, smallest, largest, and own formulas from any columns. Where a column offers several, the person chooses, and `ListGrid` keeps the choice with the arrangement of the columns. Empty cells count for nothing, dates have a first and a last, and sums are exact to the last decimal place.
+
+```ts
+import { ratio, showSummaries, SUMMARY_ROW } from '@lozema/bridge/list-summaries';
+
+/* In getSlickOptions(): { ...super.getSlickOptions(), ...SUMMARY_ROW } */
+showSummaries(list, {
+  label: 'This page', choose: column => `Number below ${column}`, chosen: list.wantedSummaries, onChoose: chosen => list.keepSummaries(chosen),
+  columns: { Total: { sum: { name: 'Sum', of: 'sum' }, average: { name: 'Average', of: 'average' }, perItem: { name: 'Per item', of: get => ratio(get('sum', 'Total'), get('sum', 'LineCount')) } } },
+});
+```
+
+`@lozema/bridge/list-local` is for lists that have all their rows in the page. `holdRows` searches, filters and sorts them there and asks no server: words in any order by the Arabic rules, names in the order of the language, empty values last. `holdTree` does the same for a tree and keeps each row below its parent. Both are called in `afterInit()` of a list whose `usePager()` answers false. The pages `/warehouses` and `/categories` of the admin application use them.
+
+`@lozema/bridge/list-tree` is for a tree that is too large for that. `loadTree(list, options)` asks for the first level, and for each branch when it is first opened. `find(search)` searches on the server and shows what is found with the rows above it. With `onMove` rows are dragged, moved with Alt and the arrow keys, or with the entries of `menuOf(row)` for the menu of a row; a reason that `onMove` returns puts the row back and is shown. With `onChosen` each row has a box, and a chosen row stands for all below it. The page also loads `@lozema/bridge/list-tree.css`.
+
+On the server the namespace `Lozema.Bridge.Trees` answers it: a row implements `ITreeRow`, `TreeListHandler` reads one branch or the rows above some records, and `TreeSaveHandler` refuses a circle, a parent that is gone, too many levels, and a move without the version of the row. `TreeRows` has the same parts for handlers with another base. The queries are for PostgreSQL.
+
+```ts
+import { holdRows } from '@lozema/bridge/list-local';
+
+this.held = holdRows<Warehouse>(this, { text: one => `${one.Code} ${one.ArabicName}`, fits: one => !onlyActive || one.IsActive === 1 });
+/* Later, from the search field: */
+grid.held.show('جدة');
+```
+
+A reader of Arabic can choose Arabic digits: write `data-digits="arab"` on `<html>`, give `LozemaProvider` the same `digits`, and format cells with that reader. The framework writes the numbers of its pager itself; `pagersInArabic()` of `@lozema/bridge/pager-digits` shows them in Arabic digits and lets a page number be typed in either. Values, requests and files keep the plain numbers.
 
 `@lozema/bridge/list-keys` is for lists with `enableCellNavigation: true`: with `chooseWithArrows(list, selection)` Shift and the arrows take the rows along, and with `reachTotals(list)` the arrow down goes from the last row to the totals.
 

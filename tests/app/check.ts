@@ -20,6 +20,11 @@ export async function check(page: Page, errors: readonly string[]) {
         await Promise.allSettled(changes.map(one => one.finished));
       }
     });
+    /* A page shows its tools and its list together, but Safari takes a moment to pass that on to each part. Until then a field is in sight and its name is not. A name that stays hidden is found below. */
+    await page.waitForFunction(() => {
+      const isHidden = (one: Element) => getComputedStyle(one).visibility === 'hidden';
+      return [...document.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea')].every(field => isHidden(field) || ![...field.labels ?? []].some(isHidden));
+    }, undefined, { timeout: 5000 }).catch(() => undefined);
     /* It has no way into the closed frame of a module, and only its own letters to it fail, which Firefox reports as an error of the page. */
     expect(await page.evaluate(async () => {
       const { violations } = await (globalThis as never as { axe: { run: (what: Document, how: object) => Promise<{ violations: { id: string; nodes: { target: unknown }[] }[] }> } }).axe.run(document, { iframes: false });

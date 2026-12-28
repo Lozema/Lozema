@@ -1,24 +1,36 @@
 import { addDays, addMonths, compareTexts, formatDate, type Reader } from '@lozema/core';
+import { readExploration, type Exploration, type ExploreDimension, type ExploreMeasure } from '@lozema/react/chart-explorer';
 import type { PivotField, PivotLayout, PivotRow } from '@lozema/react/pivot-table';
-import { isDay, toAddress } from '../Shared/days.ts';
+import { isDay, toAddress } from '../Shared/conditions.ts';
 import type { ViewsData } from '../Shared/views.ts';
 
 /** ReportsPageModel of the server. */
-export interface PageData { Statuses: Record<string, string>; Payments: Record<string, string>; Views: ViewsData; MaySeeProducts: boolean }
+export interface PageData { Statuses: Record<string, string>; Payments: Record<string, string>; Views: ViewsData; MaySeeProducts: boolean; Measures: ServerMeasure[]; Dimensions: ServerDimension[] }
+/** ReportMeasure and ReportDimension of the server: what this person may count, and by what. */
+export interface ServerMeasure { Id: string; Title: string; Adds?: boolean; By: string[] }
+export interface ServerDimension { Id: string; Title: string; Type: ExploreDimension['type'] }
 /** OrderReportRow and ProductReportRow of the server. Empty values are left out. */
 export interface OrderRow { Day: string; Status: string; Payment: string; Orders: number; Total: number }
 export interface ProductRow { Month: string; ProductId?: number; ArabicName?: string; EnglishName?: string; CategoryId?: number; CategoryArabicName?: string; CategoryEnglishName?: string; Lines: number; Quantity: number; Amount: number }
 
-export const REPORTS = ['Orders', 'Products'] as const;
+export const REPORTS = ['Orders', 'Products', 'Explore'] as const;
 export type ReportId = (typeof REPORTS)[number];
+/** The reports that the page arranges as a table. */
+export type TableId = Exclude<ReportId, 'Explore'>;
 /** A named period moves on with the days, also in a saved view. `OwnDays` stays where it is. */
 export const PERIODS = ['ThisMonth', 'LastMonth', 'Last90', 'ThisYear', 'LastYear', 'OwnDays'] as const;
 export type Period = (typeof PERIODS)[number];
 export interface Days { from: string | null; to: string | null }
-export interface Asked { report: ReportId; period: Period; days: Days; cancelled: boolean; layout: PivotLayout }
+export interface Asked { report: ReportId; period: Period; days: Days; cancelled: boolean; layout: PivotLayout; chart: Exploration | null }
+/** What the explorer offers to this person. */
+export interface Offer { measures: readonly ExploreMeasure[]; dimensions: readonly ExploreDimension[] }
+export const offerOf = ({ Measures, Dimensions }: Pick<PageData, 'Measures' | 'Dimensions'>): Offer => ({
+  measures: Measures.map(({ Id, Title, Adds = false, By }) => ({ id: Id, title: Title, adds: Adds, by: By })),
+  dimensions: Dimensions.map(({ Id, Title, Type }) => ({ id: Id, title: Title, type: Type })),
+});
 
 /** What a report can be arranged by, what it adds up, the field that counts, and how it opens. */
-export const SHAPES: Record<ReportId, { groups: readonly string[]; numbers: readonly string[]; count: { field: string; title: string }; first: PivotLayout }> = {
+export const SHAPES: Record<TableId, { groups: readonly string[]; numbers: readonly string[]; count: { field: string; title: string }; first: PivotLayout }> = {
   Orders: { groups: ['Month', 'WeekDay', 'Day', 'Status', 'Payment'], numbers: ['Total'], count: { field: 'Orders', title: 'OrderCount' }, first: { rows: ['Month'], column: 'Payment', measure: 'Total' } },
   Products: { groups: ['Category', 'Product', 'Month'], numbers: ['Quantity', 'Amount'], count: { field: 'Lines', title: 'LineCount' }, first: { rows: ['Category', 'Product'], column: null, measure: 'Amount' } },
 };
@@ -37,20 +49,22 @@ export function daysOf(period: Period, own: Days, today: string): Days {
 }
 
 /** What the address asks for. Whatever it says wrong is left at its usual value. */
-export function readAsked(address: string, mayProducts: boolean): Asked {
+export function readAsked(address: string, mayProducts: boolean, { measures, dimensions }: Offer): Asked {
   const given = new URLSearchParams(address);
-  const report = given.get('report') === 'Products' && mayProducts ? 'Products' : 'Orders';
-  const { groups, numbers, first } = SHAPES[report];
+  const wanted = given.get('report');
+  const report = wanted === 'Explore' && measures.length ? 'Explore' : wanted === 'Products' && mayProducts ? 'Products' : 'Orders';
+  const { groups, numbers, first } = SHAPES[report === 'Explore' ? 'Orders' : report];
   const day = (name: string) => { const value = given.get(name); return isDay(value) ? value : null; };
   const rows = [...new Set(given.get('rows')?.split(','))].filter(row => groups.includes(row)).slice(0, 2);
   const across = given.get('across');
   const sum = given.get('sum');
   const layout = rows.length ? { rows, column: across && groups.includes(across) && !rows.includes(across) ? across : null, measure: sum && numbers.includes(sum) ? sum : null } : first;
-  return { report, period: PERIODS.find(one => one === given.get('period')) ?? 'ThisYear', days: { from: day('from'), to: day('to') }, cancelled: given.has('cancelled'), layout };
+  return { report, period: PERIODS.find(one => one === given.get('period')) ?? 'ThisYear', days: { from: day('from'), to: day('to') }, cancelled: given.has('cancelled'), layout,
+    chart: report === 'Explore' ? readExploration({ measure: given.get('measure'), by: given.get('by'), split: given.get('split'), kind: given.get('kind') }, measures, dimensions) : null };
 }
-export const writeAsked = ({ report, period, days, cancelled, layout }: Asked): string => {
+export const writeAsked = ({ report, period, days, cancelled, layout, chart }: Asked): string => {
   const own = period === 'OwnDays' ? days : null;
-  return toAddress({ report, period, from: own?.from ?? null, to: own?.to ?? null, cancelled: cancelled ? '1' : null, rows: layout.rows.join(','), across: layout.column, sum: layout.measure });
+  return toAddress({ report, period, from: own?.from ?? null, to: own?.to ?? null, cancelled: cancelled ? '1' : null, ...(chart ? { ...chart } : { rows: layout.rows.join(','), across: layout.column, sum: layout.measure }) });
 };
 
 type Say = (key: string) => string;
@@ -59,7 +73,7 @@ const DELETED = 'deleted';
 const WEEK = Array.from({ length: 7 }, (_, day) => `2023-01-0${day + 1}`);
 const weekDay = (day: string) => String(new Date(`${day}T00:00:00Z`).getUTCDay());
 const written = (reader: Reader, options: Intl.DateTimeFormatOptions) => {
-  const format = new Intl.DateTimeFormat(`${reader.language}-u-ca-gregory-nu-latn`, { ...options, timeZone: 'UTC' });
+  const format = new Intl.DateTimeFormat(`${reader.language}-u-ca-gregory-nu-${reader.digits ?? 'latn'}`, { ...options, timeZone: 'UTC' });
   return (day: string) => format.format(new Date(`${day}T00:00:00Z`));
 };
 const optionsOf = (all: Record<string, string>) => Object.entries(all).map(([value, text]) => ({ value, text }));
@@ -99,4 +113,11 @@ export function showProducts(rows: readonly ProductRow[], say: Say, reader: Read
       { id: 'Amount', title: say('Amount'), kind: 'number' },
     ],
   };
+}
+
+/** What people read for the months, days and days of the week of the explorer, and for statuses and payments. The server names categories and products. */
+export function namesFor({ Statuses, Payments }: Pick<PageData, 'Statuses' | 'Payments'>, reader: Reader): (dimension: string, value: string) => string | undefined {
+  const month = written(reader, { month: 'short', year: 'numeric' });
+  const week = written(reader, { weekday: 'long' });
+  return (dimension, value) => (dimension === 'Month' ? month(`${value}-01`) : dimension === 'WeekDay' ? week(WEEK[Number(value)]!) : dimension === 'Status' ? Statuses[value] : dimension === 'Payment' ? Payments[value] : undefined);
 }

@@ -1,7 +1,5 @@
-import { allOf, toCriteria, type FieldKind, type ListCriteria } from '@lozema/bridge/lists';
+import type { DescribedData } from '@lozema/react/metadata';
 import type { Tone } from '@lozema/react';
-import { fieldsOf, NOTHING, type Asked } from '../../Shared/conditions.ts';
-import { daysAsCriteria, isDay, toAddress } from '../../Shared/days.ts';
 import type { ViewsData } from '../../Shared/views.ts';
 import type { Money, MoneyRights } from './money.ts';
 
@@ -25,12 +23,13 @@ export interface Order {
   Lines?: OrderLine[];
 }
 /** OrderPageModel of the server. */
-export interface PageData extends MoneyRights { OrderId?: number; Statuses: Record<string, string>; MoneyKinds: Record<string, string>; Languages: Record<string, string>; MayChange: boolean; MayEdit: boolean; MayCancel: boolean; MayReturn: boolean; MayApproveReturns: boolean; ReturnStatuses: Record<string, string>; Views?: ViewsData }
+export interface PageData extends MoneyRights { OrderId?: number; List?: DescribedData; Tones: Record<'Statuses' | 'ReturnStatuses' | 'RefundStatuses', Record<string, Tone>>; Statuses: Record<string, string>; MoneyKinds: Record<string, string>; Languages: Record<string, string>; MayChange: boolean; MayEdit: boolean; MayCancel: boolean; MayReturn: boolean; MayApproveReturns: boolean; ReturnStatuses: Record<string, string>; Views?: ViewsData }
+/** The same model for the page of a draft. */
+export interface DraftData extends PageData { Form: DescribedData }
 /** In the language of the page. An order keeps its lines when a product is deleted. */
 export const productName = (line: OrderLine, language: string): string | undefined => (language === 'en' ? line.ProductEnglishName : null) ?? line.ProductArabicName;
 
-export const CURRENCY = 'SAR';
-export const TONES: Record<string, Tone> = { new: 'neutral', confirmed: 'info', packing: 'warning', shipped: 'info', done: 'success', cancelled: 'neutral' };
+export { CURRENCY } from '../currency.ts';
 export const STEPS = ['new', 'confirmed', 'packing', 'shipped', 'done'];
 
 /** What the services of an order answer: the order and everything that happened to its goods. */
@@ -64,25 +63,3 @@ export const stepBefore = ({ Order: { Status, Lines = [] } }: OrderState): strin
 /** Added in the smallest unit of money, so that no part of a cent is made up. */
 export const cents = (amount: number): number => Math.round(amount * 100);
 export const lineTotal = (line: OrderLine): number => (cents(line.Price) * line.Quantity) / 100;
-const KINDS: Record<string, FieldKind> = { OrderId: 'number', CustomerName: 'text', OrderDate: 'moment', Status: 'choice', Payment: 'choice', LineCount: 'number', Total: 'number' };
-export const orderFields = (title: (field: string) => string, { Statuses, Payments }: Pick<PageData, 'Statuses' | 'Payments'>) => fieldsOf(KINDS, title, { Status: Statuses, Payment: Payments });
-export const GROUPS = ['Status', 'Payment', 'CustomerName'];
-
-/** `q` is what stands in the search field, and `asked` is what it means. */
-export interface Filters { q: string; asked: Asked; status: string | null; from: string | null; to: string | null; groups: string[] }
-export const NO_FILTERS: Filters = { q: '', asked: NOTHING, status: null, from: null, to: null, groups: [] };
-/** Without `asked`, which needs the reader of conditions. */
-export function readFilters(address: string, statuses: readonly string[]): Filters {
-  const given = new URLSearchParams(address);
-  const [status, from, to] = [given.get('status'), given.get('from'), given.get('to')];
-  return {
-    q: given.get('q') ?? '', asked: NOTHING, status: status && statuses.includes(status) ? status : null, from: isDay(from) ? from : null, to: isDay(to) ? to : null,
-    groups: [...new Set(given.get('groups')?.split(','))].filter(group => GROUPS.includes(group)),
-  };
-}
-export const writeFilters = ({ q, status, from, to, groups }: Filters): string => toAddress({ q, status, from, to, groups: groups.join(',') });
-
-export function toRequest({ asked, status, from, to }: Filters, zone: string): { ContainsText: string; EqualityFilter: Record<string, string>; Criteria?: ListCriteria } {
-  const criteria = allOf([daysAsCriteria('OrderDate', from, to, zone), toCriteria(asked.filters, KINDS, zone)]);
-  return { ContainsText: asked.text, EqualityFilter: status ? { Status: status } : {}, ...(criteria ? { Criteria: criteria } : {}) };
-}

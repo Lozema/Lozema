@@ -1,3 +1,4 @@
+using Lozema.AspNetCore.Metadata;
 using Serenity.Extensions.Entities;
 
 namespace Lozema.Admin.Sales;
@@ -5,7 +6,7 @@ namespace Lozema.Admin.Sales;
 /// <summary>An order. <see cref="OrderDrafts"/> writes it, and from its confirmation on only <see cref="OrderFlow"/> changes it.</summary>
 [ConnectionKey("Default"), Module("Sales"), TableName("Orders")]
 [DisplayText("الطلبات"), InstanceName("طلب")]
-[DataAuditLog, ReadPermission(OrderPermissions.View), ModifyPermission("?")]
+[Described(ListOnly = true, ShowsNumber = true), DataAuditLog, ReadPermission(OrderPermissions.View), ModifyPermission("?")]
 public sealed class OrderRow : LoggingRow<OrderRow.RowFields>, IIdRow, INameRow, IConcurrencyVersionRow
 {
     [DisplayText("رقم الطلب"), Identity, IdProperty, QuickSearch(SearchType.Equals), SortOrder(1, true)]
@@ -31,7 +32,7 @@ public sealed class OrderRow : LoggingRow<OrderRow.RowFields>, IIdRow, INameRow,
     public string? Payment { get => fields.Payment[this]; set => fields.Payment[this] = value; }
 
     /// <summary>With tax, as the customer pays it.</summary>
-    [DisplayText("الإجمالي"), Size(14), Scale(2), NotNull, Insertable(false), Updatable(false)]
+    [DisplayText("الإجمالي"), Size(14), Scale(2), Currency(SalesMoney.Currency), NotNull, Insertable(false), Updatable(false)]
     public decimal? Total { get => fields.Total[this]; set => fields.Total[this] = value; }
 
     /// <summary>Of the whole order, before tax.</summary>

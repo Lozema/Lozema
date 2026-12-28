@@ -15,7 +15,7 @@ h3, h4, legend, .lz-strong {
   line-height: var(--lozema-body-strong-line);
 }
 /* 600 and not 700: the Latin figures of Plex have no 700 file, and a bold number would fall back to another font. */
-strong, b {
+strong, b, th {
   font-weight: var(--lozema-body-strong-weight);
 }
 small, .lz-small {
@@ -40,6 +40,9 @@ small, .lz-small {
   line-height: var(--lozema-figure-line);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+kbd {
+  font-family: var(--lozema-font-code);
 }
 code {
   font-family: var(--lozema-font-code);

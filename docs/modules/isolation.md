@@ -37,7 +37,7 @@ Every module, trusted or not, lists in `module.json` what it needs beside its ow
 | Tables | Another PostgreSQL user makes them. Tables that would not keep companies apart are refused: functions, triggers, rules, policies of its own, materialized views, or a `company_id` that may be empty. A table without `company_id` is the same for all companies, so only migrations write it. |
 | Size | When its tables pass 1 GB (`StorageMegabytes`), it can only read and delete. |
 | Companies | A process serves one company only, so nothing in its memory passes to another. |
-| Pages | Its markup never stands in a page of the application. It is shown in a frame without an origin: no cookies, no way to the page around it, and no request to any server, this one included. The page around it takes only actions and pages of this module from it. |
+| Pages | Its markup never stands in a page of the application. It is shown in a frame without an origin: no cookies, no way to the page around it, and no request to any server, this one included. It loads only its own files and the [components of the application](react.md). The page around it takes only actions and pages of this module from it. |
 
 When Linux or PostgreSQL cannot give this protection, the module is not started. There is no weaker way.
 
@@ -85,7 +85,7 @@ Installing, agreeing, updating, stopping and removing stand in the audit log.
 | `Modules:Isolation:IdleMinutes` | A process that nobody used for so long is stopped. Default: 10 |
 | `Modules:Isolation:StorageMegabytes` | Default: 1024 |
 
-**The staging server** has 768 MB for the application and 512 MB with 40 connections for PostgreSQL. That carries `MostProcesses: 2`, not the default. The owner gave its database user `CREATEROLE` on 2026-12-23. The application checks that right when a closed module is installed, not when it starts, so a deployment does not show it. Nobody has tried a closed module there: the public key of a publisher is still missing, see [OWNER-BLOCKERS.md](../OWNER-BLOCKERS.md).
+**The staging server** has 768 MB for the application and 512 MB with 40 connections for PostgreSQL. That carries `MostProcesses: 2`, not the default. The owner gave its database user `CREATEROLE` on 2026-12-23. The application checks that right when a closed module is installed, not when it starts, so a deployment does not show it. The two public keys of the example module are there since 2026-12-27, and `tests/staging/modules.mjs` tries it after each deployment, see [staging.md](../development/staging.md).
 
 **A password of the web server in front of the application** (Basic Auth), as staging has, is not sent for scripts and fonts of a closed frame. Free `/host/`, `/_content/` and `/m/*/files/` from it, which hold nothing secret, or pages of closed modules stay without their styles and scripts.
 

@@ -5,6 +5,8 @@ import * as L from '@lozema/react';
 import * as Charts from '@lozema/react/charts';
 import * as Content from '@lozema/react/content';
 import * as Shell from '@lozema/react/shell';
+import * as Events from '@lozema/react/event-calendar';
+import * as Guided from '@lozema/react/tour';
 import { useEffect, useState } from 'react';
 import type { Example, Sample } from './samples';
 
@@ -16,11 +18,27 @@ export const Typography: Example = ({ t, values }) => {
   return <><h2><bdi>{text}</bdi></h2><h3><bdi>{text}</bdi></h3><p><bdi>{text}</bdi></p><p className="lz-small lz-muted"><bdi>{text}</bdi></p><p><code>{text}</code></p></>;
 };
 
+export const ProductTour: Example = ({ t, values }) => {
+  const [open, setOpen] = useState(false);
+  const steps = [
+    { id: 'hello', title: t('أهلًا بك في الطلبات', 'Welcome to the orders'), text: t('يمكنك الخروج من الجولة في أي وقت.', 'You can leave the tour at any time.') },
+    { id: 'search', target: '#tour-search', title: t('ابحث عن أي طلب', 'Find any order'), text: t('برقمه أو باسم العميل.', 'By its number or the name of the customer.') },
+    { id: 'start', target: '#tour-start', title: t('أعد الجولة متى شئت', 'See it again'), text: t('من هذا الزر.', 'With this button.') },
+  ];
+  return (
+    <div className="lib-row">
+      <div id="tour-search"><L.TextInput type="search" aria-label={t('بحث في الطلبات', 'Search in the orders')} /></div>
+      <div id="tour-start"><L.Button icon="star" onClick={() => setOpen(true)}>{t('ابدأ الجولة', 'Start the tour')}</L.Button></div>
+      <Guided.ProductTour open={open} onClose={() => setOpen(false)} steps={steps.slice(0, Number(values['steps']))} />
+    </div>
+  );
+};
+
 /* On paper: the frame of the playground uses the style sheet for the printer on the screen. */
 export const Print: Example = ({ t, values }) => {
   const isOnPaper = Boolean(values['paper']);
   useEffect(() => {
-    for (const sheet of document.querySelectorAll<HTMLLinkElement>('link[href$="/lozema-print.css"]')) sheet.media = isOnPaper ? 'all' : 'print';
+    for (const sheet of document.querySelectorAll<HTMLLinkElement>('link[href*="/lozema-print.css"]')) sheet.media = isOnPaper ? 'all' : 'print';
   }, [isOnPaper]);
   return (
     <>
@@ -100,3 +118,15 @@ export const KpiTile: Sample = ({ t }) => {
 export const Sparkline: Sample = () => <p><bdi className="lz-num">125</bdi> <Charts.Sparkline values={[3, 5, 4, 7, 8]} /></p>;
 
 export const Meter: Sample = ({ t }) => <Charts.Meter label={t('مساحة الملفات', 'File storage')} value={84} max={100} limits={{ near: 80, past: 95 }} />;
+
+/* ---------- events that can be moved ---------- */
+export const EventCalendar: Sample = ({ t }) => {
+  const [view, setView] = useState<Events.CalendarView>('week');
+  const [date, setDate] = useState('2026-12-22');
+  const [events, setEvents] = useState<readonly Events.CalendarEvent[]>([
+    { id: '1', title: t('تسليم الطلب 1042', 'Deliver order 1042'), start: '2026-12-22T09:00:00Z', end: '2026-12-22T10:30:00Z', tone: 'info' },
+    { id: '2', title: t('جرد المخزن', 'Count the stock'), start: '2026-12-27', end: '2026-12-28', tone: 'warning' },
+  ]);
+  const move = ({ event, start, end }: Events.CalendarChange) => setEvents(all => all.map(one => (one.id === event.id ? { ...one, start, end } : one)));
+  return <Events.EventCalendar label={t('التسليم', 'Deliveries')} events={events} onChange={move} view={view} onViewChange={setView} date={date} onDateChange={setDate} />;
+};

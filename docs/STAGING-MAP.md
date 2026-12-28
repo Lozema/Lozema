@@ -19,7 +19,9 @@ The component library and the theme editor stand beside the application, behind 
 | New product | [/products/new](https://staging.lozema.com/products/new) | Edit and price | Errors, saving, both layouts |
 | Product | [/products/1](https://staging.lozema.com/products/1) | `Products:Edit` | Tabbed and Classic layout, pictures, stock, history |
 | Picture of a product | /products/{product}/pictures/{picture} | `Products:View` | A file, opened by the product page |
+| Categories | [/categories](https://staging.lozema.com/categories) | `Products:View` | A tree that is searched and sorted in the page, moving a category with those below it |
 | Orders | [/orders](https://staging.lozema.com/orders) | `Orders:View` | Status tabs, groups, sum, unfolding a row |
+| Order analysis | [/orders/analysis](https://staging.lozema.com/orders/analysis) | `Orders:View` | Charts that filter each other, a month that opens into its days, a list below |
 | Order | [/orders/10241](https://staging.lozema.com/orders/10241) | `Orders:View` | Reserving, shipping, cancelling and returning, also in parts |
 | Messages to the customer of an order | [/orders/10241/messages](https://staging.lozema.com/orders/10241/messages) | `Orders:View` | Email and language of the customer, each letter and its state. On staging every letter is held back |
 | New order | [/orders/new](https://staging.lozema.com/orders/new) | `Orders:Edit` | Choosing products, quantities, sums; it is saved as a draft |
@@ -43,7 +45,7 @@ The component library and the theme editor stand beside the application, behind 
 | Movements of stock | [/stock-movements](https://staging.lozema.com/stock-movements) | `Inventory:View` | The ledger, with filters and export |
 | Warehouses | [/warehouses](https://staging.lozema.com/warehouses) | `Inventory:View` | Quantities per warehouse |
 | Sample for the import | /products/import-sample | `Products:Edit` | A file, opened by the import on the products page |
-| Reports | [/reports](https://staging.lozema.com/reports) | `Orders:View` | Pivot table over the stored orders, export |
+| Reports | [/reports](https://staging.lozema.com/reports) | `Orders:View` | Pivot table over the stored orders, export, and a chart explorer |
 | People | [/people](https://staging.lozema.com/people) | Administration | Adding, rights, switching off |
 | Activity of a person | [/people/1/activity](https://staging.lozema.com/people/1/activity) | Administration | Sign-ins, sessions and changes |
 | Invitations | [/invitations](https://staging.lozema.com/invitations) | Administration | Inviting, copying the link, taking back |
@@ -69,7 +71,6 @@ The component library and the theme editor stand beside the application, behind 
 | Audit log retention | [/audit/retention](https://staging.lozema.com/audit/retention) | Audit log and `Audit:Retention` | Period, holds, what stands in the archive |
 | Name and email | [/account/profile](https://staging.lozema.com/account/profile) | Signed in | |
 | Notices | [/account/notices](https://staging.lozema.com/account/notices) | Signed in | What the bell holds, which kinds arrive |
-| Newest notices | /account/notices/latest | Signed in | A part for the bell, not a page |
 | Which notices arrive | [/account/notices/choices](https://staging.lozema.com/account/notices/choices) | Signed in | Each kind in the application and by email |
 | Appearance | [/account/appearance](https://staging.lozema.com/account/appearance) | Signed in | Six themes, table density, layout of records |
 | Where you are signed in | [/account/sessions](https://staging.lozema.com/account/sessions) | Signed in | Ending other sessions |

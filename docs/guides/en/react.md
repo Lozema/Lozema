@@ -76,14 +76,56 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/content` | Cards, lists, accordion, activity | - |
 | `@lozema/react/shell` | Frame of the application, theme, links | - |
 | `@lozema/react/simple-table` | Table, cards and pages of a list | `@lozema/core/simple-table.css` |
+| `@lozema/bridge/record-grid` | Records in columns that people sort, on the data grid | `@lozema/bridge/grid.css` |
 | `@lozema/react/kanban` | Cards in columns | `@lozema/core/kanban.css` |
 | `@lozema/react/charts` | Line and column charts, key figures | `@lozema/core/charts.css` |
 | `@lozema/react/advanced-forms` | Phone, tags, slider, color, icon | `@lozema/core/advanced-forms.css` |
 | `@lozema/react/advanced-choices` | Tree select, transfer list, filter builder | `@lozema/core/advanced-forms.css` |
 | `@lozema/react/rich-text` | Editor for formatted text | `@lozema/core/rich-text.css` |
+| `@lozema/react/rich-text-pictures` | Pictures inside formatted text: `textPictures` | `@lozema/core/rich-text.css`, `@lozema/core/rich-text-pictures.css` |
 | `@lozema/react/event-calendar` | Records in a month | `@lozema/core/event-calendar.css` |
 | `@lozema/react/advanced-charts` | Donut, gauge, funnel, share bar | `@lozema/core/charts.css` and `@lozema/core/advanced-data.css` |
 | `@lozema/react/advanced-records`, `grid-tools`, `grid-import`, `pivot-table`, `record-picker`, `image-manager` | Parts for pages with much data | `@lozema/core/advanced-data.css` |
+| `@lozema/react/special-charts` | Flows between groups, tree map, polar chart, choosing a period on a chart | `@lozema/core/special-charts.css` |
+| `@lozema/react/diagram` | Steps and the lines between them, to read or to change | `@lozema/core/diagram.css` |
+| `@lozema/react/tour` | A walk through a new page | `@lozema/core/tour.css` |
+| `@lozema/react/conditions` | The conditions without a component: criteria for the server, and each condition in words. `advanced-choices` has them too | - |
+| `@lozema/react/dynamic-dates` | Periods that move with the calendar. The server reads them with `DateRule` of the C# package | - |
+| `@lozema/react/filter-set` | Filters that people choose, include and exclude by | `@lozema/core/filter-set.css` |
+| `@lozema/react/messages` | All messages of a page in one place, each leading to its field. The server sends them with `PageMessages` of the C# package | `@lozema/core/messages.css` |
+| `@lozema/react/work-dialog` | A dialog that people move, resize and fill the screen with | `@lozema/core/work-dialog.css` |
+| `@lozema/react/record-marks` | Draft, locked, flagged, favorite and the states of your module, the same in every place | `@lozema/core/record-marks.css` |
+| `@lozema/react/business-charts` | Charts for reports: columns and lines with two axes and goals, a waterfall, values against their targets, and points and bubbles | `@lozema/core/charts.css`, `@lozema/core/business-charts.css` |
+| `@lozema/react/ai` | What stands around a text that AI writes: a mark, consent, an answer with its states, a button that starts and stops, ready and guided questions, versions. It speaks to no service | `@lozema/core/ai.css` |
+| `@lozema/react/ai-review` | A person accepts, changes or refuses what AI proposes, field by field | `@lozema/core/ai.css` |
+| `@lozema/react/ai-writing` | Help with writing beside a text field or the editor. The text changes only when its writer takes a suggestion | `@lozema/core/ai.css` |
+| `@lozema/react/configurable-card` | `ConfigurableCard` is a card from JSON: a figure, list, table, chart, calendar or timeline | `@lozema/core/charts.css`, `@lozema/core/simple-table.css`, `@lozema/core/work-calendar.css`, `@lozema/core/calendar-parts.css` |
+| `@lozema/react/smart-chart` | `SmartChart` draws the records of `useSmartData`, with measures, divisions and currency from what the server says | `@lozema/core/charts.css`, `@lozema/core/chart-frame.css`, `@lozema/core/chart-explorer.css`, `@lozema/core/advanced-data.css`, `@lozema/core/heatmap.css` |
+| `@lozema/react/smart-data` | `SmartTable`, `SmartList` and `SmartCards` draw a list page, and `SmartFilters` its filters alone, from what the server says about it: columns, filters, saved views and pages, and `useSmartData` asks the server | `@lozema/core/smart-data.css`, `@lozema/core/simple-table.css`, `@lozema/core/filter-set.css`, `@lozema/core/advanced-data.css`, `@lozema/core/grid-panels.css` |
+| `@lozema/react/metadata` | `loadForm`, `loadList` and `loadNames` ask the server what a form or a list has, for the smart components | - |
+| `@lozema/react/form-checks` | `formProblems` and `mayChange`: what stands in the way of saving a described form, for a page that draws its fields itself | - |
+| `@lozema/react/smart-form` | `SmartForm` draws a form from what the server says about it, and `useSmartForm` keeps and checks its values | - |
+| `@lozema/react/calendar-parts` | Days in one row, and a month in a card with the events of the chosen day | `@lozema/core/calendar-parts.css` |
+| `@lozema/react/planning` | Scheduler and Gantt chart. `@lozema/react/scheduler` and `@lozema/react/gantt` hold one of the two alone | `@lozema/core/planning.css` |
+| `@lozema/react/resource-load` | The work of people by day, below the Gantt chart or alone | `@lozema/core/resource-load.css` |
+| `@lozema/react/plan-dates` | New dates for a plan: what follows a late task moves, circles and the longest chain are named. A calculation without a component. The server works it out with `PlanDates` of the C# package | – |
+| `@lozema/react/chart-explorer` | A chart that people put together: what is counted and by what, with only the kinds that suit | `@lozema/core/chart-explorer.css` |
+| `@lozema/react/visual-filters` | Filters as small charts above a list, with a switch to fields | `@lozema/core/visual-filters.css` |
+| `@lozema/react/chart-choice` | `ChartChoice`: people choose values in any chart inside it by press, touch or key, and `chosenFilter` turns the choice into a condition for the list | `@lozema/core/chart-choice.css` |
+| `@lozema/react/page-parts` | `Carousel`: items of any kind in one row, one to four by width, `WaitDialog`: a dialog for a long step with cancel, and `FigureTag`: a figure in a badge that opens its details | `@lozema/core/page-parts.css` |
+| `@lozema/react/money` | `MoneyText`: an amount with its currency, in a column with the points of all currencies in one line, `MoneyTotals`: one sum for each currency, and `moneyElement` for the cell of a grid | `@lozema/core/money.css` |
+| `@lozema/react/work-calendar` | `WorkCalendar`: a whole week, special days with their meaning and Hijri months, `HijriCalendar` for every date field, and `ClockInput`: a time to the second with a button for now | `@lozema/core/work-calendar.css` |
+| `@lozema/react/color-picker` | `ColorPicker`: any color by pointer, keyboard or as a text, with contrast and the colors of the theme | `@lozema/core/color-picker.css` |
+| `@lozema/react/quick-view` | `QuickView`: a record in short beside its link, with buttons and related records | `@lozema/core/content.css`, `@lozema/core/quick-view.css` |
+| `@lozema/react/timeline` | `Timeline`: a long history with search, kinds and period, or steps beside each other | `@lozema/core/content.css`, `@lozema/core/filter-set.css`, `@lozema/core/timeline.css` |
+| `@lozema/react/notice-list` | `NoticeList`: notices in groups, the important ones first, with buttons that decide without leaving the page | `@lozema/core/notice-list.css` |
+| `@lozema/react/work-tree` | `WorkTree`: a hierarchy whose nodes are moved and chosen, up to thousands | `@lozema/core/advanced-data.css`, `@lozema/core/work-tree.css` |
+| `@lozema/react/microcharts` | `MicroBullet`, `MicroDelta`, `MicroShare`, `MicroSteps`: charts of one line for the cell of a table | `@lozema/core/microcharts.css` |
+| `@lozema/react/chart-frame` | A frame for any chart: its table, the whole screen, and the way back between levels | `@lozema/core/chart-frame.css` |
+| `@lozema/react/view-content` | What a saved view holds, written as text for the server and read back safely | - |
+| `@lozema/react/formula` | Formulas from fields and functions. The server works them out with `Formula` of the C# package | `@lozema/core/formula.css` |
+| `@lozema/react/file-manager` | Folders and files of a server, see `MapLozemaFiles` in the [C# guide](csharp.md) | `@lozema/core/file-manager.css` |
+| `@lozema/react/document-viewer` | PDF, pictures, text, and what is in Word, Excel and PowerPoint files | `@lozema/core/document-viewer.css` |
 
 ## Size
 
@@ -146,6 +188,65 @@ export const Tools = () => (
 ```
 
 An icon is decoration. The text beside it or the `label` of the button carries the name. TypeScript lists the names of all icons.
+
+The 57 basic icons are known by name: `<Button icon="plus">`. For the subjects of a module there are 283 more, with money, people, stock, transport, places, production and health. Import only what you show, and the bundler leaves out the others:
+
+```tsx
+import { Button } from '@lozema/react';
+import { truck, wallet } from '@lozema/core/icons';
+
+export const Actions = () => (
+  <>
+    <Button icon={truck}>Ship</Button>
+    <Button icon={wallet}>Pay</Button>
+  </>
+);
+```
+
+An icon of your own is one path on a grid of 24. Give `turns: true` to one that points along the line of reading, so that it turns around in Arabic:
+
+```tsx
+import type { IconDrawing } from '@lozema/core';
+
+export const gate: IconDrawing = { name: 'farm.gate', path: 'M4 6v12M20 6v12M4 9h16M4 15h16' };
+```
+
+- When the name comes from data, `registerIcons([truck, gate])` makes these icons known and `findIcon(name)` gives them back. Both come from `@lozema/core/icon-names`.
+- `IconPicker` offers the library with `groups={iconGroups}` from `@lozema/core/icon-library`. That file holds all icons with their Arabic and English words.
+- On the server `LozemaIcons.Of("truck")` draws every icon of the library, and `LozemaIcons.Add("farm.gate", path)` adds your own.
+
+## Records in the data grid
+
+`RecordGrid` shows records in columns that people sort. The page or its server holds the rows, sorts them and divides them into pages; put a `Pager` of `@lozema/react/simple-table` below. The packages to install are those of the next section.
+
+```tsx
+import '@lozema/bridge/grid.css';
+import { RecordGrid } from '@lozema/bridge/record-grid';
+import type { TableSort } from '@lozema/react/simple-table';
+import { useState } from 'react';
+
+interface Order { id: number; customer: string; total: number }
+
+export function Orders({ rows, open }: { rows: Order[]; open: (order: Order) => void }) {
+  const [sort, setSort] = useState<TableSort>({ column: 'customer', isDown: false });
+  const sorted = rows.toSorted((a, b) => (sort.isDown ? -1 : 1) * (sort.column === 'total' ? a.total - b.total : a.customer.localeCompare(b.customer)));
+  return (
+    <RecordGrid
+      label="Orders"
+      rows={sorted}
+      sort={sort}
+      onSort={setSort}
+      onOpen={open}
+      columns={[
+        { id: 'customer', title: 'Customer', cell: row => row.customer, sortable: true, width: 240 },
+        { id: 'total', title: 'Total', cell: row => row.total.toFixed(2), sortable: true, number: true },
+      ]}
+    />
+  );
+}
+```
+
+`busy`, `error` with `onRetry`, and `empty` say what stands there while rows are on their way, when they do not come, and when there are none.
 
 ## The data grid
 

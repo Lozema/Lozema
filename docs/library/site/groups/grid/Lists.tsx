@@ -1,12 +1,15 @@
 /** @jsxImportSource react */
 /* What stands around the lists of these pages: search, columns, cards, the file, the chosen rows. An application writes the same around its own list. */
-import { arrangeColumns, arrangedColumns, cardsOf, hearRowMenu, shownRows, tellProblem, widenColumn, type RowPress } from '@lozema/bridge/list-parts';
-import { Button, EmptyState, Field, FilterBar, Select, showToast, Skeleton } from '@lozema/react';
+import { pagersInArabic } from '@lozema/bridge/pager-digits';
+import { arrangeColumns, arrangedColumns, cardsOf, hearRowMenu, shownRows, readInOrder, tellProblem, widenColumn, type RowPress } from '@lozema/bridge/list-parts';
+import { formatNumber } from '@lozema/core';
+import { Button, EmptyState, Field, FilterBar, Select, showToast, Skeleton, useReader, type MenuAction } from '@lozema/react';
 import { ChosenBar, ChosenProblems, ColumnChooser, ExportButton, RowMenu, ViewSwitch, type ChosenProblem } from '@lozema/react/grid-panels';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Values } from '../../samples';
-import type { CategoriesGrid, Category, Filters, OrdersGrid, Product, ProductsGrid, Words } from './grids';
-import { ordersOf, playServer, type Language, type Order, type State, type Status } from './server';
+import type { Account } from './accounts';
+import type { AccountsGrid, CategoriesGrid, Category, Filters, OrdersGrid, Product, ProductsGrid, Words } from './grids';
+import { ordersOf, playServer, type Order, type State, type Status } from './server';
 
 const NO_FILTERS: Filters = { q: '', status: null };
 const statusItems = (t: Words) => [['new', t('جديد', 'New')], ['sent', t('مشحون', 'Shipped')], ['late', t('متأخر', 'Late')], ['done', t('مكتمل', 'Completed')]].map(([value, text]) => ({ value: value!, text: text! }));
@@ -22,6 +25,7 @@ function Look({ list, cards: start, t }: { list: OrdersGrid; cards: boolean; t: 
   const open = useEffectEvent(() => { if (hasCards && !list.isPhone) show(true); });
   useEffect(() => {
     tellProblem(list);
+    readInOrder(list);
     open();
   }, [list]);
   const drawn = () => { setColumns(arrangedColumns(list)); cards.current?.draw(); };
@@ -29,7 +33,7 @@ function Look({ list, cards: start, t }: { list: OrdersGrid; cards: boolean; t: 
     <>
       {list.isPhone ? null : (
         <>
-          <ColumnChooser iconOnly columns={columns} canPin={!hasCards} onChange={next => { arrangeColumns(list, next.map(one => ({ ...one, isPinned: Boolean(one.isPinned) }))); drawn(); }} onUsual={() => { list.usualColumns(); drawn(); }}
+          <ColumnChooser iconOnly columns={columns} canPin={!hasCards} onChange={next => { arrangeColumns(list, next); drawn(); }} onUsual={() => { list.usualColumns(); drawn(); }}
             onWidth={hasCards ? undefined : (id, step) => widenColumn(list, id, step)} />
           <ViewSwitch value={hasCards ? 'cards' : 'table'} onChange={view => { const isOn = view === 'cards'; list.keepCards(isOn); setCards(isOn); show(isOn); }} />
         </>
@@ -85,15 +89,15 @@ function Chosen({ list, chosen: { count, onPage }, t }: { list: OrdersGrid; chos
 
 /** The files of the lists need the framework, which stands only in the frame of an example. */
 const framework = () => import('./grids');
-const languageOf = (t: Words) => t('ar', 'en') as Language;
 
 /** A list of orders with everything around it. `values` are the controls of its page. */
 export function Orders({ t, values, isEndless = false }: { t: Words; values: Values; isEndless?: boolean }) {
   /* Another choice makes another list. */
-  return <OrdersList key={JSON.stringify(values)} t={t} values={values} isEndless={isEndless} />;
+  return <OrdersList key={useReader().digits + JSON.stringify(values)} t={t} values={values} isEndless={isEndless} />;
 }
 function OrdersList({ t, values, isEndless }: { t: Words; values: Values; isEndless: boolean }) {
   const place = useRef<HTMLDivElement>(null);
+  const reader = useReader();
   const [list, setList] = useState<OrdersGrid | null>(null);
   /* The rows are there a moment before the page is drawn again, and a person can already type. */
   const made = useRef<OrdersGrid | null>(null);
@@ -101,19 +105,21 @@ function OrdersList({ t, values, isEndless }: { t: Words; values: Values; isEndl
   const [chosen, setChosen] = useState({ count: 0, onPage: 0 });
   const [isEmpty, setEmpty] = useState(false);
   const start = useEffectEvent((lists: typeof import('./grids'), element: HTMLElement) => {
-    const language = languageOf(t);
     lists.pagerWords(t);
     /* The rows of a table have a density of their own, for the whole page. */
     document.documentElement.dataset['gridDensity'] = String(values['density'] ?? 'compact');
-    const orders = ordersOf(Number(values['rows'] ?? 200), language);
+    /* The list tells it with the numbers that it writes itself, as the server of an application does. */
+    document.documentElement.dataset['digits'] = reader.digits;
+    const orders = ordersOf(Number(values['rows'] ?? 200), reader.language);
     const state = values['state'] as State | 'noResults' | undefined ?? 'ready';
     const stop = playServer(orders, state === 'noResults' ? 'ready' : state);
     const grid = new lists.OrdersGrid({
-      element, t, language, filters, isEndless, local: values['data'] === 'local' ? (state === 'empty' ? [] : orders) : undefined,
-      hasBoxes: Boolean(values['boxes']), hasDetails: Boolean(values['details']), isGrouped: Boolean(values['groups']), hasKeys: Boolean(values['cells']), totals: (values['totals'] ?? 'none') as 'none',
+      element, t, reader, filters, isEndless, local: values['data'] === 'local' ? (state === 'empty' ? [] : orders) : undefined,
+      hasBoxes: Boolean(values['boxes']), hasDetails: Boolean(values['details']), isGrouped: Boolean(values['groups']), hasKeys: Boolean(values['cells']), totals: (values['totals'] ?? 'none') as 'none', hasSummaries: Boolean(values['summaries']), hasTitles: Boolean(values['titles']),
       layout: { content: kept.content, keep: content => { kept.content = content; } }, onChosen: setChosen,
     });
     grid.view.onDataLoaded.subscribe(() => setEmpty(grid.view.getPagingInfo().totalCount === 0));
+    if (reader.language === 'ar' && reader.digits === 'arab') pagersInArabic(element);
     made.current = grid;
     setList(grid);
     return () => { grid.destroy(); stop(); };
@@ -162,9 +168,10 @@ function useList<List extends { destroy: () => void }>(make: (made: typeof impor
 const productsOf = (t: Words): Product[] => [t('مصباح مكتب', 'Desk lamp'), t('كرسي قابل للطي', 'Folding chair'), t('رف خشبي', 'Wooden shelf'), t('سجادة', 'Carpet'), t('طاولة جانبية', 'Side table'), t('خزانة ملابس', 'Wardrobe')].map((name, at) => ({ id: at + 1, code: `LZ-${at + 101}`, name, price: 120 + at * 85.5, stock: at * 7, status: at % 3 === 2 ? 'draft' : 'active', date: `2026-12-${String(at + 10)}` }));
 
 /* Another choice makes another list. */
-export const Prices = (props: { t: Words; values: Values }) => <PricesList key={JSON.stringify(props.values)} {...props} />;
+export const Prices = (props: { t: Words; values: Values }) => <PricesList key={useReader().digits + JSON.stringify(props.values)} {...props} />;
 function PricesList({ t, values }: { t: Words; values: Values }) {
-  const place = useList<ProductsGrid>((made, element) => new made.ProductsGrid({ element, t, language: languageOf(t), products: productsOf(t), isLocked: Boolean(values['locked']), hasFailure: values['answer'] === 'failure' }));
+  const reader = useReader();
+  const place = useList<ProductsGrid>((made, element) => new made.ProductsGrid({ element, t, reader, products: productsOf(t), isLocked: Boolean(values['locked']), hasFailure: values['answer'] === 'failure' }));
   return <div className="grid-demo"><h1 className="lz-sr">{t('المنتجات', 'Products')}</h1><div ref={place} className="grid-demo-list" /></div>;
 }
 
@@ -179,8 +186,39 @@ const categoriesOf = (t: Words): Category[] => [
   { id: 8, parent: 6, name: t('مصابيح السقف', 'Ceiling lamps'), products: 55 },
   { id: 9, name: t('السجاد', 'Carpets'), products: 18 },
 ];
-export const Categories = (props: { t: Words; values: Values }) => <CategoriesList key={JSON.stringify(props.values)} {...props} />;
+export const Categories = (props: { t: Words; values: Values }) => {
+  const key = useReader().digits + JSON.stringify(props.values);
+  return props.values['data'] === 'server' ? <AccountsList key={key} {...props} /> : <CategoriesList key={key} {...props} />;
+};
 function CategoriesList({ t, values }: { t: Words; values: Values }) {
-  const place = useList<CategoriesGrid>((made, element) => new made.CategoriesGrid({ element, t, language: languageOf(t), categories: categoriesOf(t), isClosed: Boolean(values['closed']), hasKeys: Boolean(values['cells']) }));
-  return <div className="grid-demo"><h1 className="lz-sr">{t('التصنيفات', 'Categories')}</h1><div ref={place} className="grid-demo-list" /></div>;
+  const reader = useReader();
+  const list = useRef<CategoriesGrid | null>(null);
+  const place = useList<CategoriesGrid>((made, element) => list.current = new made.CategoriesGrid({ element, t, reader, categories: categoriesOf(t), isClosed: Boolean(values['closed']), hasKeys: Boolean(values['cells']) }));
+  const [q, setQ] = useState('');
+  const search = (text: string) => { setQ(text); list.current?.held.show(text); };
+  return <div className="grid-demo"><h1 className="lz-sr">{t('التصنيفات', 'Categories')}</h1>
+    <FilterBar search={q} placeholder={t('اسم التصنيف', 'Name of the category')} count={0} onSearch={search} onClear={() => search('')} />
+    <div ref={place} className="grid-demo-list" /></div>;
+}
+function AccountsList({ t, values }: { t: Words; values: Values }) {
+  const reader = useReader();
+  const list = useRef<AccountsGrid | null>(null);
+  const [q, setQ] = useState('');
+  const [counts, setCounts] = useState<{ shown: number; found: number } | null>(null);
+  const [chosen, setChosen] = useState(0);
+  const [pressed, setPressed] = useState<(RowPress<Account> & { items: MenuAction[] }) | null>(null);
+  const place = useList<AccountsGrid>((made, element) => {
+    const grid = new made.AccountsGrid({ element, t, reader, hasKeys: Boolean(values['cells']), hasBoxes: Boolean(values['boxes']), onChosen: setChosen });
+    hearRowMenu<Account>(grid, press => { const items = grid.tree.menuOf(press.row); if (items.length) setPressed({ ...press, items }); });
+    return list.current = grid;
+  });
+  const search = async (text: string) => { setQ(text); setCounts(await list.current?.tree.find(text) ?? null); };
+  const close = (isDone: boolean) => { if (isDone) pressed?.back(); setPressed(null); };
+  return <div className="grid-demo"><h1 className="lz-sr">{t('الحسابات', 'Accounts')}</h1>
+    <FilterBar search={q} placeholder={t('رقم الحساب، مثل 5-4-3', 'Number of the account, such as 5-4-3')} count={0} onSearch={text => void search(text)} onClear={() => void search('')}
+      result={q && counts ? t(`المعروض ${formatNumber(counts.shown, reader)} من ${formatNumber(counts.found, reader)}`, `${formatNumber(counts.shown, reader)} of ${formatNumber(counts.found, reader)} shown`) : chosen ? t(`المختار: ${formatNumber(chosen, reader)}`, `Chosen: ${formatNumber(chosen, reader)}`) : undefined}
+      tools={<Button onClick={() => list.current?.tree.closeAll()}>{t('إغلاق الكل', 'Close all')}</Button>} />
+    <div ref={place} className="grid-demo-list" />
+    {pressed ? <RowMenu label={t(`إجراءات ${pressed.row.name}`, `Actions of ${pressed.row.name}`)} items={pressed.items} at={pressed.at} onClose={close} /> : null}
+  </div>;
 }

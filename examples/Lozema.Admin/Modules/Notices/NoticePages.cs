@@ -1,4 +1,4 @@
-using System.Globalization;
+using System.Data;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Settings;
@@ -12,22 +12,13 @@ public sealed class NoticePages(NoticeStore notices, MailSettings mail, IUserRet
 {
     public const string Address = "/account/notices";
     private const string Folder = "~/Modules/Notices/";
-    private const int InBell = 8, OnPage = 30;
+    private const int OnPage = 30;
 
     [HttpGet, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public IActionResult Index(long? before)
     {
         var found = notices.Read(User, OnPage + 1, before);
         return View(Folder + "Notices.cshtml", new NoticesModel([.. found.Take(OnPage)], found.Count > OnPage));
-    }
-
-    /// <summary>The list of the bell, which <c>shell.js</c> asks for when it opens.</summary>
-    [HttpGet("latest"), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    public IActionResult Latest()
-    {
-        // Something may have come since the page was opened.
-        Response.Headers["X-Unread"] = notices.CountUnread(User).ToString(CultureInfo.InvariantCulture);
-        return PartialView(Folder + "_Notices.cshtml", notices.Read(User, InBell));
     }
 
     [HttpPost("read"), ValidateAntiForgeryToken]
@@ -64,8 +55,16 @@ public sealed class ReadNoticeRequest : ServiceRequest
 
 [Route("Services/Notices/Notice/[action]")]
 [ConnectionKey("Default"), ServiceAuthorize]
-public sealed class NoticeEndpoint(NoticeStore notices) : ServiceEndpoint
+public sealed class NoticeEndpoint(NoticeStore notices, NoticeBell bell) : ServiceEndpoint
 {
+    /// <summary>For the list of the bell, when it opens.</summary>
+    [HttpPost]
+    public BellResponse Latest(IDbConnection connection) => bell.Latest(connection, User);
+
+    /// <summary>A button of a notice. It names a command, and the one who offers it asks for right and state again.</summary>
+    [HttpPost]
+    public NoticeActResponse Act(IUnitOfWork uow, NoticeActRequest request) => new() { Text = bell.Act(uow, User, request) };
+
     [HttpPost]
     public ServiceResponse Read(ReadNoticeRequest request)
     {

@@ -1,4 +1,7 @@
 /* Forms that the framework builds from C# definitions: a caption, an editor, and a mark for an error. */
+input, select, textarea, .form-control {
+  transition-duration: var(--lozema-motion-fast);
+}
 .field {
   --lz-caption: 9.5rem;
   flex-wrap: wrap;

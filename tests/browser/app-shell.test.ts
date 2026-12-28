@@ -120,7 +120,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await within.poll(pressed).toEqual(['contrast']);
     /* Follows the device. */
     await choose('device');
-    await within.poll(async () => (await root(page)).theme).toBe('haly');
+    await within.poll(async () => (await root(page)).theme).toBe('azure-accessible');
     await page.emulateMedia({ colorScheme: 'dark' });
     await within.poll(async () => (await root(page)).theme).toBe('azure-dark');
     within(await pressed()).toEqual(['device']);

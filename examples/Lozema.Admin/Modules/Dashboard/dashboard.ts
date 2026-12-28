@@ -1,3 +1,4 @@
+import type { Tone } from '@lozema/react';
 import type { ServiceResponse } from '@serenity-is/corelib';
 import type { Board, PartKey } from './board.ts';
 
@@ -8,7 +9,7 @@ export interface ProgressResponse extends ServiceResponse { Placed: number; Conf
 export interface SalesResponse extends ServiceResponse { Current: Figures; Previous: Figures; Points: Point[]; PreviousPoints: Point[] }
 export interface CategorySales { CategoryId: number; ArabicName: string; EnglishName?: string; Total: number }
 /** DashboardPageModel of the server. */
-export interface PageData { OrderStatuses: Record<string, string>; StockStates: Record<string, string>; AuditActions: Record<string, string>; RecordTypes: Record<string, string>; Allowed: PartKey[]; Board?: Board }
+export interface PageData { Tones: Record<'OrderStatuses' | 'StockStates', Record<string, Tone>>; OrderStatuses: Record<string, string>; StockStates: Record<string, string>; AuditActions: Record<string, string>; RecordTypes: Record<string, string>; Allowed: PartKey[]; Board?: Board }
 
 export const PERIODS = ['7', '30', '90', '365'] as const;
 export type Period = (typeof PERIODS)[number];

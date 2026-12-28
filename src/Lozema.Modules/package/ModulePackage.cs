@@ -23,6 +23,9 @@ public sealed partial class ModulePackage
     /// <summary>The application gives this one, so a copy in the package would never be used.</summary>
     private const string OwnAssembly = "lib/Lozema.Modules.dll";
 
+    /// <summary>The folder in <c>web/</c> from which scripts take what the application gives them. Nothing of it is in a package.</summary>
+    private const string Kit = "kit/";
+
     private readonly byte[] list;
 
     private ModulePackage(IReadOnlyDictionary<string, byte[]> files, byte[] list, ModuleSignature? signature)
@@ -39,6 +42,8 @@ public sealed partial class ModulePackage
             problems.Add($"{OwnAssembly} must not be in the package. The application has it.");
         foreach (var path in files.Keys.Where(path => !Allowed().IsMatch(path)))
             problems.Add($"{path}: this name or folder is not allowed.");
+        foreach (var path in files.Keys.Where(path => path.StartsWith("web/", StringComparison.OrdinalIgnoreCase) && KitName(path["web/".Length..]) is not null))
+            problems.Add($"{path}: a folder {Kit} in web/ belongs to the application, which gives the components from there. Choose another name.");
         Migrations = ModuleMigration.From(files, problems);
         Texts = ModuleTexts.From(files, problems);
         if (problems.Count > 0)
@@ -70,6 +75,19 @@ public sealed partial class ModulePackage
     /// It says nothing about who that is. Null without such a key.
     /// </summary>
     public string? Signer() => Signature?.SignerOf(list);
+
+    /// <summary>
+    /// The name behind the folder <c>kit</c> of a path in <c>web/</c>: <c>@lozema/react.js</c> for <c>kit/@lozema/react.js</c> and for
+    /// <c>pages/kit/@lozema/react.js</c>. Null for a file of the module itself.
+    /// </summary>
+    public static string? KitName(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        if (path.StartsWith(Kit, StringComparison.OrdinalIgnoreCase))
+            return path[Kit.Length..];
+        var place = path.IndexOf('/' + Kit, StringComparison.OrdinalIgnoreCase);
+        return place < 0 ? null : path[(place + 1 + Kit.Length)..];
+    }
 
     /// <summary>Makes a package of files. Throws <see cref="ModulePackageException"/> when something is missing or wrong.</summary>
     public static ModulePackage Create(IReadOnlyDictionary<string, byte[]> files, string? privatePem = null)

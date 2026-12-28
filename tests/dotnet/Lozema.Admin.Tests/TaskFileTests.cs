@@ -68,6 +68,31 @@ public sealed class TaskFileTests(AdminServer server)
         Assert.Equal(SentAndRemoved, (await mona.OkAsync("Task/History", new { TaskId = task })).List("Events").Select(one => one.Text("Kind")).Where(kind => kind!.StartsWith("file", StringComparison.Ordinal)));
     }
 
+    /// <summary>CX-14. A description holds pictures of its own task only, and only those that every reader of the task may open.</summary>
+    [Fact]
+    public async Task A_description_shows_pictures_of_its_own_task()
+    {
+        using var mona = await server.PersonAsync(Employee);
+        using var omar = await server.PersonAsync(Employee);
+        using var stranger = await server.PersonAsync(Employee);
+        var task = await mona.AddAsync(new { Title = "بصور", AssigneeId = omar.UserId, Visibility = "people" });
+        var other = await mona.AddAsync(new { Title = "أخرى", Visibility = "people" });
+        var own = (await mona.SendAsync(task, "a.png", Png)).File.Number("FileId");
+        var foreign = (await mona.SendAsync(other, "b.png", Png)).File.Number("FileId");
+        var document = (await mona.SendAsync(task, "a.pdf", Pdf)).File.Number("FileId");
+        static string Picture(int id) => $"""<img src="/tasks/files/{id}/view" alt="المخزن" data-size="medium" data-place="center">""";
+
+        await mona.ChangeAsync(task, new { Description = $"""<p>قبل</p>{Picture(own)}{Picture(foreign)}{Picture(document)}<img src="https://example.com/x.png" alt="x"><img src="/account/leave" alt="x">""" });
+        Assert.Equal($"<p>قبل</p>{Picture(own)}", await server.Database.ReadAsync<string>($"""SELECT "Description" FROM "Tasks" WHERE "TaskId" = {task}"""));
+        using (var shown = await omar.GetAsync($"/tasks/files/{own}/view"))
+            Assert.Equal(HttpStatusCode.OK, shown.StatusCode);
+        using (var closed = await stranger.GetAsync($"/tasks/files/{own}/view"))
+            Assert.Equal(HttpStatusCode.NotFound, closed.StatusCode);
+        // A new task has no files yet.
+        var copy = await mona.AddAsync(new { Title = "نسخة", Description = $"<p>قبل</p>{Picture(own)}" });
+        Assert.Equal("<p>قبل</p>", await server.Database.ReadAsync<string>($"""SELECT "Description" FROM "Tasks" WHERE "TaskId" = {copy}"""));
+    }
+
     [Fact]
     public async Task Work_in_one_project_opens_nothing_in_another()
     {

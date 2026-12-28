@@ -4,6 +4,7 @@ import { KpiTile } from '@lozema/react/charts';
 import { stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { PageActions } from '../../Shared/PageActions.tsx';
 import { ask, inPage, momentText, say, zone } from '../../Shared/page.tsx';
 import { listTasks, may, newTask, onNewTask, type Task } from '../client.ts';
 import { OpenTask } from '../openTask.tsx';
@@ -68,7 +69,7 @@ function Overview() {
   useEffect(() => onNewTask(load), [load]);
   return (
     <>
-      {may('Create') ? <div className="task-tools"><Button variant="main" icon="plus" onClick={() => newTask()}>{shared('New')}</Button></div> : null}
+      {may('Create') ? <PageActions><div className="task-tools"><Button variant="main" icon="plus" onClick={() => newTask()}>{shared('New')}</Button></div></PageActions> : null}
       <Part of="counts" turn={turn}>{counts => (
         <ul className="task-figures" aria-label={text('Mine')}>{(Object.keys(FIGURES) as (keyof typeof FIGURES)[]).map(figure => (
           <li key={figure} data-figure={figure}><KpiTile label={text(figure)} value={number(counts[figure])} href={`${MINE}?${FIGURES[figure]}`} action={text('Show')} /></li>

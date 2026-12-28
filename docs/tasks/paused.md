@@ -1,6 +1,6 @@
-# Where the work stopped
+# What is open
 
-The owner paused new functions of the task management on 2026-12-24 at 12:45 UTC, until the component library is complete. Nothing was thrown away. This page says where each phase stands and what comes first when it goes on. The states of every single task are in [matrix.md](matrix.md), the limits in [limitations.md](limitations.md).
+The owner paused new functions of the task management on 2026-12-24 at 12:45 UTC, until the component library was complete, and let them go on on 2026-12-28 at 09:39 UTC. This page says where each phase stands and what comes next. The states of every single task are in [matrix.md](matrix.md), the limits in [limitations.md](limitations.md).
 
 On `develop` and on staging, but never looked at there: TM-00, TM-01, TM-02, TM-04, TM-05, and the server side of TM-03, TM-09, TM-10, TM-14, TM-15 and TM-18. The other built parts come with pull request 188, which joins 184, 189 and 191.
 

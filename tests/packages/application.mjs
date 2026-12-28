@@ -35,7 +35,7 @@ export async function tryApplication(place) {
     };
     const fits = async name => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} scrolls sideways`);
 
-    expect(await root() === 'ar rtl haly', `it starts as ${await root()}`);
+    expect(await root() === 'ar rtl azure-accessible', `it starts as ${await root()}`);
     expect(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('16px "IBM Plex Sans Arabic"', 'س'))), 'the Arabic font did not arrive');
     const place1 = await page.locator('.slick-header-column').first().boundingBox();
     expect(place1.x > 640, 'the first column does not stand at the right in Arabic');
@@ -57,9 +57,52 @@ export async function tryApplication(place) {
     expect(await page.locator('.slick-header-column').first().getAttribute('aria-sort') === 'ascending', 'Enter on a column name does not sort');
     expect((await page.locator('.slick-row[data-row="0"]').textContent()).startsWith('أباجورة'), 'the Arabic order is wrong');
 
+    /* The parts that come in files of their own. */
+    await page.getByRole('img', { name: 'يفتح صفحة المنتج' }).waitFor();
+    await page.locator('input[type=file]').setInputFiles({ name: 'price.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
+    await page.getByRole('button', { name: 'تنزيل price.pdf' }).waitFor();
+    await page.getByRole('separator', { name: 'عرض: الملفات' }).press('End');
+    expect(await page.evaluate(() => localStorage.getItem('lozema-split-product-details') !== null), 'the sizes of the panels are not kept');
+    await page.getByRole('button', { name: 'إغلاق: الرمز' }).click();
+    await page.getByRole('img', { name: 'يفتح صفحة المنتج' }).waitFor({ state: 'hidden' });
+    await page.getByRole('button', { name: 'فتح: الرمز' }).click();
+
+    await page.getByRole('textbox', { name: 'الباركود' }).fill('2001234567893');
+    await page.locator('.lz-quantity').getByRole('combobox', { name: 'الوحدة' }).selectOption('g');
+    await page.getByRole('textbox', { name: 'رقم المبنى' }).fill('٢٩٢٩');
+    await page.getByRole('textbox', { name: 'رقم المبنى' }).press('Tab');
+    const parcel = JSON.parse(await page.getByRole('region', { name: 'ما يُرسل إلى شركة الشحن' }).textContent());
+    expect(parcel.barcode === '2001234567893' && parcel.weight.value === 1500 && parcel.to[0] === '2929', `the parcel is ${JSON.stringify(parcel)}`);
+
+    const plan = page.locator('section.lz-card', { has: page.getByRole('heading', { name: 'التخطيط', exact: true }) });
+    await plan.getByRole('button', { name: 'نقل: ساعات الذروة' }).press('Alt+ArrowDown');
+    await plan.getByRole('list', { name: 'أقسام الصفحة' }).getByRole('listitem').nth(1).filter({ hasText: 'ساعات الذروة' }).waitFor();
+    expect((await plan.locator('.lz-heat tbody tr').nth(1).getByRole('cell').allTextContents()).join(' ') === '9 38 35 61', 'the heatmap has other numbers');
+    await plan.getByRole('button', { name: 'مقارنة العرضين' }).click();
+    await page.getByRole('dialog').getByText('فرق واحد').waitFor();
+    await page.keyboard.press('Escape');
+    await plan.getByRole('button', { name: 'اعتماد القاعدة' }).click();
+    await plan.getByText('اختر الحدث الذي يبدأ القاعدة.').waitFor();
+    await plan.getByRole('spinbutton', { name: 'كل' }).or(plan.getByRole('textbox', { name: 'كل', exact: true })).fill('3');
+    await plan.getByText('FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=27').waitFor();
+
+    /* The page may refuse a move, and then the event stays where it was. */
+    const visit = plan.locator('tr[data-row=sara] [data-event] > button');
+    const at = await visit.textContent();
+    await visit.press('Alt+ArrowDown');
+    await page.getByText('هذا الوقت محجوز').first().waitFor();
+    expect(await visit.textContent() === at, 'a refused move changed the visit');
+    await visit.press('Alt+ArrowRight');
+    await visit.press('Alt+ArrowRight');
+    await visit.press('Alt+ArrowDown');
+    await plan.locator('tr[data-row=omar] [data-event]').nth(1).waitFor();
+    const mount = plan.getByRole('treegrid').getByRole('row').filter({ hasText: 'التركيب' });
+    await mount.press('Alt+ArrowLeft');
+    await mount.filter({ hasText: '24/12/2026 – 27/12/2026' }).waitFor();
+
     await page.getByRole('radio', { name: 'English' }).check();
     await page.getByRole('heading', { name: 'All products' }).waitFor();
-    expect(await root() === 'en ltr haly', `English is ${await root()}`);
+    expect(await root() === 'en ltr azure-accessible', `English is ${await root()}`);
     expect((await page.locator('.slick-header-column').first().boundingBox()).x < 640, 'the first column does not stand at the left in English');
     await straight('English');
     await usable('English');
@@ -75,7 +118,7 @@ export async function tryApplication(place) {
       seen.add(`${await color('body')} ${await color('.lz-btn-main')} ${await color('.slick-header')}`);
     }
     expect(themes.length === 6 && seen.size > 3, `${themes.length} themes give ${seen.size} looks`);
-    await page.getByLabel('Theme').selectOption('haly');
+    await page.getByLabel('Theme').selectOption('azure-accessible');
     await page.getByRole('switch', { name: 'Colors of my company' }).click();
     expect(await color('.lz-btn-main') === 'rgb(91, 58, 168)' && before !== 'rgb(91, 58, 168)', 'the own color does not reach the button');
 

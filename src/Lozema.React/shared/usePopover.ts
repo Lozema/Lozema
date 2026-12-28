@@ -47,10 +47,14 @@ export const usePopover = ({ panel, anchor, side, isInside, onClose, onPressOuts
     document.addEventListener('pointerdown', onPress, true);
     window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', onResize);
+    /* What arrives later makes it larger, and it may then need the other side. */
+    const watcher = new ResizeObserver(() => place(element, button, side));
+    watcher.observe(element);
     return () => {
       document.removeEventListener('pointerdown', onPress, true);
       window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', onResize);
+      watcher.disconnect();
       element.hidePopover();
     };
   }, [panel, anchor, side]);

@@ -10,15 +10,15 @@ import { ask, inPage, pageData, reader, say } from '../../Shared/page.tsx';
 import { ListColumnFilters, ListGroups, ListLook, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
 import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
-import { ProductsGrid, productTitle, type Chosen } from './ProductsGrid.tsx';
+import { nameField, ProductsGrid, productTitle, type Chosen } from './ProductsGrid.tsx';
 import { GROUPS, productFields, readFilters, writeFilters, type Filters } from './productFilters.ts';
 import { nameIn, type Category, type PageData, type Product } from './products.ts';
 
 const page = pageData<PageData>();
-const opening = openingOf(location.search, page.Views!);
+const opening = await openingOf(location.search, page.Views!);
 /* A condition on the category names it, so the list waits for them. */
-const { Entities: categories = [] } = await ask<ListResponse<Category>>('Sales/Category/List', { Sort: [reader.language === 'en' ? 'EnglishName' : 'ArabicName'] });
-const fields = productFields(productTitle, page, categories, reader.language);
+const { Entities: categories = [] } = await ask<ListResponse<Category>>('Sales/Category/List', { Sort: [nameField] });
+const fields = productFields(page.List!, categories, reader.language, { Price: productTitle('Price') });
 const groupColumns = GROUPS.map(id => ({ id, title: productTitle(id) }));
 const filtersIn = (address: string) => withAsked(readFilters(address, page), fields);
 const initial = await filtersIn(opening.address);
@@ -63,27 +63,29 @@ function ProductsTop() {
     else grid.filterBy(next);
   };
   const list = (texts: Record<string, string>) => Object.entries(texts).map(([value, text]) => ({ value, text }));
+  const choice = (name: 'category' | 'status' | 'stock' | 'marks', label: string, all: string, items: ReturnType<typeof list>) => <Field label={label}><Select items={items} value={filters[name]} placeholder={all} onChange={value => change({ [name]: value })} /></Field>;
 
   return (
     <>
-      <FilterBar search={filters.q} query={<ListQuery fields={fields} value={filters.q} hint={say('Site.Products.SearchHint')} onChange={change} />} count={[filters.category, filters.status, filters.stock].filter(Boolean).length}
-        onClear={() => change({ q: '', asked: NOTHING, category: null, status: null, stock: null })} tools={(
+      <FilterBar search={filters.q} query={<ListQuery fields={fields} value={filters.q} hint={say('Site.Products.SearchHint')} onChange={change} />} count={[filters.category, filters.status, filters.stock, filters.marks].filter(Boolean).length}
+        onClear={() => change({ q: '', asked: NOTHING, category: null, status: null, stock: null, marks: null })} tools={(
           <>
             {isWide ? <ListGroups columns={groupColumns} value={filters.groups} onChange={groups => change({ groups })} /> : null}
-            <ListViews list="products" data={page.Views!} fields={fields} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address, page))} onView={(id, shown) => void openView(id, shown)} />
-            <ListLook grid={grid} title={reader.language === 'en' ? 'EnglishName' : 'ArabicName'} />
+            <ListViews list="products" grid={grid} data={page.Views!} fields={fields} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address, page))} onView={(id, shown) => void openView(id, shown)} />
+            <ListLook grid={grid} title={nameField} />
             <ExportMenu service="Sales/Product/Export" request={() => grid.exportRequest()} grid={grid} {...(page.MayEdit || page.MayDelete ? { chosen: () => grid.chosen } : {})} />
             {page.ImportFields ? <Button onClick={() => setImporting(true)}><Icon name="upload" />{say('Site.Products.Import')}</Button> : null}
-            {page.MayEdit && page.MayPrice ? <a className="lz-btn lz-btn-main" href="products/new"><Icon name="plus" />{say('Site.Products.Add')}</a> : null}
+            {page.MayEdit && page.MayPrice ? <a className="lz-btn lz-btn-main lz-in-content" href="products/new"><Icon name="plus" />{say('Site.Products.Add')}</a> : null}
           </>
         )}>
-        <Field label={say('Db.Sales.Product.CategoryId')}><Select items={categories.map(one => ({ value: String(one.CategoryId), text: nameIn(reader.language, one) }))} value={filters.category} placeholder={say('Site.Products.AllCategories')} onChange={category => change({ category })} /></Field>
-        <Field label={say('Db.Sales.Product.Status')}><Select items={list(page.Statuses)} value={filters.status} placeholder={say('Site.Products.AllStatuses')} onChange={status => change({ status })} /></Field>
-        <Field label={say('Site.Products.Stock')}><Select items={list(page.StockStates)} value={filters.stock} placeholder={say('Site.Products.AllStock')} onChange={stock => change({ stock })} /></Field>
+        {choice('category', say('Db.Sales.Product.CategoryId'), say('Site.Products.AllCategories'), categories.map(one => ({ value: String(one.CategoryId), text: nameIn(reader.language, one) })))}
+        {choice('status', say('Db.Sales.Product.Status'), say('Site.Products.AllStatuses'), list(page.Statuses))}
+        {choice('stock', say('Site.Products.Stock'), say('Site.Products.AllStock'), list(page.StockStates))}
+        {choice('marks', say('Site.RecordMarks.Label'), say('Site.RecordMarks.All'), list({ favorite: say('Site.RecordMarks.Favorites'), flag: say('Site.RecordMarks.Flagged') }))}
       </FilterBar>
       {page.MayEdit || page.MayDelete ? <Suspense><ChosenProducts page={page} grid={grid} chosen={chosen} onOpen={product => setOpened(product.ProductId)} /></Suspense> : null}
       {isImporting ? <Suspense><ProductImport fields={page.ImportFields!} onSaved={() => grid.refresh()} onClose={() => setImporting(false)} /></Suspense> : null}
-      {opened === null ? null : <Suspense><ProductPanel key={opened} page={page} id={opened} onClose={() => setOpened(null)} /></Suspense>}
+      {opened === null ? null : <Suspense><ProductPanel key={opened} page={page} id={opened} onMarked={() => grid.refresh()} onClose={() => setOpened(null)} /></Suspense>}
       <ListColumnFilters grid={grid} fields={fields} asked={filters.asked} onChange={change} />
       <Toasts />
     </>

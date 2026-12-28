@@ -14,7 +14,11 @@ public sealed partial class ModuleEventPump(ModuleStore store, ModuleRuntime run
     private const int AtOnce = 100;
     private const int KeptDays = 7;
     private static readonly TimeSpan ForSizes = TimeSpan.FromMinutes(5);
-    private DateTime lastSizes;
+    /// <summary>Everything is read again after this, also without a change. A module that did not start is tried again then.</summary>
+    private static readonly TimeSpan ForAll = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan ForOld = TimeSpan.FromHours(1);
+    private DateTime lastSizes, lastAll, lastOld;
+    private string? known;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -25,16 +29,20 @@ public sealed partial class ModuleEventPump(ModuleStore store, ModuleRuntime run
         {
             try
             {
-                await manager.RecoverAsync(stoppingToken).ConfigureAwait(false);
                 await StopTroubledAsync(stoppingToken).ConfigureAwait(false);
                 await configurations.LoadAsync(stoppingToken).ConfigureAwait(false);
-                await runtime.RefreshAsync(stoppingToken).ConfigureAwait(false);
+                await FollowAsync(stoppingToken).ConfigureAwait(false);
                 await DeliverAsync(stoppingToken).ConfigureAwait(false);
                 await activity.SaveAsync(stoppingToken).ConfigureAwait(false);
                 if (DateTime.UtcNow - lastSizes > ForSizes)
                 {
                     lastSizes = DateTime.UtcNow;
                     await LimitStorageAsync(stoppingToken).ConfigureAwait(false);
+                }
+                if (DateTime.UtcNow - lastOld > ForOld)
+                {
+                    await ForgetOldAsync(stoppingToken).ConfigureAwait(false);
+                    lastOld = DateTime.UtcNow;
                 }
             }
             catch (Exception error) when (error is NpgsqlException or TimeoutException)
@@ -43,6 +51,32 @@ public sealed partial class ModuleEventPump(ModuleStore store, ModuleRuntime run
             }
         }
         while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
+    }
+
+    /// <summary>
+    /// Does what the database says about the modules. Usually nothing changed since the last look, and then this is one short question.
+    /// Returns whether it read everything.
+    /// </summary>
+    internal async Task<bool> FollowAsync(CancellationToken cancellationToken)
+    {
+        string? state;
+        await using (var connection = await store.OpenAsync(cancellationToken).ConfigureAwait(false))
+            state = await ModuleStore.StateAsync(connection, cancellationToken).ConfigureAwait(false);
+        if (state == known && DateTime.UtcNow - lastAll < ForAll && !runtime.Current.Running.Values.Any(module => module.IsStopped))
+            return false;
+        await manager.RecoverAsync(cancellationToken).ConfigureAwait(false);
+        await runtime.RefreshAsync(cancellationToken).ConfigureAwait(false);
+        // As it was before: a change in the meantime, also an own one, is seen at the next look.
+        (known, lastAll) = (state, DateTime.UtcNow);
+        return true;
+    }
+
+    /// <summary>Removes the events and the counts that are older than they are kept.</summary>
+    internal async Task ForgetOldAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await store.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await connection.RunAsync($"""DELETE FROM "ModuleEvents" WHERE "Time" < now() - interval '{KeptDays} days'""", cancellationToken).ConfigureAwait(false);
+        await ModuleActivity.ForgetAsync(connection, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Stops the modules whose processes had to be ended again and again.</summary>
@@ -78,9 +112,6 @@ public sealed partial class ModuleEventPump(ModuleStore store, ModuleRuntime run
     {
         foreach (var module in runtime.Current.Running.Values.Where(module => module.Runner.Registration.Events.Count > 0))
             await DeliverAsync(module, cancellationToken).ConfigureAwait(false);
-        await using var connection = await store.OpenAsync(cancellationToken).ConfigureAwait(false);
-        await connection.RunAsync($"""DELETE FROM "ModuleEvents" WHERE "Time" < now() - interval '{KeptDays} days'""", cancellationToken).ConfigureAwait(false);
-        await ModuleActivity.ForgetAsync(connection, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task DeliverAsync(RunningModule module, CancellationToken cancellationToken)

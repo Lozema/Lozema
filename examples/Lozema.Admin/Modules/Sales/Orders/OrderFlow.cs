@@ -112,7 +112,7 @@ public sealed class OrderWarehouse
 /// Every step is one transaction. It locks the order first and then the quantities, always in the same order, and is carried out once
 /// however often its request arrives.
 /// </remarks>
-public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, AuditLog log, OrderMoney money, CustomerNotices customer, IPermissionService permissions, IOrderRetrieveHandler orders,
+public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, AuditLog log, OrderMoney money, CustomerNotices customer, IPermissionService permissions, OrderAccess access, IOrderRetrieveHandler orders,
     IUserAccessor users, ITextLocalizer texts, TimeProvider clock)
 {
     private sealed class Line
@@ -344,6 +344,7 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
     public MoneyBack Preview(IDbConnection connection, OrderStepRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
+        access.Require(connection, request.OrderId);
         var by = new { id = request.OrderId, back = request.ReturnId };
         var more = request.ReturnId is not null
             ? connection.Query<ReturnPart>("""
@@ -351,8 +352,6 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
                 """, by).ToDictionary(part => part.OrderLineId, part => OrderMoney.CountsFor(connection, part))
             : request.Lines is { } lines ? lines.GroupBy(line => line.OrderLineId).ToDictionary(group => group.Key, group => Math.Clamp(group.First().Quantity, 0, StockLedger.Most))
             : connection.Query<OrderPart>("""SELECT "OrderLineId", "Quantity" - "Shipped" - "Cancelled" AS "Quantity" FROM "OrderLines" WHERE "OrderId" = @id""", by).ToDictionary(part => part.OrderLineId, part => part.Quantity);
-        if (!connection.Query<int>("""SELECT 1 FROM "Orders" WHERE "OrderId" = @id""", by).Any())
-            throw DataValidation.EntityNotFoundError(new OrderRow(), request.OrderId, texts);
         return OrderMoney.Preview(connection, request.OrderId, more);
     }
 
@@ -424,6 +423,7 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
         var connection = uow.Connection;
         if (handled.IsNew(connection, request.RequestId, $"Order.{action}", request))
         {
+            access.Require(connection, request.OrderId);
             var order = (OrderRow?)AuditLog.Read(connection, new OrderRow(), request.OrderId) ?? throw DataValidation.EntityNotFoundError(new OrderRow(), request.OrderId, texts);
             var version = connection.Query<int>("""SELECT "Version" FROM "Orders" WHERE "OrderId" = @id""", new { id = request.OrderId }).Single();
             if (request.Version != version)

@@ -366,6 +366,207 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** one button "Display" that opens both choices. It saves the row on a tablet and costs one press more.
 - **Pull request:** 203
 
+### 42. One height for fields, one weight for the heads of tables
+
+![Fields, before on the left](review/42-fields-height-before-after.png) ![Table heads, before on the left](review/42-table-heads-before-after.png)
+
+- **Where:** https://staging.lozema.com/library/ar/TextInput.html and https://staging.lozema.com/library/ar/PivotTable.html
+- **Question:** none is urgent. Is the lighter head of these tables fine?
+- **Built meanwhile:** Arabic text fields were 0.4 pixels higher than the button or choice beside them, now they are the same. Heads of the pivot table, the map table and the tables below charts had the weight 700, all other tables 600; now all have 600. No value of a theme changed.
+- **Other way:** 700 for all heads. Then Latin figures in them come from another font.
+
+### 43. Columns held at the end of a list
+
+- **Where:** any list, the column button above it
+- **Question:** are two buttons for each column, one for each end, clear enough?
+- **Built meanwhile:** the pin became two buttons, "Pin to the start" and "Pin to the end", with the arrows that point to the first and the last place. They turn around with the language.
+- **Other way:** one button with a menu of the two ends. It is narrower and costs one press more.
+- **Pull request:** the one of the branch `feature/grid-phase-2`
+
+### 44. Numbers below the columns
+
+- **Where:** https://staging.lozema.com/orders, below the number of products and the total
+- **Question:** is a row of two lines, the name of the number above it, the right place for sum, average, smallest and largest?
+- **Built meanwhile:** the name is also the way to another number, and the choice is kept for the person. In one line the two did not fit most columns.
+- **Other way:** the sum alone in one line, as before, and the other numbers behind a button above the list.
+
+### 45. Latin or Arabic digits
+
+- **Where:** https://staging.lozema.com/account/appearance, the choice "Digits"
+- **Question:** should Arabic pages start with Latin digits, as now, or with Arabic ones?
+- **Built meanwhile:** Latin digits stay the default. Whoever chooses Arabic ones sees them in lists, sums, pagers, forms, charts and dates. Codes, order numbers, sentences with a fixed number such as "7 days", and exported files keep Latin digits.
+
+### 46. A page for the categories
+
+- **Where:** https://staging.lozema.com/categories, in the menu under Sales
+- **Question:** is a page of its own in the menu right for categories, or should they stand in the settings?
+- **Built meanwhile:** a tree in the section Sales, with a search that opens the branches of what it finds, the number of products of each category, and a panel to rename a category or move it below another one. New sample categories stand below two groups, "Office" and "Building", so that the levels can be seen.
+- **Other way:** the same tree among the settings. It keeps the menu shorter, and those who add products have farther to go.
+
+### 47. Sixteen new components
+
+![The four essential ones](review/47-essential-ar.png) ![Fields, text and people](review/47-fields-ar.png) ![Rules and repetition](review/47-rules-ar.png) ![Comparison, heatmap and arranging](review/47-overview-en.png)
+
+- **Where:** after the next publishing, https://staging.lozema.com/library/ar/index.html, in the groups for forms and content. The pages are `QrCode`, `Splitter`, `AttachmentManager`, `Divider`, `TimeRangePicker`, `QuantityInput`, `BarcodeInput`, `AddressEditor`, `ShortText`, `CodeBlock`, `AvatarGroup`, `RuleBuilder`, `RecurrenceEditor`, `ComparisonViewer`, `Heatmap` and `Arrange`.
+- **Question:** do they look as if they had always belonged to the library? And is it clear enough that the three lines beside an item move it?
+- **Built meanwhile:** only existing tokens and the 57 approved icons. No icon for "drag" is among them, so the three lines of the menu stand there. They also open a menu that moves the item without dragging.
+- **Other way:** a new icon with six dots, which most people know from dragging.
+- **Pull request:** 227
+
+### 48. The scheduler and the Gantt chart
+
+![Arabic](review/48-planning-ar.png) ![A week, and a task that starts too early](review/48-planning-en.png) ![On a phone](review/48-planning-phone-ar.png)
+
+- **Where:** after the next publishing, https://staging.lozema.com/library/ar/index.html, in the group "Scheduling and planning". The pages are `Scheduler` and `GanttChart`.
+- **Question:** is it right that the Gantt chart becomes a list with dates on a phone, while the scheduler keeps its hours and scrolls sideways?
+- **Built meanwhile:** exactly that. In both, a button opens the ways to move without dragging. In the Gantt chart it shows the approved calendar icon.
+- **Other way:** the Gantt chart keeps its time on a phone too and scrolls sideways, with narrower names.
+- **Pull request:** 228
+
+### 49. Details of the new frame and of the new Haly Blue
+
+![Dashboard](review/49-dashboard-en.png) ![A list](review/49-orders-ar.png) ![On a phone](review/49-phone-ar.png)
+
+- **Where:** after the next publishing, every page of https://staging.lozema.com
+- **Approved already, on 2026-12-25:** the layout with the wider side menu, the colors, Haly Blue as the default theme and the gray of the page, #F5F6F8. On 2026-12-26: one blue bar without a line above the page and the side menu, two arrows at the foot of the app menu, and the side menu open from the start. The questions are only about what the pictures did not show.
+- **Question:** is it right that the menus stay white under the blue header, that a phone keeps the logo and the person in its header, and that the third line of a chart is yellow, which is weak on white?
+- **Built meanwhile:** exactly that. The app menu and the header are 56 pixels, 48 on a phone. On a window below 1382 pixels the side menu gets narrower, so that a list keeps its last column. The two arrows stand above the settings, show all the time and point to where the side menu goes. The bar has one arrow only, the way back before the icon of the page, as asked for on the same day. The dashboard has no pages of its own, so it keeps the full width, and there the arrows open the menu above it.
+- **Other way:** a darker yellow for lines only, and a blue app menu with `data-lz-header="menu"` and the tokens of the header.
+
+### 50. The folder icon and the look of the file manager
+
+![Arabic](review/50-file-manager-ar.png) ![English](review/50-file-manager-en.png)
+
+- **Where:** after the next publishing, https://staging.lozema.com/library/ar/FileManager.html
+- **Question:** may this folder join the approved icons?
+- **Built meanwhile:** none of the 57 approved icons is a folder, so the file manager draws one of its own, with the same lines as the others. It is used nowhere else.
+- **Other way:** the approved icon of a box in its place. It means "stock" elsewhere.
+- **Task:** DS-35.5
+
+### 51. The document viewer
+
+![Arabic](review/51-document-viewer-ar.png) ![English](review/51-document-viewer-en.png)
+
+- **Where:** after the next publishing, https://staging.lozema.com/library/ar/DocumentViewer.html
+- **Question:** is it right that a Word file takes the letters and colors of the theme, so that it is dark in a dark theme?
+- **Built meanwhile:** exactly that, with a line below that says that the file itself has the exact pages.
+- **Other way:** white paper in every theme. It looks more like Word, and is bright beside a dark page.
+- **Task:** DS-35.6
+
+### 52. Special charts, the diagram, the tour and the formula editor
+
+![Charts](review/52-charts-ar.png) ![Diagram](review/52-diagram-ar.png) ![Tour](review/52-tour-ar.png) ![Formula editor](review/52-formula-en.png)
+
+- **Where:** after the next publishing, https://staging.lozema.com/library/ar/index.html. The pages are `SankeyChart`, `TreeMap`, `PolarChart`, `RangeSelector`, `FlowDiagram`, `ProductTour` and `FormulaEditor`.
+- **Question:** do they look as if they had always belonged to the library?
+- **Built meanwhile:** only existing tokens and the approved colors of charts. A decision in the diagram is a shape with six corners, because the usual diamond leaves too little room for Arabic words. In the tree map a second number shows as a stronger or weaker tone of one color.
+- **Other way:** a diamond with its words beside it, and a color of its own for each group of the tree map.
+- **Task:** DS-35.1 to DS-35.4
+
+### 53. The filters above the orders
+
+![Arabic](review/53-orders-filters-ar.png) ![English](review/53-orders-filters-en.png)
+
+- **Where:** after the next publishing, https://staging.lozema.com/orders
+- **Question:** are the right filters there from the start?
+- **Built meanwhile:** the period and the payment. One field for the period, such as "the last 30 days", takes the place of the two days "from" and "to". Each person adds others with the button beside them, and that choice stays with the account.
+- **Other way:** the customer or the total from the start too, or the two days as before.
+- **Task:** CX-04
+
+### 54. The icons for modules
+
+![Arabic](review/54-icons-ar.png) ![English](review/54-icons-en.png)
+
+- **Where:** after the next publishing, the page Icons of the library, state "Library"
+- **Question:** do the 283 new icons fit beside the 57 that you know?
+- **Built meanwhile:** the free Tabler set in 13 groups. It has the same grid of 24 and is drawn with the same line as our icons. None of the 57 changed. Growth and decline turn in Arabic, as time does in a chart from right to left.
+- **Other way:** leave out single icons, or draw them ourselves.
+- **Task:** CX-01
+
+### 55. Four components of the roadmap
+
+![Arabic](review/55-roadmap-components-ar.png) ![English](review/55-roadmap-components-en.png)
+
+- **Where:** after the next publishing, the pages `MessageCenter`, `WorkDialog`, `ComboChart` and `RecordMark` of the library, and https://staging.lozema.com/products for the flag and the star
+- **Question:** do they look as if they had always belonged to the library?
+- **Built meanwhile:** only existing tokens. The corner of the work dialog is a small angle, and its title is the handle for moving it. A line of the chart is dashed, so that it differs from the columns by more than its color. A lock and a star are amber, a flag is red, and what is on is filled.
+- **Other way:** six dots as the handle of the dialog, a solid line, or the marks in gray only.
+- **Task:** CX-09, CX-10, CX-12, CX-15
+
+### 56. Charts for reports, trees that people change, pictures in a text, and decisions from the bell
+
+![Arabic](review/56-roadmap-components-ar.png) ![English](review/56-roadmap-components-en.png)
+
+- **Where:** after the next publishing, the pages `ScatterChart`, `WaterfallChart`, `BulletChart`, `ChartFrame`, `MicroBullet`, `WorkTree`, `TreeGrid`, `NoticeList` and `RichTextEditor` of the library, and the bell of the application
+- **Question:** do they look as if they had always belonged to the library?
+- **Built meanwhile:** only existing tokens. Each group of points has a shape of its own, and a loss has stripes, so nothing depends on color alone. A new or a selected picture of a text has its description, size and place below the text, so that the text does not move. The tools of the editor have one more menu, for the alignment. The bell has a title for each kind of notice, the word "Important" for what waits for a decision, and buttons below it.
+- **Other way:** the choices for a picture in a small window over it, or three buttons for the alignment in place of the menu.
+- **Task:** CX-07, CX-08, CX-11, CX-13, CX-16 to CX-19
+
+### 57. The last components of release 1.1
+
+![Arabic](review/57-roadmap-components-ar.png) ![English](review/57-roadmap-components-en.png)
+
+- **Where:** after the next publishing, the pages `ColorPicker`, `Timeline`, `WorkCalendar`, `MoneyText`, `MoneyTotals`, `Carousel`, `QuickView`, `WaitDialog` and `FigureTag` of the library, and the history of a product at https://staging.lozema.com/products
+- **Question:** do they look as if they had always belonged to the library?
+- **Built meanwhile:** only existing tokens. The special days of the calendar differ by color and by shape, and a legend names them. The decimal points of several currencies stand below each other, so a yen leaves room behind its amount. The carousel never moves by itself. An eye beside a link opens the quick view, and on a phone it fills the width. The history of a product has a search and filters above it, and each day is a heading.
+- **Other way:** a quick view that opens by pressing the link itself, or the search of the history behind a button.
+- **Task:** CX-20 to CX-26
+
+### 58. Charts that filter, and charts that people put together
+
+![Arabic](review/58-roadmap-components-ar.png) ![English](review/58-roadmap-components-en.png)
+
+- **Where:** after the next publishing, the pages `ChartChoice`, `VisualFilterBar`, `AnalysisPattern` and `ChartExplorer` of the library, https://staging.lozema.com/orders/analysis and https://staging.lozema.com/reports?report=Explore
+- **Question:** do they look as if they had always belonged to the library?
+- **Built meanwhile:** only existing tokens. A chosen value has a frame and a tick, and the others step back. A small ring in a filter shows counts and leaves the percentages out, so that the names have room. On a phone the filters are fields and not charts. The chart explorer says below the chart which kinds it does not offer, and why.
+- **Other way:** the reasons behind a button, or the percentages in place of the counts.
+- **Task:** CX-30 to CX-33
+
+### 59. Planning: links, the load of people, the month of the scheduler, and days in one row
+
+![Arabic](review/59-roadmap-components-ar.png) ![English](review/59-roadmap-components-en.png)
+
+- **Where:** after the next publishing, the pages `GanttChart`, `ResourceLoad`, `Scheduler`, `EventCalendar`, `DateStrip` and `CalendarCard` of the library
+- **Question:** do they look as if they had always belonged to the library?
+- **Built meanwhile:** only existing tokens. More work than time has a red frame and is said in words with the number of days. Days without work are tinted and carry their reason. In the month of the scheduler the events are bars over the days. New dates for a plan are a list in a dialog, and nothing moves before a yes. The row of days shows as many days as fit, and the card of the calendar has a mark on each day with events.
+- **Other way:** the number of events in place of the mark, or the proposed dates as pale bars in the chart in place of the list.
+- **Task:** CX-40 to CX-46
+
+### 60. Forms, tables, lists and charts from a description, and cards from data
+
+![Arabic](review/60-roadmap-components-ar.png) ![English](review/60-roadmap-components-en.png)
+
+![Arabic, cards](review/60-smart-cards-ar.png) ![English, cards](review/60-smart-cards-en.png)
+
+- **Where:** after the next publishing, the pages `SmartForm`, `SmartTable`, `SmartList`, `SmartCards`, `SmartFilters`, `SmartChart` and `ConfigurableCard` of the library, and the dashboard at https://staging.lozema.com when the module of announcements is installed
+- **Question:** do they look as if they had always belonged to the library?
+- **Built meanwhile:** only existing tokens and existing components. The server describes the fields, and the page draws them. The chart says below itself which kinds it does not offer, and why. A card with a fault says so in its own frame and names the place, and the cards beside it stay.
+- **Other way:** the place of a fault shown only to people who may manage modules.
+- **Task:** CX-50 to CX-57
+
+### 61. Working with AI
+
+![Arabic](review/61-roadmap-components-ar.png) ![English](review/61-roadmap-components-en.png)
+
+- **Where:** after the next publishing, the group "Working with AI" of the library: `AiNotice`, `AiMark`, `AiAnswer`, `AiButton`, `QuickPrompts`, `GuidedPrompt`, `AiVersions`, `AiWritingAssistant` and `AiReview`. The answers there are written by the page itself, because no service is connected
+- **Question:** do they look as if they had always belonged to the library, and are two stars the right sign for AI?
+- **Built meanwhile:** only existing tokens and no color of its own for AI. Every text made by AI says so in words. A suggestion stands below the field and changes nothing before it is taken. In a review nothing can be accepted all at once, only refused.
+- **Other way:** a color of its own for everything made by AI, or a button that accepts all suggestions.
+- **Task:** CX-60 to CX-65
+
+### 62. Forms of the application from C#
+
+![Arabic](review/62-forms-from-csharp-ar.png) ![English](review/62-forms-from-csharp-en.png)
+
+![Arabic, role](review/62-role-ar.png) ![English, role](review/62-role-en.png)
+
+- **Where:** after the next publishing, the forms of products, orders, users, roles, invitations, categories and warehouses at https://staging.lozema.com
+- **Question:** is the short sentence under a field right, without the name of the field?
+- **Built meanwhile:** the forms look as before. An empty field says "This field is required" everywhere, where some said "Category: This field is required." The list of errors above still names each field. The key of a role that can no longer change has no "(required)".
+- **Other way:** the name of the field in each sentence again.
+- **Task:** the move to the Metadata Engine
+
 ## Decided
 
 No entry yet.

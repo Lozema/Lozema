@@ -59,7 +59,7 @@ try {
 
   const page = await ask('/account/sign-in');
   const html = await page.text();
-  check('the sign-in page is Arabic, right to left, in Haly Teal', page.status === 200 && /<html lang="ar" dir="rtl"[^>]*data-lz-theme="haly"/.test(html), `status ${page.status}`);
+  check('the sign-in page is Arabic, right to left, in Haly Blue', page.status === 200 && /<html lang="ar" dir="rtl"[^>]*data-lz-theme="azure-accessible"/.test(html), `status ${page.status}`);
   if (commit) check('the page shows the commit it was built from', html.includes(commit.slice(0, 12)), html.match(/<footer[\s\S]*?<\/footer>/)?.[0]);
   const style = await ask('/_content/Lozema/lozema-core.css');
   check('the shared design is delivered', style.status === 200 && (await style.text()).includes('--lozema-'), `status ${style.status}`);
@@ -69,6 +69,10 @@ try {
     const answer = await ask(address);
     check(`the ${name} is delivered`, answer.status === 200 && (await answer.text()).includes(sign), `status ${answer.status}`);
   }
+  /* The library says itself which script it needs. The name changes with the content, so a browser may keep it. */
+  const part = await (await ask('/library/ar/Button.html')).text();
+  const script = await ask(`/library/${part.match(/assets\/part-Button-[A-Z0-9]{8}\.js/)?.[0]}`, { headers: { 'accept-encoding': 'gzip' } });
+  check('the scripts of the library are sent compressed and kept by the browser', script.status === 200 && script.headers.get('content-encoding') === 'gzip' && script.headers.get('cache-control')?.includes('immutable'), `status ${script.status}, ${script.headers.get('content-encoding')}, ${script.headers.get('cache-control')}`);
   const plain = await fetch(`http://127.0.0.1:${port}/account/sign-in`, { redirect: 'manual' });
   check('a request without HTTPS is sent on to HTTPS', plain.status === 307 && plain.headers.get('location').startsWith('https://'), `status ${plain.status}`);
 

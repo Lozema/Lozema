@@ -12,6 +12,8 @@ using Lozema.Admin.Host.Jobs;
 using Lozema.Admin.Host.Services;
 using Lozema.Admin.Inventory;
 using Lozema.Admin.Jobs;
+using Lozema.Admin.Marks;
+using Lozema.Admin.Reports;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Tasks;
@@ -19,6 +21,8 @@ using Lozema.Admin.Texts;
 using Lozema.AspNetCore;
 using Lozema.AspNetCore.Culture;
 using Lozema.AspNetCore.Hosting;
+using Lozema.AspNetCore.Metadata;
+using Lozema.Bridge.Metadata;
 using Lozema.Modules.Hosting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
@@ -147,15 +151,20 @@ public static class AdminHost
         services.AddSingleton<InvitationService>();
         services.AddSingleton<NoticeStore>();
         services.AddSingleton<ApprovalDesk>();
+        services.AddSingleton<NoticeBell>();
+        services.AddSingleton<INoticeActions, ApprovalNoticeActions>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<SecondFactorService>();
         services.AddSingleton<AccessRules>();
         services.AddSingleton<AuditLog>();
         services.AddSingleton<ListExport>();
         services.AddSingleton<AuditNamesReader>();
+        services.AddSingleton<HiddenChanges>();
         services.AddTransient<ProductBulk>();
         services.AddSingleton<ICustomerChannel, CustomerEmail>();
         services.AddSingleton<CustomerNotices>();
+        services.AddSingleton<OrderAccess>();
+        services.AddSingleton<ReportExplorer>();
         services.AddTransient<OrderFlow>();
         services.AddTransient<OrderDrafts>();
         services.AddSingleton<OrderMoney>();
@@ -173,6 +182,8 @@ public static class AdminHost
         services.AddLozemaThemes();
         services.AddSingleton<Preferences>();
         services.AddSingleton<SavedViews>();
+        services.AddSingleton<RecordMarks>();
+        services.AddSingleton<IMarkSubject, ProductMarks>();
         services.AddSingleton<DashboardBoards>();
         services.AddUserProvider<UserAccessor, UserRetrieveService>();
         services.AddHttpContextItemsAccessor();
@@ -196,8 +207,26 @@ public static class AdminHost
         services.AddSingleton<LocalTextPermissionFilter>();
         services.AddSingleton<ILocalTextPermissionFilter, PageTexts>();
         services.AddServiceHandlers();
+        // What C# defines for the framework, for every page. OpenApi describes the addresses to other programs.
+        services.AddLozemaMetadata().AddFrameworkMetadata();
+        services.AddOpenApi(options =>
+        {
+            options.ShouldInclude = one => one.GroupName == MetadataEndpoints.GroupName;
+            options.AddDocumentTransformer((document, _, _) =>
+            {
+                document.Info.Title = "Lozema metadata";
+                return Task.CompletedTask;
+            });
+            // A choice is a number or a word, which its own way of writing does not tell.
+            options.AddSchemaTransformer((schema, context, _) =>
+            {
+                if (context.JsonTypeInfo.Type == typeof(ChoiceValue)) schema.Type = Microsoft.OpenApi.JsonSchemaType.String | Microsoft.OpenApi.JsonSchemaType.Integer;
+                return Task.CompletedTask;
+            });
+        });
         // The save handlers of the framework ask for it, although no field of this application holds a file yet.
         services.AddUploadStorage();
+        services.AddSingleton<ModuleKit>();
         services.AddLozemaModules<AdminModuleHost>(configuration, options =>
         {
             options.ConnectionString = configuration["Data:Default:ConnectionString"] ?? "";
@@ -263,6 +292,8 @@ public static class AdminHost
         app.UseAuthorization();
         app.UseDynamicScripts();
         app.MapControllers();
+        app.MapLozemaMetadata().AddEndpointFilter<AccountReadyFilter>();
+        app.MapOpenApi("/api/metadata/v1/openapi.json").RequireAuthorization();
         // "live" says that the process answers; "ready" also asks the database.
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
         app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });

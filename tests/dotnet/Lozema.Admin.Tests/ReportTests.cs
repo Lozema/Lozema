@@ -70,8 +70,8 @@ public sealed class ReportTests(AdminServer server)
     [Fact]
     public async Task Each_report_needs_its_rights_and_real_days()
     {
-        using var orders = await server.WithRightsAsync("test-reports-orders", "Orders:View");
-        using var both = await server.WithRightsAsync("test-reports-both", "Orders:View", "Products:View");
+        using var orders = await server.WithRightsAsync("test-reports-orders", "Orders:All");
+        using var both = await server.WithRightsAsync("test-reports-both", "Orders:All", "Products:View");
         using var products = await server.WithRightsAsync("test-reports-products", "Products:View");
         using var nobody = await server.SignedInAsync(AdminServer.WithoutRights);
         using var stranger = server.Browser();

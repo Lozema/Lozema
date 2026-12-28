@@ -2,10 +2,9 @@
 @import "../../../src/Lozema.Core/components/extras/extras.css";
 @import "../../../src/Lozema.Core/components/advanced-forms/advanced-forms.css";
 @import "../../../src/Lozema.Core/components/rich-text/rich-text.css";
+@import "../../../src/Lozema.Core/components/rich-text-pictures/rich-text-pictures.css";
 @import "../../../src/Lozema.Core/components/event-calendar/event-calendar.css";
-@import "../../../src/Lozema.Core/components/kanban/kanban.css";
 @import "../../../src/Lozema.Core/components/simple-table/simple-table.css";
-@import "../../../src/Lozema.Core/components/grid-panels/grid-panels.css";
 @import "../../../src/Lozema.Core/components/advanced-data/advanced-data.css";
 
 /* The page around the examples. The components bring their own look. */
@@ -26,7 +25,7 @@
 }
 .lib-name {
   inline-size: 40%;
-  font-weight: 500;
+  font-weight: var(--lozema-weight-medium);
   text-align: start;
 }
 .lib-page td,
@@ -45,7 +44,7 @@
 }
 .lib-list > li {
   padding-block: var(--lozema-space-2);
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lib-cards {
   display: grid;
@@ -87,6 +86,7 @@
   list-style: none;
 }
 .site-colors > li,
+.lz-filters + .site-icons { margin-block-start: var(--lozema-space-4); }
 .site-icons > li {
   display: flex;
   align-items: center;
@@ -97,7 +97,7 @@
   flex: none;
   inline-size: 3rem;
   block-size: 2rem;
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-sm);
 }
 .site-colors code {

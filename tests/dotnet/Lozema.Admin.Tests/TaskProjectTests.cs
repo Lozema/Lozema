@@ -125,7 +125,7 @@ public sealed class TaskProjectTests(AdminServer server)
     [Fact]
     public async Task A_record_of_a_project_is_shown_only_to_people_who_may_see_it()
     {
-        using var mona = await NewAsync(server, [.. Employee, OrderPermissions.View]);
+        using var mona = await NewAsync(server, [.. Employee, OrderPermissions.All]);
         using var omar = await NewAsync(server, Employee);
         var order = await server.Database.ReadAsync<int>("""INSERT INTO "Orders" ("CustomerName", "OrderDate", "Payment", "Total", "InsertDate", "InsertUserId") VALUES ('عميل المشروع', now(), 'card', 0, now(), 0) RETURNING "OrderId" """);
         var project = await mona.AddProjectAsync(new { Visibility = "private", Members = new[] { new { omar.UserId, Role = "manager" } } });
@@ -138,7 +138,7 @@ public sealed class TaskProjectTests(AdminServer server)
         Assert.Equal("NoSuchRecord", await omar.RefusedAsync("Project/Unlink", link));
         await mona.OkAsync("Project/Unlink", link);
         Assert.Empty((await mona.OkAsync("Project/Retrieve", new { ProjectId = project })).List("Records"));
-        using var other = await NewAsync(server, [.. Employee, OrderPermissions.View]);
+        using var other = await NewAsync(server, [.. Employee, OrderPermissions.All]);
         Assert.Equal("EntityNotFound", await other.RefusedAsync("Project/Link", link));
     }
 

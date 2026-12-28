@@ -9,6 +9,7 @@ namespace Lozema.Modules.Hosting;
 public sealed partial class ModuleManager
 {
     private const int LockSeconds = 30;
+    private const int LookSeconds = 5;
 
     /// <summary>Puts a newer version, whose package is stored already, in the place of the installed one.</summary>
     /// <param name="approval">What somebody just agreed to, as <see cref="ModuleApproval.ToText"/> writes it. Null is enough when it needs nothing that the installed version has not.</param>
@@ -250,15 +251,7 @@ public sealed partial class ModuleManager
 
     private async Task FinishAsync(NpgsqlConnection connection, ModuleManifest next, InstalledModule before, int updateId, UpdateKind kind, CancellationToken cancellationToken)
     {
-        string fingerprint;
-        await using (var tables = await roles.OpenTablesAsync(before.Id, before.IsIsolated, cancellationToken).ConfigureAwait(false))
-        await using (var look = await tables.Connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false))
-        {
-            await ModuleSchema.UnprotectAsync(tables.Connection, ModuleSchema.NameOf(before.Id), cancellationToken).ConfigureAwait(false);
-            fingerprint = await ModuleCopy.FingerprintAsync(tables.Connection, before.Id, cancellationToken).ConfigureAwait(false);
-            // Only looked: the protection of the tables comes back with this.
-            await look.RollbackAsync(cancellationToken).ConfigureAwait(false);
-        }
+        var fingerprint = await FingerprintAsync(before, cancellationToken).ConfigureAwait(false);
         await using (var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false))
         {
             await connection.RunAsync("""UPDATE "Updates" SET "Status" = $2, "Step" = $3, "EndedDate" = now(), "Fingerprint" = $4 WHERE "UpdateId" = $1""", cancellationToken, updateId, nameof(UpdateStatus.Done), nameof(UpdateStep.End), fingerprint).ConfigureAwait(false);
@@ -267,6 +260,28 @@ public sealed partial class ModuleManager
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         }
         await ForgetOldCopiesAsync(connection, before).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// What the tables hold now, by which a later way back sees whether anybody wrote since. Null when somebody reads them for long, such as a backup: the
+    /// change is complete already, so it does not wait for that, and going back is then possible only as long as nothing is lost by it.
+    /// </summary>
+    private async Task<string?> FingerprintAsync(InstalledModule module, CancellationToken cancellationToken)
+    {
+        await using var tables = await roles.OpenTablesAsync(module.Id, module.IsIsolated, cancellationToken).ConfigureAwait(false);
+        await using var look = await tables.Connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await tables.Connection.RunAsync($"SET LOCAL lock_timeout TO '{LookSeconds}s'; SET LOCAL statement_timeout TO 0", cancellationToken).ConfigureAwait(false);
+            await ModuleSchema.UnprotectAsync(tables.Connection, ModuleSchema.NameOf(module.Id), cancellationToken).ConfigureAwait(false);
+            // Only looked: the protection of the tables comes back when the transaction ends without a commit.
+            return await ModuleCopy.FingerprintAsync(tables.Connection, module.Id, cancellationToken).ConfigureAwait(false);
+        }
+        catch (PostgresException error) when (error.SqlState == PostgresErrorCodes.LockNotAvailable)
+        {
+            LogNoFingerprint(module.Id, LookSeconds);
+            return null;
+        }
     }
 
     /// <summary>After a failure: finds out what the database holds, and brings the version before back when it is not that.</summary>
@@ -313,6 +328,7 @@ public sealed partial class ModuleManager
             foreach (var old in (await UpdateRecord.ReadAsync(connection, id, 1000, CancellationToken.None).ConfigureAwait(false)).Where(one => one.HasCopy).Skip(Math.Max(1, updates.Value.KeptCopies)))
             {
                 await using var tables = await roles.OpenTablesAsync(id, module.IsIsolated, CancellationToken.None).ConfigureAwait(false);
+                await tables.Connection.RunAsync($"SET lock_timeout TO '{LookSeconds}s'", CancellationToken.None).ConfigureAwait(false);
                 await ModuleCopy.RemoveAsync(tables.Connection, id, old.Id, CancellationToken.None).ConfigureAwait(false);
                 await connection.RunAsync("""UPDATE "Updates" SET "HasCopy" = false WHERE "UpdateId" = $1""", CancellationToken.None, old.Id).ConfigureAwait(false);
             }
@@ -341,6 +357,8 @@ public sealed partial class ModuleManager
     private partial void LogStuck(Exception error, string module);
     [LoggerMessage(5, LogLevel.Warning, "Module {Module} is at {Version} again ({Status}), because the change failed: {Reason}")]
     private partial void LogPutBack(string module, SemanticVersion version, UpdateStatus status, string reason);
+    [LoggerMessage(20, LogLevel.Warning, "Somebody reads the tables of module {Module} for more than {Seconds} seconds, so the copy made for this change cannot be brought back later")]
+    private partial void LogNoFingerprint(string module, int seconds);
     [LoggerMessage(6, LogLevel.Warning, "An old copy of the tables of module {Module} could not be removed")]
     private partial void LogCopyStays(Exception error, string module);
 }

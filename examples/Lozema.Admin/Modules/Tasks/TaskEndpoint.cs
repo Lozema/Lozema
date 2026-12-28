@@ -28,6 +28,8 @@ public sealed class TaskRecordRequest : ServiceRequest
 public sealed class TaskSaveResponse : ServiceResponse
 {
     public required int TaskId { get; init; }
+    /// <summary>After the change, where somebody may change the task again at once, such as with the arrow keys in the calendar.</summary>
+    public int? Version { get; init; }
 }
 
 public sealed class TaskMoveRequest : ServiceRequest

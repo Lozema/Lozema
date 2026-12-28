@@ -20,7 +20,7 @@ public sealed partial class PreferenceTests(AdminServer server)
     {
         server.AddPerson("test-choices");
         using var browser = await server.SignedInAsync("test-choices");
-        Assert.Equal("haly compact tabbed", await ShownAsync(browser));
+        Assert.Equal("azure-accessible compact tabbed", await ShownAsync(browser));
 
         await SaveAsync(browser, new { Choices = new { Theme = "haly-red" } });
         Assert.Equal("haly-red compact tabbed", await ShownAsync(browser));
@@ -42,11 +42,11 @@ public sealed partial class PreferenceTests(AdminServer server)
         Assert.Equal("azure-dark compact classic", await ShownAsync(browser));
         Assert.False(answer.GetProperty("Choices").TryGetProperty("GridDensity", out _));
         Assert.True(answer.GetProperty("Shown").GetProperty("MenuCollapsed").GetBoolean());
-        Assert.Equal("haly", answer.GetProperty("Defaults").GetProperty("Theme").GetString());
+        Assert.Equal("azure-accessible", answer.GetProperty("Defaults").GetProperty("Theme").GetString());
 
         // Nobody else sees any of it.
         using var other = await server.SignedInAsync(AdminServer.WithoutRights);
-        Assert.Equal("haly compact tabbed", await ShownAsync(other));
+        Assert.Equal("azure-accessible compact tabbed", await ShownAsync(other));
     }
 
     [Fact]
@@ -64,11 +64,28 @@ public sealed partial class PreferenceTests(AdminServer server)
     }
 
     [Fact]
+    public async Task Arabic_digits_are_for_Arabic_pages_and_change_no_answer_of_the_server()
+    {
+        server.AddPerson("test-digits");
+        using var browser = await server.SignedInAsync("test-digits");
+        Assert.Contains("data-digits=\"latn\"", await PageAsync(), StringComparison.Ordinal);
+        await SaveAsync(browser, new { Choices = new { Digits = "arab" } });
+        Assert.Contains("data-digits=\"arab\"", await PageAsync(), StringComparison.Ordinal);
+        using (var form = await AdminServer.PostAsync(browser, "/account/language", ("language", "en"), ("returnUrl", "/")))
+            Assert.Equal(HttpStatusCode.Redirect, form.StatusCode);
+        Assert.Contains("data-digits=\"latn\"", await PageAsync(), StringComparison.Ordinal);
+        var answer = await SaveAsync(browser, new { Reset = (string[])["Digits"] });
+        Assert.Equal("latn", answer.GetProperty("Shown").GetProperty("Digits").GetString());
+
+        Task<string> PageAsync() => browser.GetStringAsync(new Uri("/account/appearance", UriKind.Relative), TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
     public async Task Unknown_choices_and_strangers_are_refused()
     {
         using var browser = await server.SignedInAsync(AdminServer.WithoutRights);
         foreach (var wrong in new object[] { new { Choices = new { Theme = "\"><script>" } }, new { Choices = new { Theme = "contrast" } }, new { Choices = new { GridDensity = "tiny" } },
-            new { Choices = new { RecordLayout = "" } }, new { Reset = (string[])["UserId\" = 1 --"] } })
+            new { Choices = new { RecordLayout = "" } }, new { Choices = new { Digits = "beng" } }, new { Reset = (string[])["UserId\" = 1 --"] } })
         {
             using var answer = await AdminServer.CallAsync(browser, Update, JsonSerializer.Serialize(wrong));
             Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
@@ -88,8 +105,8 @@ public sealed partial class PreferenceTests(AdminServer server)
         using var dark = await AdminServer.PostAsync(browser, "/account/appearance", ("DarkWithDevice", "true"));
         var page = WebUtility.HtmlDecode(await browser.GetStringAsync(new Uri("/account/appearance", UriKind.Relative), TestContext.Current.CancellationToken));
         Assert.Matches("<html [^>]*data-lz-theme=\"lozema-white\"", page);
-        Assert.Equal(["lozema-white", "compact", "tabbed", "true"], Checked().Matches(page).Select(m => m.Groups[1].Value));
-        Assert.Equal(3, Regex.Count(page, @"\(الافتراضي\)"));
+        Assert.Equal(["lozema-white", "compact", "tabbed", "latn", "true"], Checked().Matches(page).Select(m => m.Groups[1].Value));
+        Assert.Equal(4, Regex.Count(page, @"\(الافتراضي\)"));
         // The page follows the device by a script that carries the nonce of the page.
         Assert.Matches("<script nonce=\"[^\"]+\">\\s*\\{ const dark", page);
         // A browser sends a switch that is on together with the hidden "false" behind it, and one that is off as that "false" alone.

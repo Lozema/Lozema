@@ -39,8 +39,10 @@ jobs:
       - run: pnpm check:boundary
       - run: pnpm check:guides
       - run: pnpm check:tasks
+      - run: pnpm check:roadmap
       - run: pnpm check:design-system
       - run: pnpm check:licenses
+      - run: pnpm check:staging
 
   security:
     name: Secrets and known vulnerabilities
@@ -107,6 +109,8 @@ jobs:
       - run: pnpm check:size
       - run: pnpm check:coverage
       - run: pnpm check:nuget-licenses
+      - name: Write the list of parts (SBOM) that comes with a release
+        run: pnpm sbom
       - name: Publish the admin application
         run: dotnet publish examples/Lozema.Admin -c Release --no-restore -o artifacts/staging
       - name: Add the component library and the theme editor, which only a staging server shows
@@ -127,12 +131,42 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
         with: { name: "staging-${{ github.sha }}", path: artifacts/staging.tar.gz, retention-days: 14, if-no-files-found: error }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { name: list-of-parts, path: artifacts/lozema.cdx.json, retention-days: 90, if-no-files-found: error }
 
   browser:
-    name: Tokens, RTL, LTR, accessibility, pictures
+    name: Tokens, RTL, LTR, accessibility, part ${{ matrix.part }} of 2
     runs-on: ubuntu-latest
-    # 10 to 16 minutes on a usual machine. A slow one took more than 20.
+    # In two parts, and the pictures in a job of their own: the same tests took 23 minutes on one machine and more than 35 on another.
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix: { part: [1, 2] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm build --web
+      - name: Install the packages in an application outside of the repository
+        if: matrix.part == 1
+        run: pnpm check:packages
+      - name: What the page about React in modules says
+        if: matrix.part == 1
+        run: node tests/modules/kit.mjs
+      - run: pnpm test:browser --shard=${{ matrix.part }}/2
+      - if: matrix.part == 2
+        run: pnpm check:speed
+
+  pictures:
+    name: Pictures against the target branch
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 2 }
@@ -146,14 +180,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm build --web
-      - name: Install the packages in an application outside of the repository
-        run: pnpm check:packages
-      - run: pnpm test:browser
-      - run: pnpm check:speed
       - name: Test the picture check itself, draw the target branch and compare
         env:
-          DESIGN_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'design-change') }}
+          # Read now and not from the event: the event keeps the labels of the moment it was sent, also when the job is run again.
+          GH_TOKEN: ${{ github.token }}
+          PULL: ${{ github.event.pull_request.number }}
         run: |
+          DESIGN_CHANGE=false
+          if [ -n "$PULL" ]; then DESIGN_CHANGE=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PULL" --jq 'any(.labels[]; .name == "design-change")'); fi
+          export DESIGN_CHANGE
           if [ -f .base/build/build.mjs ]; then
             (cd .base && pnpm install --frozen-lockfile && node build/build.mjs --web)
           fi
@@ -192,6 +227,20 @@ jobs:
       - run: dotnet publish examples/Lozema.Admin -c Release --no-restore -o artifacts/staging
       - run: cp -R docs/library/dist/site artifacts/staging/library
       - run: pnpm test:app
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with: { name: audit-examples, path: artifacts/audit-examples, retention-days: 30, if-no-files-found: ignore }
+
+  docker:
+    name: Install with Docker by one command (${{ matrix.kind }})
+    runs-on: ${{ matrix.runner }}
+    strategy: { fail-fast: false, matrix: { include: [{ kind: amd64, runner: ubuntu-latest }, { kind: arm64, runner: ubuntu-24.04-arm }] } }
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc }
+      - run: node tests/docker/install.mjs
 
   approved-preview:
     name: Approved preview still builds and passes its rules
@@ -214,10 +263,50 @@ jobs:
 
   # Every change of develop goes to staging once all checks are green. Without the variable STAGING_HOST there is no server
   # and this job does not run. The key in the secret can only call deploy/staging/lozema-staging on that server.
+  # The owner decided on 2026-12-26 that every tested state of develop is published as an image. deploy/docker/install.sh takes it.
+  image:
+    name: Publish the Docker image (${{ matrix.kind }})
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    needs: [rules, security, build, browser, pictures, application, approved-preview, docker]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    permissions: { contents: read, packages: write }
+    strategy: { matrix: { include: [{ kind: amd64, runner: ubuntu-latest }, { kind: arm64, runner: ubuntu-24.04-arm }] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Build and push
+        env:
+          TOKEN: ${{ github.token }}
+          IMAGE: ghcr.io/lozema/lozema:${{ github.sha }}-${{ matrix.kind }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker build --pull --file deploy/docker/Dockerfile --build-arg COMMIT="$GITHUB_SHA" --tag "$IMAGE" .
+          docker push "$IMAGE"
+
+  image-name:
+    name: Give both images the name develop
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: read, packages: write }
+    concurrency: { group: image, cancel-in-progress: false }
+    steps:
+      - name: Join them, unless a newer commit is there already
+        env:
+          TOKEN: ${{ github.token }}
+          IMAGE: ghcr.io/lozema/lozema
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create --tag "$IMAGE:$GITHUB_SHA" "$IMAGE:$GITHUB_SHA-amd64" "$IMAGE:$GITHUB_SHA-arm64"
+          newest=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/develop | cut -f1)
+          if [ "$newest" = "$GITHUB_SHA" ] || ! docker buildx imagetools inspect "$IMAGE:develop" >/dev/null 2>&1; then
+            docker buildx imagetools create --tag "$IMAGE:develop" "$IMAGE:$GITHUB_SHA"
+          fi
+
   staging:
     name: Deploy to staging
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && vars.STAGING_HOST != ''
-    needs: [rules, security, build, browser, application, approved-preview]
+    needs: [rules, security, build, browser, pictures, application, approved-preview]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency: { group: staging, cancel-in-progress: false }
@@ -239,3 +328,87 @@ jobs:
           HOST_KEY: ${{ vars.STAGING_HOST_KEY }}
           KEY: ${{ secrets.STAGING_SSH_KEY }}
         run: bash deploy/staging/send.sh "$GITHUB_SHA" staging.tar.gz
+
+  # A finished deployment says that the server answers. The next jobs look at the pages with a browser. Without the secrets of the owner they are skipped,
+  # which GitHub shows as skipped, and the summary of the run says NOT VERIFIED with the reason.
+  staging-ready:
+    name: What of staging can be verified
+    needs: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      library: ${{ steps.ready.outputs.library }}
+      application: ${{ steps.ready.outputs.application }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: ready
+        name: Are the secrets there, and does staging run this commit
+        env:
+          STAGING_WEB_USER: ${{ secrets.STAGING_WEB_USER }}
+          STAGING_WEB_PASSWORD: ${{ secrets.STAGING_WEB_PASSWORD }}
+          STAGING_QUICK_PASSWORD: ${{ secrets.STAGING_QUICK_PASSWORD }}
+        run: node tests/staging/ready.mjs "$GITHUB_SHA"
+
+  staging-library:
+    name: Verify the library on staging (${{ matrix.lang }})
+    needs: staging-ready
+    if: needs.staging-ready.outputs.library == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { lang: [ar, en] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      # The pages this commit builds are the list that staging has to hold.
+      - run: pnpm build --web
+      - name: Open every page
+        env:
+          STAGING_WEB_USER: ${{ secrets.STAGING_WEB_USER }}
+          STAGING_WEB_PASSWORD: ${{ secrets.STAGING_WEB_PASSWORD }}
+        run: node tests/staging/pages.mjs library ${{ matrix.lang }}
+
+  staging-application:
+    name: Verify the application on staging (${{ matrix.lang }})
+    needs: staging-ready
+    if: needs.staging-ready.outputs.application == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { lang: [ar, en] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Open every page
+        env:
+          STAGING_WEB_USER: ${{ secrets.STAGING_WEB_USER }}
+          STAGING_WEB_PASSWORD: ${{ secrets.STAGING_WEB_PASSWORD }}
+          STAGING_QUICK_PASSWORD: ${{ secrets.STAGING_QUICK_PASSWORD }}
+        run: node tests/staging/pages.mjs application ${{ matrix.lang }}
+
+  # After the pages, because it installs modules and removes them again. Without the keys of tests/staging/modules on the server it says NOT VERIFIED.
+  staging-modules:
+    name: Install, update and remove modules on staging
+    needs: [staging-ready, staging-application]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: { group: staging-modules, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: The whole life of the example module, inside the application and in a closed process
+        env:
+          STAGING_WEB_USER: ${{ secrets.STAGING_WEB_USER }}
+          STAGING_WEB_PASSWORD: ${{ secrets.STAGING_WEB_PASSWORD }}
+          STAGING_QUICK_PASSWORD: ${{ secrets.STAGING_QUICK_PASSWORD }}
+        run: node tests/staging/modules.mjs

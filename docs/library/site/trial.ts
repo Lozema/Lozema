@@ -31,7 +31,7 @@ export interface Trial {
   /** Events that the example does not use, and that are to be listened to as well. */
   heard: readonly string[];
 }
-export const startOf = (language: Language, theme = 'haly'): Trial => ({ language, direction: 'auto', digits: 'latn', theme, density: 'regular', width: 'full', state: 'normal', content: 'usual', given: {}, heard: [] });
+export const startOf = (language: Language, theme = 'azure-accessible'): Trial => ({ language, direction: 'auto', digits: 'latn', theme, density: 'regular', width: 'full', state: 'normal', content: 'usual', given: {}, heard: [] });
 
 const oneOf = <Value extends string>(all: readonly Value[], text: string | null, otherwise: Value): Value => all.find(one => one === text) ?? otherwise;
 

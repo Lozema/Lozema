@@ -1,3 +1,5 @@
+using Lozema.AspNetCore.Metadata;
+
 namespace Lozema.Admin.Sales;
 
 /// <summary>As on the approved product page: whoever edits needs a further right for prices, and one for stock.</summary>
@@ -8,7 +10,10 @@ public static class ProductPermissions
     public const string View = "Products:View";
     [DescriptionText("إضافة المنتجات وتعديلها"), ImplicitPermission(View)]
     public const string Edit = "Products:Edit";
-    [DescriptionText("تغيير السعر والتكلفة والضريبة")]
+    [DescriptionText("عرض تكلفة المنتجات")]
+    public const string Cost = "Products:Cost";
+    /// <summary>Nobody changes what they may not see, so it brings the right to see the cost.</summary>
+    [DescriptionText("تغيير السعر والتكلفة والضريبة"), ImplicitPermission(Cost)]
     public const string Price = "Products:Price";
     [DescriptionText("تغيير المخزون وحد التنبيه")]
     public const string Stock = "Products:Stock";
@@ -19,8 +24,15 @@ public static class ProductPermissions
 [NestedPermissionKeys, DisplayText("الطلبات")]
 public static class OrderPermissions
 {
-    [DescriptionText("عرض الطلبات")]
+    /// <summary>Opens the orders that a person added. The three below open more, see <see cref="OrderAccess"/>. The steps are done only with orders that the person sees.</summary>
+    [DescriptionText("عرض الطلبات التي أضافها")]
     public const string View = "Orders:View";
+    [DescriptionText("عرض طلبات فريقه"), ImplicitPermission(View)]
+    public const string Team = "Orders:Team";
+    [DescriptionText("عرض طلبات مستودعاته"), ImplicitPermission(View)]
+    public const string Warehouse = "Orders:Warehouse";
+    [DescriptionText("عرض كل الطلبات"), ImplicitPermission(View), ImplicitPermission(Team), ImplicitPermission(Warehouse)]
+    public const string All = "Orders:All";
     [DescriptionText("إضافة الطلبات وتعديل المسودات"), ImplicitPermission(View), ImplicitPermission(ProductPermissions.View)]
     public const string Edit = "Orders:Edit";
     [DescriptionText("تغيير حالة الطلب"), ImplicitPermission(View)]
@@ -42,12 +54,28 @@ public static class OrderPermissions
 [EnumKey("Sales.ProductStatus")]
 public abstract class ProductStatus : StringEnum
 {
-    [DescriptionText("مسودة")]
+    [DescriptionText("مسودة"), Tone(ChoiceTone.Info)]
     public const string Draft = "draft";
-    [DescriptionText("متاح للبيع")]
+    [DescriptionText("متاح للبيع"), Tone(ChoiceTone.Success)]
     public const string Active = "active";
-    [DescriptionText("موقوف")]
+    [DescriptionText("موقوف"), Tone(ChoiceTone.Neutral)]
     public const string Stopped = "stopped";
+}
+
+public static class SalesMoney
+{
+    /// <summary>Of every amount in the application. Pages read it with each field; <c>currency.ts</c> has it for sums that no field holds.</summary>
+    public const string Currency = "SAR";
+}
+
+/// <summary>In percent, as the row keeps it.</summary>
+[EnumKey("Sales.TaxRate")]
+public enum TaxRate
+{
+    [Description("15%")]
+    Standard = 15,
+    [Description("معفى")]
+    Exempt = 0,
 }
 
 /// <summary>Worked out from what is available and its limit; it is not a column.</summary>
@@ -56,9 +84,9 @@ public abstract class StockStates : StringEnum
 {
     [DescriptionText("متوفر")]
     public const string Enough = "ok";
-    [DescriptionText("أقل من الحد")]
+    [DescriptionText("أقل من الحد"), Tone(ChoiceTone.Warning)]
     public const string Low = "low";
-    [DescriptionText("نفد")]
+    [DescriptionText("نفد"), Tone(ChoiceTone.Danger)]
     public const string Out = "out";
 }
 
@@ -66,45 +94,45 @@ public abstract class StockStates : StringEnum
 public abstract class OrderStatus : StringEnum
 {
     /// <summary>It reserves nothing.</summary>
-    [DescriptionText("مسودة")]
+    [DescriptionText("مسودة"), Tone(ChoiceTone.Neutral)]
     public const string New = "new";
-    [DescriptionText("مؤكد")]
+    [DescriptionText("مؤكد"), Tone(ChoiceTone.Info)]
     public const string Confirmed = "confirmed";
-    [DescriptionText("قيد التجهيز")]
+    [DescriptionText("قيد التجهيز"), Tone(ChoiceTone.Warning)]
     public const string Packing = "packing";
-    [DescriptionText("تم الشحن")]
+    [DescriptionText("تم الشحن"), Tone(ChoiceTone.Info)]
     public const string Shipped = "shipped";
-    [DescriptionText("تم التسليم")]
+    [DescriptionText("تم التسليم"), Tone(ChoiceTone.Success)]
     public const string Done = "done";
-    [DescriptionText("ملغى")]
+    [DescriptionText("ملغى"), Tone(ChoiceTone.Neutral)]
     public const string Cancelled = "cancelled";
 }
 
 [EnumKey("Sales.ReturnStatus")]
 public abstract class ReturnStatus : StringEnum
 {
-    [DescriptionText("في انتظار الوصول")]
+    [DescriptionText("في انتظار الوصول"), Tone(ChoiceTone.Info)]
     public const string Expected = "expected";
-    [DescriptionText("تم الاستلام")]
+    [DescriptionText("تم الاستلام"), Tone(ChoiceTone.Warning)]
     public const string Received = "received";
-    [DescriptionText("تم الفحص")]
+    [DescriptionText("تم الفحص"), Tone(ChoiceTone.Warning)]
     public const string Inspected = "inspected";
-    [DescriptionText("معتمد")]
+    [DescriptionText("معتمد"), Tone(ChoiceTone.Success)]
     public const string Approved = "approved";
-    [DescriptionText("مرفوض")]
+    [DescriptionText("مرفوض"), Tone(ChoiceTone.Neutral)]
     public const string Refused = "refused";
 }
 
 [EnumKey("Sales.RefundStatus")]
 public abstract class RefundStatus : StringEnum
 {
-    [DescriptionText("في انتظار الموافقة")]
+    [DescriptionText("في انتظار الموافقة"), Tone(ChoiceTone.Warning)]
     public const string Requested = "requested";
-    [DescriptionText("موافق عليه")]
+    [DescriptionText("موافق عليه"), Tone(ChoiceTone.Info)]
     public const string Approved = "approved";
-    [DescriptionText("مرفوض")]
+    [DescriptionText("مرفوض"), Tone(ChoiceTone.Neutral)]
     public const string Refused = "refused";
-    [DescriptionText("رُدّ للعميل")]
+    [DescriptionText("رُدّ للعميل"), Tone(ChoiceTone.Success)]
     public const string Completed = "completed";
 }
 
@@ -196,6 +224,8 @@ public static class SalesTexts
     public static readonly LocalText CodeTaken = "رمز المنتج مستخدم من قبل.";
     public static readonly LocalText CategoryTaken = "توجد فئة بهذا الاسم.";
     public static readonly LocalText NoSuchCategory = "الفئة غير موجودة.";
+    public static readonly LocalText CategoryBelowItself = "لا تكون الفئة ضمن نفسها ولا ضمن فئة تحتها.";
+    public static readonly LocalText TooManyLevels = "للفئات {0} مستويات على الأكثر.";
     public static readonly LocalText NameTooShort = "الاسم 3 أحرف على الأقل.";
     public static readonly LocalText InvalidPrice = "السعر أكبر من صفر، وبخانتين عشريتين على الأكثر.";
     public static readonly LocalText InvalidCost = "التكلفة صفر أو أكثر، وبخانتين عشريتين على الأكثر.";
@@ -233,8 +263,6 @@ public static class OrderTexts
     public static readonly LocalText SaveDraft = "حفظ المسودة";
     public static readonly LocalText DraftMeaning = "المسودة لا تحجز شيئًا من المخزون. يُحجز عند تأكيد الطلب.";
     public static readonly LocalText NoQuantity = "{0}: اكتب كمية من 1 فأكثر.";
-    public static readonly LocalText ChoosePayment = "اختر طريقة الدفع";
-    public static readonly LocalText EmailHint = "تصل إليه رسائل الطلب. إذا تركته فارغًا لا يُراسَل العميل.";
     public static readonly LocalText Title = "الطلبات";
     public static readonly LocalText Order = "الطلب";
     public static readonly LocalText SearchHint = "العميل أو رقم الطلب";
@@ -263,7 +291,7 @@ public static class OrderTexts
     public static readonly LocalText NotSaved = "لم تُحفظ الحالة";
     public static readonly LocalText OpenPage = "صفحة الطلب";
     public static readonly LocalText ShowLines = "منتجات الطلب {0}";
-    public static readonly LocalText AllResults = "إجمالي كل النتائج";
+    public static readonly LocalText PerItem = "متوسط المنتج";
     public static readonly LocalText Confirm = "تأكيد الطلب";
     public static readonly LocalText Ship = "شحن";
     public static readonly LocalText BackTo = "إرجاع إلى: {0}";
@@ -299,6 +327,24 @@ public static class OrderTexts
     public static readonly LocalText Saved = "حُفظ التغيير.";
 }
 
+/// <summary>The words of the page of categories. A page reads them as <c>Site.Categories.*</c>.</summary>
+[NestedLocalTexts(Prefix = "Site.Categories.")]
+public static class CategoryTexts
+{
+    public static readonly LocalText Title = "الفئات";
+    public static readonly LocalText Category = "الفئة";
+    public static readonly LocalText SearchHint = "اسم الفئة";
+    public static readonly LocalText WithBelow = "مع ما تحتها";
+    public static readonly LocalText Shown = "الفئات المعروضة: {0} من {1}";
+    public static readonly LocalText OpenAll = "فتح الكل";
+    public static readonly LocalText CloseAll = "إغلاق الكل";
+    public static readonly LocalText Add = "إضافة فئة";
+    public static readonly LocalText FirstLevel = "دون فئة أعلى";
+    public static readonly LocalText ParentHint = "تنتقل معها كل الفئات التي تحتها. تبقى المنتجات في فئاتها.";
+    public static readonly LocalText Save = "حفظ";
+    public static readonly LocalText Saved = "حُفظت الفئة.";
+}
+
 /// <summary>The words of the page of products. A page reads them as <c>Site.Products.*</c>.</summary>
 [NestedLocalTexts(Prefix = "Site.Products.")]
 public static class ProductTexts
@@ -328,15 +374,8 @@ public static class ProductTexts
     public static readonly LocalText Edit = "تعديل المنتج";
     public static readonly LocalText Open = "فتح المنتج";
     public static readonly LocalText Basics = "البيانات الأساسية";
-    public static readonly LocalText EnglishNameHint = "بدونه يظهر الاسم العربي.";
-    public static readonly LocalText CodeHint = "حرفان لاتينيان ثم شرطة ثم 3 إلى 6 أرقام، مثل FU-1007.";
-    public static readonly LocalText ChooseCategory = "اختر فئة";
     public static readonly LocalText WithTax = "سعر البيع شاملًا الضريبة";
-    public static readonly LocalText OpeningHint = "تدخل المستودع الافتراضي. بعد الحفظ تتغير الكمية بالاستلام والجرد والنقل والطلبات.";
-    public static readonly LocalText LimitHint = "يظهر تنبيه عندما تقل الكمية عنه.";
     public static readonly LocalText NoRight = "ليست لديك صلاحية تغيير هذه البيانات.";
-    public static readonly LocalText Needed = "{0}: هذا الحقل مطلوب.";
-    public static readonly LocalText NotReadable = "{0}: القيمة غير صحيحة.";
     public static readonly LocalText Saved = "حُفظ المنتج.";
     public static readonly LocalText Conflict = "حفظ {0} تغييرًا على هذا المنتج أثناء تعديلك.";
     public static readonly LocalText ConflictMerged = "أُضيف التغيير هنا وبقي ما كتبته. راجعه ثم احفظ.";

@@ -3,6 +3,9 @@ namespace Lozema.Modules;
 /// <summary>Draws a page or a part.</summary>
 public delegate Task<ModuleView> ModuleViewHandler(ModuleRequest request, IModuleContext context, CancellationToken cancellationToken);
 
+/// <summary>Fills a card.</summary>
+public delegate Task<ModuleCard> ModuleCardHandler(ModuleRequest request, IModuleContext context, CancellationToken cancellationToken);
+
 /// <summary>Answers an action. What it returns reaches the browser as JSON.</summary>
 public delegate Task<object?> ModuleActionHandler(ModuleRequest request, IModuleContext context, CancellationToken cancellationToken);
 
@@ -32,6 +35,12 @@ public interface IModuleBuilder
     /// whoever may open its page may ask for it.
     /// </summary>
     IModuleBuilder Records(string kind, ModuleRecordReader read);
+
+    /// <summary>
+    /// A card inside a page of the application, at one of the places in <see cref="ModulePlaces"/>. The application draws it from what the module says, so it
+    /// needs no markup and no script, and looks like all others. Its name is not that of a part at the same place.
+    /// </summary>
+    IModuleBuilder Card(string place, string name, string? right, ModuleCardHandler fill);
 
     /// <summary>
     /// Hears an event, after what happened was saved. The name is that of the core (see <see cref="CoreEvents"/>) or

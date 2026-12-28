@@ -1,6 +1,6 @@
 # The data grid against its specification
 
-Each acceptance line of [data-grid.md](../../study/v1/results/component-specs/data-grid.md), looked at on 2026-12-24. "Met" names the test that shows it. What is not met stands below in the same words as in [study/v2/entries.mjs](../../study/v2/entries.mjs).
+Each acceptance line of [data-grid.md](../../study/v1/results/component-specs/data-grid.md), looked at on 2026-12-24 and, for what the second part added, on 2026-12-25. "Met" names the test that shows it. What is not met stands below in the same words as in [study/v2/entries.mjs](../../study/v2/entries.mjs).
 
 | Entry | Acceptance line | State | Shown by |
 | --- | --- | --- | --- |
@@ -22,11 +22,15 @@ Each acceptance line of [data-grid.md](../../study/v1/results/component-specs/da
 | LZ-GRD-16, 17, 18, 19, 21 | no line of their own in the specification | - | `grid-rows`, `pivot-table` and `grid-import` in `tests/browser` |
 | LZ-GRD-20 Export dialog | exports only what the user may see; formulas in text are neutralized | Met | `tests/dotnet/Lozema.Admin.Tests/ExportTests.cs` |
 | LZ-GRD-22 Card view | sort, filter and selection carry over from the grid | Met | `tests/browser/grid-parts.test.ts` |
+| LZ-GRD-22 Card view | totals and opened details are there too (asked on 2026-12-24) | Met | `tests/browser/grid-parts.test.ts` |
+| LZ-GRD-11 Column pinning | at the logical start and end, in both directions (asked on 2026-12-24) | Met | `tests/browser/grid-parts.test.ts` |
+| LZ-GRD-14 Totals | average, count, smallest, largest and own formulas (asked on 2026-12-24) | Met | `src/Lozema.Bridge/rows/summaries.test.ts`, `tests/browser/grid-parts.test.ts` |
+| LZ-GRD-18 Tree grid | on a page of the application, with search and order in the page (asked on 2026-12-24) | Met | `tests/app/categories.test.ts` |
 
 ## Not met, or not proven
 
 - **LZ-GRD-09, keyboard line:** "Tab after the grid header". The bar stands above the list, so it comes before the header. Escape clears, as asked.
-- **LZ-GRD-01:** with an order of several columns only the first is announced as sorted, because the standard allows one. Choosing exactly one row is a part of the framework and has no test here.
-- **LZ-GRD-22:** the row of totals and what is open below a row are not shown while a wide list has cards. Cells are not edited in cards.
+- **LZ-GRD-01:** with an order of several columns only the first has `aria-sort`, because the standard allows one. Every one of them says its place and direction in its description (`readInOrder`, tested in `tests/browser/grid-parts.test.ts`). It was not tried with a real screen reader.
+- **LZ-GRD-22:** cells are not edited in cards. That is on purpose: a card shows, and the table or the form of the record changes.
 - **Findings F-004, F-036 and F-038** stay open.
 - **Speed:** what was measured, and what was not, stands in [grid-limits.md](grid-limits.md).

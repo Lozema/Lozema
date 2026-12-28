@@ -1,8 +1,10 @@
 /** @jsxImportSource react */
-import { Button, Field, IconButton, Select, TextInput } from '@lozema/react';
-import { memo, useState, type ReactNode } from 'react';
+import { Button, Field, IconButton, PopoverButton, Select, Skeleton, TextInput } from '@lozema/react';
+import { lazy, memo, Suspense, useCallback, useState, type ReactNode } from 'react';
 import { sizeValue, type Size, type Variant } from './sizes';
 import { colorOf } from './theme';
+
+const ColorPicker = lazy(() => import('./AnyColor'));
 
 export type Words = (ar: string, en: string) => string;
 export type Change = (key: string, value: string | null) => void;
@@ -40,13 +42,24 @@ interface ColorRowProps extends RowProps {
   weak: string;
   onSuggest: (name: string) => void;
 }
+/** A see-through color stands in the file as rgba(), and the picker takes it as #rrggbbaa. */
+const hexOf = (written: string) => {
+  const color = colorOf(written);
+  const [, r, g, b, a] = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(color ?? '') ?? [];
+  return a ? `#${[Number(r), Number(g), Number(b), Math.round(Number(a) * 255)].map(part => part.toString(16).padStart(2, '0')).join('')}` : color;
+};
 export const ColorRow = memo(function ColorRow({ t, name, shown, written, isChanged, weak, follows, followers, onChange, onSuggest }: ColorRowProps) {
   const [typed, setTyped] = useState<string | null>(null);
   const isWrong = typed !== null && colorOf(typed) === null;
   const hard = listOf(weak);
+  const paint = useCallback((element: HTMLSpanElement | null) => element?.style.setProperty('--lz-swatch', shown), [shown]);
   return (
     <div className="te-token" data-token={name}>
-      <input type="color" value={shown} aria-label={t(`اختر لون ${name}`, `Choose the color of ${name}`)} onChange={event => { setTyped(null); onChange(name, event.target.value); }} />
+      <span className="te-color" ref={paint}>
+        <PopoverButton iconOnly icon="palette" label={t(`اختر لون ${name}`, `Choose the color of ${name}`)}>
+          <Suspense fallback={<Skeleton />}><ColorPicker canFade value={hexOf(written) ?? shown} onChange={color => { setTyped(null); onChange(name, colorOf(color)); }} /></Suspense>
+        </PopoverButton>
+      </span>
       <Field label={<code className="lz-ltr">{name}</code>} error={isWrong ? t('اكتب لونًا مثل ‎#138296 أو ‎rgb(19 130 150).', 'Write a color such as #138296 or rgb(19 130 150).') : undefined} hint={hard.length ? t(`صعب القراءة مع: ${hard.join('، ')}`, `Hard to read with: ${hard.join(', ')}`) : undefined}>
         <TextInput
           dir="ltr"

@@ -1,9 +1,11 @@
+using Lozema.AspNetCore.Metadata;
+
 namespace Lozema.Admin.Inventory;
 
 /// <summary>One line of the ledger. The database refuses to change or remove one.</summary>
 [ConnectionKey("Default"), Module("Inventory"), TableName("StockMovements")]
 [DisplayText("حركات المخزون"), InstanceName("حركة مخزون")]
-[ReadPermission(InventoryPermissions.View), ModifyPermission("?")]
+[Described(ListOnly = true), ReadPermission(InventoryPermissions.View), ModifyPermission("?")]
 public sealed class StockMovementRow : Row<StockMovementRow.RowFields>, IIdRow, INameRow
 {
     private const string Warehouse = "jWarehouse";

@@ -1,4 +1,4 @@
-/* The administrative page patterns, LZ-ADM-01 to LZ-ADM-15. Each is a whole page with invented data. */
+/* The administrative page patterns, LZ-ADM-01 to LZ-ADM-15, and LZ-ADD-52. Each is a whole page with invented data. */
 import fs from 'node:fs';
 
 const read = name => fs.readFileSync(new URL(`./${name}.tsx`, import.meta.url), 'utf8');
@@ -17,7 +17,7 @@ const states = {
 };
 const state = values => ({ name: 'state', kind: 'choice', values, start: values[0], words: ['حالة الصفحة', 'State of the page'] });
 const pattern = (id, name, file, ar, en, useAr, useEn, { words, values = states.usual, controls = [], shows, permissions }) => ({
-  name, ar, en, use: { ar: useAr, en: useEn }, ids: id, covers: [id], frame: true, words, permissions,
+  name, ar, en, use: { ar: useAr, en: useEn }, ids: id, ...(id.startsWith('LZ-ADD') ? { adds: [id] } : { covers: [id] }), frame: true, words, permissions,
   controls: values.length > 1 ? [state(values), ...controls] : controls,
   shows: [...new Set([...values.filter(one => one !== 'ready'), ...shows])],
   uses: usesOf(file),
@@ -40,5 +40,6 @@ export const groups = [
     pattern('LZ-ADM-13', 'ReportPattern', 'ReportPage', 'صفحة التقارير', 'Report page', 'اختيار تقرير وفترته ثم تشغيله، والنتيجة رسم وجدول وملف للتنزيل.', 'Choose a report and its period, then run it. The result is a chart, a table and a file.', { words: 'export excel pdf analysis تحليل تصدير', shows: ['running', 'done', 'invalid', 'noResults'], permissions: ['لا يظهر التقرير إلا لمن يحق له رؤية بياناته، وينطبق ذلك على الملف أيضًا.', 'A report shows only to somebody who may see its data. The same holds for the file.'] }),
     pattern('LZ-ADM-14', 'DashboardEditorPattern', 'DashboardEditor', 'محرر لوحة التحكم', 'Dashboard editor', 'يرتب كل شخص لوحته: يضيف الأجزاء وينقلها ويغيّر عرضها، بالأزرار أو بالسحب.', 'Everybody arranges a dashboard of their own: add, move and resize parts, with buttons or by dragging.', { words: 'widgets drag customize layout سحب تخصيص', shows: ['editing', 'dirty', 'dragging'], permissions: ['كل شخص للوحته وحده. ولا يضيف جزءًا لا يحق له رؤية بياناته.', 'Everybody for their own dashboard only, and only parts whose data they may see.'] }),
     pattern('LZ-ADM-15', 'JobsPattern', 'JobsPage', 'العمليات المجدولة', 'Background jobs page', 'ما يعمل في الخلفية ومتى، وسبب الفشل، والتشغيل الآن.', 'What runs in the background and when, why it failed, and running it now.', { words: 'scheduler cron tasks queue مهام خلفية', shows: ['running', 'failed', 'paused', 'locked'], permissions: ['صلاحية الرؤية تفتح الصفحة، وصلاحية التشغيل تُفعّل الأزرار. بلا الثانية تبقى الصفحة للقراءة.', 'The right to see opens the page, the right to run turns the buttons on. Without the second the page is only to read.'] }),
+    pattern('LZ-ADD-52', 'AnalysisPattern', 'AnalysisPage', 'لوحة تحليلية', 'Analytical page', 'مرشحات واحدة فوق الأرقام والرسوم والقائمة، وكل ما يُختار في رسم يصفّي الصفحة كلها.', 'One set of filters above figures, charts and the list. What is chosen in a chart filters the whole page.', { words: 'analytics drill down kpi filter dashboard insights تحليل مؤشرات تصفية', shows: ['chosen', 'noResults'], permissions: ['صلاحية قراءة السجلات نفسها، ويعدّ الخادم ما يحق للقارئ رؤيته فقط: في الأرقام والرسوم كما في القائمة.', 'The right to read the records. The server counts only what the reader may see, in the figures and charts as in the list.'] }),
   ] },
 ];

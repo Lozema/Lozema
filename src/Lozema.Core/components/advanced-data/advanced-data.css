@@ -1,3 +1,4 @@
+@import "./viewer.css";
 /* Advanced figures, in lozema-advanced-data.css. The charts bring lozema-charts.css. */
 .lz-whole {
   display: flex;
@@ -99,9 +100,6 @@ svg > .lz-behind {
 .lz-funnel {
   display: grid;
   gap: var(--lozema-space-2);
-}
-.lz-funnel p {
-  margin: 0;
 }
 .lz-funnel-name {
   display: flex;
@@ -288,41 +286,6 @@ svg > .lz-behind {
   box-shadow: var(--lozema-shadow);
 }
 
-.lz-viewer {
-  display: grid;
-  gap: var(--lozema-space-2);
-}
-.lz-viewer > p {
-  margin: 0;
-  text-align: center;
-}
-.lz-viewer-place {
-  display: grid;
-  place-items: safe center;
-  block-size: min(60vh, 32rem);
-  border-radius: var(--lozema-radius-md);
-  background: var(--lozema-bg-subtle);
-  overflow: auto;
-}
-.lz-viewer-place > img {
-  max-inline-size: 100%;
-  max-block-size: 100%;
-  min-block-size: 0;
-  object-fit: contain;
-}
-.lz-viewer-place > .lz-viewer-large {
-  inline-size: var(--lz-width);
-  max-inline-size: none;
-  max-block-size: none;
-}
-.lz-viewer-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--lozema-space-2);
-}
-
 /* ---------- the images of a record ---------- */
 .lz-images {
   display: grid;
@@ -447,6 +410,9 @@ button.lz-image-picture {
   white-space: normal;
   text-align: start;
 }
+.lz-all-views [aria-pressed="true"] svg {
+  fill: currentcolor;
+}
 .lz-query {
   display: grid;
   gap: var(--lozema-space-2);
@@ -463,7 +429,6 @@ button.lz-image-picture {
   display: grid;
   gap: var(--lozema-space-1);
   margin-block: var(--lozema-space-2);
-  padding: 0;
 }
 .lz-column-filtered {
   color: var(--lozema-text-link);
@@ -485,13 +450,15 @@ button.lz-image-picture {
   display: flex;
   gap: var(--lozema-space-2);
 }
-.lz-grouping {
+:is(.lz-grouping, .lz-all-views li) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--lozema-space-2);
+}
+.lz-grouping {
   padding: var(--lozema-space-2);
-  border: 1px dashed var(--lozema-border-default);
+  border: var(--lozema-border-width) dashed var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
 }
 .lz-grouping-over {
@@ -594,6 +561,21 @@ button.lz-image-picture {
 .lz-pivot-number:hover {
   color: var(--lozema-text-primary);
 }
+.lz-picker-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--lozema-space-3);
+}
+.lz-picker-codes > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lz-picker-codes > pre {
+  max-block-size: 9rem;
+  margin: 0;
+  overflow: auto;
+}
 .lz-picker-rows {
   overflow-x: auto;
 }
@@ -613,7 +595,7 @@ button.lz-image-picture {
   text-align: end;
 }
 .lz-picker-rows tbody > tr:hover {
-  background: var(--lozema-bg-hover);
+  background: var(--lozema-grid-row-hover);
 }
 .lz-picker-rows .lz-picker-on {
   background: var(--lozema-bg-selected);

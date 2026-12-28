@@ -17,6 +17,12 @@ public sealed class PersonRolesRequest : ServiceRequest
     public List<int>? Roles { get; set; }
 }
 
+public sealed class PersonWarehousesRequest : ServiceRequest
+{
+    public int? UserId { get; set; }
+    public List<int>? Warehouses { get; set; }
+}
+
 /// <summary>The people who get a role, and those who lose it.</summary>
 public sealed class RolePeopleRequest : ServiceRequest
 {
@@ -165,6 +171,39 @@ public sealed class UserPermissionEndpoint : ServiceEndpoint
     private static Dictionary<string, bool> RightsOf(IDbConnection connection, int userId) =>
         connection.List<UserPermissionRow>(q => q.Select(UserPermissionRow.Fields.PermissionKey, UserPermissionRow.Fields.Granted)
             .Where(UserPermissionRow.Fields.UserId == userId)).ToDictionary(row => row.PermissionKey!, row => row.Granted!.Value);
+}
+
+/// <summary>Reads and replaces the warehouses of a person. They decide which orders <see cref="Sales.OrderPermissions.Warehouse"/> opens, so they are changed under the same rules as rights.</summary>
+[Route("Services/Administration/UserWarehouse/[action]")]
+[ConnectionKey(typeof(UserRow)), ServiceAuthorize(AdministrationPermissions.Security)]
+public sealed class UserWarehouseEndpoint : ServiceEndpoint
+{
+    [HttpPost]
+    public ListResponse<int> List(IDbConnection connection, PersonRequest request)
+    {
+        var userId = Required.Of(request?.UserId, nameof(PersonRequest.UserId));
+        return new() { Entities = [.. connection.Query<int>("""SELECT "WarehouseId" FROM "UserWarehouses" WHERE "UserId" = @userId ORDER BY "WarehouseId" """, new { userId })] };
+    }
+
+    [HttpPost, RequiresRecentPassword]
+    public SaveResponse Update(IUnitOfWork uow, PersonWarehousesRequest request, [FromServices] AccessRules rules, [FromServices] AuditLog log, [FromServices] ITextLocalizer texts)
+    {
+        var userId = Required.Of(request?.UserId, nameof(PersonWarehousesRequest.UserId));
+        var warehouses = Required.Of(request?.Warehouses, nameof(PersonWarehousesRequest.Warehouses)).Distinct().ToArray();
+        rules.ChangePerson(uow, userId, () =>
+        {
+            var before = Of(uow.Connection, userId);
+            uow.Connection.Execute("""DELETE FROM "UserWarehouses" WHERE "UserId" = @userId""", new { userId });
+            if (uow.Connection.Execute("""INSERT INTO "UserWarehouses" ("UserId", "WarehouseId") SELECT @userId, "WarehouseId" FROM "Warehouses" WHERE "WarehouseId" = ANY(@warehouses)""", new { userId, warehouses }) != warehouses.Length)
+                throw new ValidationError("EntityNotFound", null, AccessTexts.NoSuchWarehouse.ToString(texts));
+            log.Write(uow.Connection, AuditActions.PermissionChange, AuditLog.Read(uow.Connection, new UserRow(), userId)!, FieldChange.OfList(nameof(AuditFieldTexts.Warehouses), before, Of(uow.Connection, userId)));
+        });
+        return new SaveResponse();
+    }
+
+    private static Dictionary<string, string?> Of(IDbConnection connection, int userId) =>
+        connection.Query<(string Code, string? Name)>("""SELECT w."Code", w."ArabicName" FROM "UserWarehouses" u JOIN "Warehouses" w USING ("WarehouseId") WHERE u."UserId" = @userId ORDER BY w."Code" """, new { userId })
+            .ToDictionary(one => one.Code, one => one.Name);
 }
 
 /// <summary>Reads and replaces the rights of a role.</summary>

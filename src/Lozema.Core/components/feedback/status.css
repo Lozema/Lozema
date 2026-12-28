@@ -77,7 +77,7 @@
   padding-inline: 2px;
   border-radius: var(--lozema-radius-full);
   background: var(--lozema-count-bg);
-  color: var(--lozema-danger-on-action);
+  color: var(--lozema-count-text);
   font-size: var(--lozema-tiny-size);
   font-weight: var(--lozema-body-strong-weight);
   line-height: var(--lozema-space-4);
@@ -106,7 +106,7 @@
 
 .lz-wait {
   display: inline-flex;
-  animation: lz-late 1ms var(--lz-wait, 0ms) backwards;
+  animation: lz-late 1ms steps(1) var(--lz-wait, 0ms) backwards;
   align-items: center;
   gap: var(--lozema-space-2);
   color: var(--lozema-text-secondary);

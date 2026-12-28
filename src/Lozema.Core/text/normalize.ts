@@ -47,7 +47,12 @@ export const plainText = (original: string): PlainText => {
 };
 
 /** `أحمد` and `احمد`, `مُحَمَّد` and `محمد`, `١٢٣` and `123` become equal. */
-export const normalize = (original: string): string => plainText(original).text.trim();
+export const normalize = (original: string): string => {
+  /* A list calls this for each of its rows, so it neither notes the way back nor keeps the text: with 100,000 rows that was most of the time of a search. */
+  let text = '';
+  for (const letter of original) text += plainLetter(letter);
+  return text.trim();
+};
 
 /** A typed number, in Arabic or Latin digits and with the separators of either. `null` when it is not a number. */
 export const parseNumber = (typed: string): number | null => {

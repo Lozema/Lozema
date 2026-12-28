@@ -18,11 +18,12 @@ public sealed record ModulePageModel(ModuleManifest Module, ModuleReply? Reply, 
 
 /// <param name="Reply">Null for a part that could not be drawn, or that a frame shows.</param>
 /// <param name="Frame">The address of the closed frame that shows the part.</param>
-public sealed record ModulePart(ModuleManifest Module, ModuleReply? Reply, string? Frame = null);
+/// <param name="Card">A card as JSON, which the page draws. It is data only, so that of a module that nobody trusts stands beside the others.</param>
+public sealed record ModulePart(ModuleManifest Module, ModuleReply? Reply, string? Frame = null, string? Card = null, bool IsIsolated = false);
 
 /// <summary>Everything that modules show and answer, below <c>/m/&lt;id&gt;</c>.</summary>
 [Authorize]
-public sealed class ModulePagesController(ModuleRuntime modules, IPermissionService permissions, ITextLocalizer texts, ISqlConnections connections, TaskActors actors, ModuleRecords records) : Controller
+public sealed class ModulePagesController(ModuleRuntime modules, IPermissionService permissions, ITextLocalizer texts, ModuleKit kit, ISqlConnections connections, TaskActors actors, ModuleRecords records) : Controller
 {
     private const string Folder = "~/Modules/AddOns/";
     private const int LargestRequest = 1_000_000;
@@ -86,6 +87,9 @@ public sealed class ModulePagesController(ModuleRuntime modules, IPermissionServ
         {
             if (await modules.RunAsync(module, Call(running.Manifest, kind == "page" ? ModuleCallKind.Page : ModuleCallKind.Part, name ?? "", Asked()), cancellationToken) is not { } reply)
                 return NotFound();
+            // The page around draws a card itself.
+            if (reply.Card is not null)
+                return NotFound();
             model = new(running.Manifest, reply, null);
         }
         catch (Exception error) when (error is ModuleProblem or ModuleFailedException or ModuleAccessException)
@@ -97,7 +101,7 @@ public sealed class ModulePagesController(ModuleRuntime modules, IPermissionServ
         // Without "self", which some browsers do not match in a page without an origin.
         var site = Request.Host.ToUriComponent() + Request.PathBase.ToUriComponent();
         var own = $"{site}/m/{module}/files/{running.Manifest.Version}/";
-        HttpContext.SetContentSecurityPolicy($"sandbox allow-scripts allow-forms; default-src 'none'; script-src {site}/host/modules.js {own}; style-src {site}/_content/Lozema/ {site}/host/ {own} 'unsafe-inline'; "
+        HttpContext.SetContentSecurityPolicy($"sandbox allow-scripts allow-forms; default-src 'none'; script-src {site}/host/modules.js {site}/{ModuleKit.Folder} {own}; style-src {site}/_content/Lozema/ {site}/host/ {own} 'unsafe-inline'; "
             + $"font-src {site}/_content/Lozema/ {own}; img-src {site}/_content/Lozema/ {own} data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'");
         Response.Headers["X-DNS-Prefetch-Control"] = "off";
         return View(Folder + "ModuleFrame.cshtml", model);
@@ -133,11 +137,13 @@ public sealed class ModulePagesController(ModuleRuntime modules, IPermissionServ
         var asked = Asked();
         var drawn = await Task.WhenAll(ModuleParts.At(modules, permissions, place).Select(async part =>
         {
-            if (part.IsIsolated)
+            if (part.IsIsolated && !part.IsCard)
                 return new ModulePart(part.Module, null, FrameOf(part.Module.Id, "part", part.Name) + Request.QueryString);
             try
             {
-                return new ModulePart(part.Module, await modules.RunAsync(part.Module.Id, Call(part.Module, ModuleCallKind.Part, part.Name, asked), cancellationToken));
+                var reply = await modules.RunAsync(part.Module.Id, Call(part.Module, ModuleCallKind.Part, part.Name, asked), cancellationToken);
+                // Whatever else a card brings is left out: its markup would stand in this page.
+                return part.IsCard ? new(part.Module, null, Card: reply?.Card?.GetRawText(), IsIsolated: part.IsIsolated) : new(part.Module, reply);
             }
             catch (Exception error) when (error is ModuleProblem or ModuleFailedException or ModuleAccessException)
             {
@@ -153,8 +159,11 @@ public sealed class ModulePagesController(ModuleRuntime modules, IPermissionServ
     [HttpGet("~/m/{module}/files/{version}/{**path}"), AllowAnonymous]
     public IActionResult Asset(string module, string version, string path)
     {
-        if (!modules.Current.Running.TryGetValue(module, out var running) || running.Manifest.Version.ToString() != version
-            || !running.Package.Files.TryGetValue("web/" + path, out var content) || !Types.TryGetContentType(path, out var type))
+        if (!modules.Current.Running.TryGetValue(module, out var running) || running.Manifest.Version.ToString() != version)
+            return NotFound();
+        if (FromKit(path) is { } shared)
+            return shared;
+        if (!running.Package.Files.TryGetValue("web/" + path, out var content) || !Types.TryGetContentType(path, out var type))
             return NotFound();
         Response.Headers.CacheControl = "public, max-age=31536000, immutable";
         // A closed frame has no origin of its own, and gets scripts and fonts only this way.
@@ -162,6 +171,22 @@ public sealed class ModulePagesController(ModuleRuntime modules, IPermissionServ
         // A picture can hold scripts. Opened by its own address, it would run them as the application.
         HttpContext.SetContentSecurityPolicy("default-src 'none'; style-src 'unsafe-inline'; sandbox");
         return File(content, type);
+    }
+
+    /// <summary>
+    /// What stands in the folder <c>kit</c> beside the files of a module: the parts of the application that its scripts may use.
+    /// The browser asks again each time, because a new version of the application has other files while that of the module stays.
+    /// </summary>
+    private IActionResult? FromKit(string path)
+    {
+        // It can stand beside a script in a folder of its own too.
+        if (ModulePackage.KitName(path) is not { } name)
+            return null;
+        Response.Headers.CacheControl = "no-cache";
+        Response.Headers.AccessControlAllowOrigin = "*";
+        if (kit.StyleOf(name) is { } style)
+            return LocalRedirect("~/" + style);
+        return kit.ScriptOf(name, $"{Request.PathBase.ToUriComponent()}/") is { } script ? Content(script, Types.Mappings[".js"]) : NotFound();
     }
 
     private ModuleCall Call(ModuleManifest module, ModuleCallKind kind, string name, ModuleRequest request) => new(kind, name,
@@ -189,11 +214,11 @@ public sealed class ModulePagesController(ModuleRuntime modules, IPermissionServ
 public static class ModuleParts
 {
     /// <summary>The parts at a place that this person may see. The right is checked again when one is drawn.</summary>
-    public static IEnumerable<(ModuleManifest Module, string Name, bool IsIsolated)> At(ModuleRuntime modules, IPermissionService permissions, string place)
+    public static IEnumerable<(ModuleManifest Module, string Name, bool IsIsolated, bool IsCard)> At(ModuleRuntime modules, IPermissionService permissions, string place)
     {
         ArgumentNullException.ThrowIfNull(modules);
         return modules.Current.Running.Values.OrderBy(module => module.Manifest.Id, StringComparer.Ordinal).SelectMany(module => module.Runner.Registration.Parts
             .Where(part => part.Name.StartsWith(place + "/", StringComparison.Ordinal) && (part.Right is null || ModulePermissionKeys.Of(module.Manifest, permissions).Contains(part.Right)))
-            .Select(part => (module.Manifest, part.Name, module.IsIsolated)));
+            .Select(part => (module.Manifest, part.Name, module.IsIsolated, part.IsCard)));
     }
 }

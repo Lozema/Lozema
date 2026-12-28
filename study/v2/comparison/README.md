@@ -21,6 +21,8 @@ All 172 entries of the original inventory, each with its place in the code, its 
 | [Admin patterns](admin-patterns.md) | 15 | 15 | 0 | 0 | 0 |
 | **Together** | 172 | 169 | 0 | 0 | 3 |
 
+Of the 169 built ones 1 still waits for a word of the owner (LZ-LST-08, finding F-002). So 168 are built with nothing open, 1 is built and waits, 3 differ on purpose.
+
 ## What was read
 
 | System | Package | Version | License | Parts compared |

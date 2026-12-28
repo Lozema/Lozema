@@ -2,34 +2,35 @@ using System.Data;
 using Lozema.Admin.Host.Services;
 using Lozema.Admin.Sales;
 using Microsoft.AspNetCore.Mvc;
-using System.Text.RegularExpressions;
+using Lozema.AspNetCore.Metadata;
 using Serenity.Extensions.Entities;
 
 namespace Lozema.Admin.Inventory;
 
 [ConnectionKey("Default"), Module("Inventory"), TableName("Warehouses")]
 [DisplayText("المستودعات"), InstanceName("مستودع")]
-[DataAuditLog, ReadPermission(InventoryPermissions.View + "|" + ProductPermissions.View + "|" + OrderPermissions.View), ModifyPermission(InventoryPermissions.Warehouses)]
+[Described, DataAuditLog, ReadPermission(InventoryPermissions.View + "|" + ProductPermissions.View + "|" + OrderPermissions.View), ModifyPermission(InventoryPermissions.Warehouses)]
 public sealed class WarehouseRow : LoggingRow<WarehouseRow.RowFields>, IIdRow, INameRow, IConcurrencyVersionRow
 {
     [DisplayText("الرقم"), Identity, IdProperty]
     public int? WarehouseId { get => fields.WarehouseId[this]; set => fields.WarehouseId[this] = value; }
 
-    [DisplayText("رمز المستودع"), Size(12), NotNull, QuickSearch]
-    public string? Code { get => fields.Code[this]; set => fields.Code[this] = value; }
-
-    [DisplayText("الاسم بالعربية"), Size(100), NotNull, QuickSearch, NameProperty, SortOrder(1)]
+    [DisplayText("الاسم بالعربية"), Size(100), NotNull, QuickSearch, NameProperty, SortOrder(1), WrittenIn("ar")]
     public string? ArabicName { get => fields.ArabicName[this]; set => fields.ArabicName[this] = value; }
 
     /// <summary>Without it the Arabic name is shown.</summary>
-    [DisplayText("الاسم بالإنجليزية"), Size(100), QuickSearch]
+    [DisplayText("الاسم بالإنجليزية"), Size(100), QuickSearch, WrittenIn("en"), Hint("بدونه يظهر الاسم العربي.")]
     public string? EnglishName { get => fields.EnglishName[this]; set => fields.EnglishName[this] = value; }
 
+    /// <summary>Pages show the rule and every save is held to it, from this one place.</summary>
+    [DisplayText("رمز المستودع"), Size(12), NotNull, QuickSearch, Pattern("[A-Z0-9][A-Z0-9-]{1,11}", "Site.Inventory.InvalidWarehouseCode"), Hint("مثل RUH-1.")]
+    public string? Code { get => fields.Code[this]; set => fields.Code[this] = value; }
+
     /// <summary>Orders reserve here first, and the stock of a new product goes here. There is always one.</summary>
-    [DisplayText("الافتراضي"), NotNull, DefaultValue(false)]
+    [DisplayText("المستودع الافتراضي"), NotNull, DefaultValue(false), Hint("تُحجز منه الطلبات أولًا، وإليه تدخل كميات المنتجات الجديدة.")]
     public bool? IsDefault { get => fields.IsDefault[this]; set => fields.IsDefault[this] = value; }
 
-    [DisplayText("يعمل"), NotNull, DefaultValue(1)]
+    [DisplayText("يعمل"), NotNull, DefaultValue(1), BooleanEditor, Hint("لا يُوقف مستودع فيه بضاعة.")]
     public short? IsActive { get => fields.IsActive[this]; set => fields.IsActive[this] = value; }
 
     [DisplayText("الكمية الموجودة"), MinSelectLevel(SelectLevel.List), Expression("(SELECT COALESCE(SUM(s.[OnHand]), 0) FROM [WarehouseStock] s WHERE s.[WarehouseId] = T0.[WarehouseId])")]
@@ -81,7 +82,7 @@ public sealed class WarehouseListHandler(IRequestContext context) : SearchListHa
 
 public interface IWarehouseSaveHandler : ISaveHandlerAsync<WarehouseRow>;
 
-public sealed partial class WarehouseSaveHandler(IRequestContext context) : VersionedSaveHandler<WarehouseRow>(context), IWarehouseSaveHandler
+public sealed class WarehouseSaveHandler(IRequestContext context) : VersionedSaveHandler<WarehouseRow>(context), IWarehouseSaveHandler
 {
     protected override async Task ValidateRequestAsync(CancellationToken cancellationToken = default)
     {
@@ -89,8 +90,6 @@ public sealed partial class WarehouseSaveHandler(IRequestContext context) : Vers
             Row.Code = Row.Code?.Trim().ToUpperInvariant();
         await base.ValidateRequestAsync(cancellationToken);
         Row.EnglishName = Row.EnglishName.TrimToNull();
-        if (!CodeShape().IsMatch(Row.Code ?? ""))
-            throw Refuse("InvalidCode", nameof(WarehouseRow.Code), InventoryTexts.InvalidWarehouseCode);
         var fields = WarehouseRow.Fields;
         if (await Connection.ExistsAsync<WarehouseRow>((fields.Code == Row.Code! | fields.ArabicName == Row.ArabicName!) & fields.WarehouseId != (Row.WarehouseId ?? 0), cancellationToken))
             throw Refuse("UniqueViolation", nameof(WarehouseRow.Code), InventoryTexts.WarehouseTaken);
@@ -108,7 +107,4 @@ public sealed partial class WarehouseSaveHandler(IRequestContext context) : Vers
     }
 
     private ValidationError Refuse(string code, string field, LocalText text) => new(code, field, text.ToString(Localizer));
-
-    [GeneratedRegex(@"\A[A-Z0-9][A-Z0-9-]{1,11}\z")]
-    private static partial Regex CodeShape();
 }

@@ -2,8 +2,9 @@
 import { formatNumber, normalize, type Language } from '@lozema/core';
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { Icon } from '../shared/Icon';
-import { useReader, withNumbers } from '../shared/reader';
+import { useReader } from '../shared/reader';
 import { classes } from '../shared/styles';
+import { withNumbers } from '../shared/withNumbers';
 import { useFieldLink } from './Field';
 
 export interface PasswordRule {

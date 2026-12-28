@@ -6,10 +6,10 @@ Choose a theme, follow the device, or use the colors of your own brand.
 
 | `data-lz-theme` | Name |
 | --- | --- |
-| `haly` | Haly Teal, the default |
+| `azure-accessible` | Haly Blue, the default |
+| `haly` | Haly Teal |
 | `haly-red` | Haly Red |
 | `lozema-white` | Haly White |
-| `azure-accessible` | Haly Blue |
 | `azure-classic` | Haly Blue Classic |
 | `azure-dark` | Haly Blue Dark |
 
@@ -26,7 +26,7 @@ export function show(choice: ThemeChoice) {
 }
 
 const saved = localStorage.getItem('my-theme');
-show({ theme: isThemeId(saved) ? saved : 'haly' });
+show({ theme: isThemeId(saved) ? saved : 'azure-accessible' });
 ```
 
 Lozema does not store the choice for you, except in the ready page frame. All themes are in one style sheet, so a change needs no download.

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { datesAt, dayOffOf, eventOf, idOf, type CalendarItem } from './events.ts';
+import { datesAt, dayOffOf, eventOf, idOf, placeOf, type CalendarItem } from './events.ts';
 
 const item = (part: Partial<CalendarItem>): CalendarItem => ({ TaskId: 7, Title: 'a', Repeats: false, Kind: 'task', State: 'todo', Priority: 'none', IsOverdue: false, Version: 1, MayEdit: true, ...part });
 const words = { Overdue: 'late', Planned: 'planned', Repeats: 'repeats' };
@@ -21,9 +21,19 @@ test('the new place is stored in the way in which the task had its dates', () =>
   expect(datesAt(item({ Start: '2026-12-22T09:00', End: '2026-12-22T14:00' }), { start: '2026-12-23T09:00', end: '2026-12-23T14:00' })).toEqual({ Start: '2026-12-23T09:00', End: '2026-12-23T14:00' });
 });
 
+test('a task with one date keeps one, though the calendar gives it a length', () => {
+  const zone = 'Africa/Cairo';
+  const moved = (part: Partial<CalendarItem>, start: string, end?: string) => placeOf({ event: eventOf(item(part), zone, words), start, end }, zone);
+  expect(moved({ End: '2026-12-22T14:00' }, '2026-12-22T14:15:00+02:00', '2026-12-22T14:45:00+02:00')).toEqual({ start: '2026-12-22T14:15' });
+  expect(moved({ End: '2026-12-22' }, '2026-12-23T09:00:00+02:00', '2026-12-23T10:00:00+02:00')).toEqual({ start: '2026-12-23T09:00' });
+  expect(moved({ End: '2026-12-22T14:00' }, '2026-12-22T14:00:00+02:00', '2026-12-22T15:00:00+02:00')).toEqual({ start: '2026-12-22T14:00', end: '2026-12-22T15:00' });
+  expect(moved({ Start: '2026-12-22T09:00', End: '2026-12-22T09:30' }, '2026-12-23T09:00:00+02:00', '2026-12-23T09:30:00+02:00')).toEqual({ start: '2026-12-23T09:00', end: '2026-12-23T09:30' });
+  expect(moved({ Start: '2026-12-22', End: '2026-12-23' }, '2026-12-24', '2026-12-25')).toEqual({ start: '2026-12-24', end: '2026-12-25' });
+});
+
 test('a planned day is no task yet, and signs come with words', () => {
   expect(idOf(item({ Planned: '2026-12-29' }))).toBe('7@2026-12-29');
-  expect(eventOf(item({ End: '2026-12-29', Planned: '2026-12-29', Repeats: true }), 'UTC', words)).toMatchObject({ isPlanned: true, sign: { text: 'planned' } });
+  expect(eventOf(item({ End: '2026-12-29', Planned: '2026-12-29', Repeats: true }), 'UTC', words)).toMatchObject({ fixed: true, sign: { text: 'planned' } });
   expect(eventOf(item({ End: '2026-12-20', IsOverdue: true, Repeats: true }), 'UTC', words)).toMatchObject({ tone: 'danger', sign: { text: 'late' } });
 });
 

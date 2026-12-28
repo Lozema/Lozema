@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
-import { defaultLanguage, formatNumber, type Reader, type Weekday } from '@lozema/core';
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { defaultLanguage, type Reader, type Weekday } from '@lozema/core';
+import { createContext, useContext, useMemo, type ComponentType, type ReactNode } from 'react';
+import type { CalendarProps } from '../dates/Calendar';
 import { texts, type Texts } from './texts';
 
 /** How dates and times are shown and chosen. What is stored does not change. */
@@ -9,6 +10,8 @@ export interface DateSettings {
   weekStart?: Weekday | undefined;
   /** Shows the Umm al-Qura date beside the Gregorian one. */
   hijri?: boolean | undefined;
+  /** Shows the number of each week in calendars, counted as in ISO 8601: week 1 holds the first Thursday of the year. */
+  weekNumbers?: boolean | undefined;
   /** 10:30 PM in place of 22:30. */
   hour12?: boolean | undefined;
   /** The zone of moments, such as `Asia/Riyadh`. Without it, that of the device. */
@@ -17,6 +20,8 @@ export interface DateSettings {
   chartsLtr?: boolean | undefined;
   /** The present moment, for a clock that is not that of the device. */
   now?: string | undefined;
+  /** Opens in every date field in place of `Calendar`, such as `HijriCalendar` from `@lozema/react/work-calendar`. */
+  calendar?: ComponentType<CalendarProps> | undefined;
 }
 interface Settings {
   reader: Reader;
@@ -43,6 +48,3 @@ export function LozemaProvider({ language, digits = 'latn', texts: own, dates = 
 export const useReader = (): Reader => useContext(ReaderContext).reader;
 export const useTexts = (): Texts => useContext(ReaderContext).texts;
 export const useDateSettings = (): DateSettings => useContext(ReaderContext).dates;
-
-/** Writes numbers in the places marked # of a sentence, in their order. Here, because a file of its own would cost a page more than these few words. */
-export const withNumbers = (reader: Reader, text: string, ...numbers: number[]): string => numbers.reduce((all, one) => all.replace('#', formatNumber(one, reader)), text);

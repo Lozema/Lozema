@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import cases from './cases.json' with { type: 'json' };
 import { compareTexts, formatAgo, formatCount, formatDate, formatDateTime, formatHijri, formatLongDate, formatMoney, formatNumber, formatPercent, formatTime, initials, type CountForms, type Reader } from './format';
-import { normalize, parseNumber, withoutDirectionMarks } from './normalize';
+import { normalize, parseNumber, plainText, withoutDirectionMarks } from './normalize';
 import { matches, pieces, search } from './search';
 
 const ar: Reader = { language: 'ar' };
@@ -12,6 +12,11 @@ describe('the shared list', () => {
   test('equal and different words', () => {
     for (const [a, b] of cases.equal) expect(normalize(a!)).toBe(normalize(b!));
     for (const [a, b] of cases.different) expect(normalize(a!)).not.toBe(normalize(b!));
+  });
+  test('the rows of a long list do not push out the texts that every key press reads again', () => {
+    const kept = plainText('الطلبات');
+    for (let row = 0; row < 5000; row += 1) normalize(`LZ-${row}`);
+    expect(plainText('الطلبات')).toBe(kept);
   });
   test('typed numbers', () => expect(cases.numbers.map(([text]) => parseNumber(text as string))).toEqual(cases.numbers.map(([, value]) => value)));
   test('order of names', () => expect(cases.sorted.toReversed().toSorted(compareTexts('ar'))).toEqual(cases.sorted));

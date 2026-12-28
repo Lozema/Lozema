@@ -1,0 +1,60 @@
+/* Days in one row, and a month in a card, in lozema-calendar-parts.css. The days are those of fields/date/date.css, their marks those of work-calendar.css. */
+.lz-strip {
+  inline-size: 100%;
+}
+.lz-strip-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--lozema-space-1);
+}
+.lz-strip-row > .lz-btn-icon {
+  margin-block-end: var(--lozema-space-2);
+}
+/* As wide as there is room, because the number of days follows from it. */
+.lz-strip-row > div {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+.lz-strip .lz-cal {
+  inline-size: 100%;
+  table-layout: fixed;
+}
+.lz-strip .lz-day {
+  inline-size: 100%;
+}
+
+/* ---------- the month in a card ---------- */
+.lz-cal-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lozema-space-3) var(--lozema-space-5);
+}
+.lz-cal-card > section {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  min-block-size: var(--lozema-space-12);
+}
+.lz-cal-card > section > ul {
+  display: grid;
+  gap: var(--lozema-space-1);
+}
+.lz-cal-card > section li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--lozema-space-2);
+  padding: var(--lozema-space-1) var(--lozema-space-2);
+  border-inline-start: 3px solid var(--lozema-border-control);
+}
+.lz-cal-card > section li[data-tone="info"] {
+  border-color: var(--lozema-info-text);
+}
+.lz-cal-card > section li[data-tone="success"] {
+  border-color: var(--lozema-success-text);
+}
+.lz-cal-card > section li[data-tone="warning"] {
+  border-color: var(--lozema-warning-text);
+}
+.lz-cal-card > section li[data-tone="danger"] {
+  border-color: var(--lozema-danger-text);
+}

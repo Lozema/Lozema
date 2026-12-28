@@ -1,6 +1,6 @@
 # Deployment plan
 
-Decided by the owner on 2026-12-23. **Only `staging.lozema.com` exists today**, see [staging.md](staging.md). Everything else on this page is a plan: a change of DNS, a deployment to production and a public release each need the owner's own words.
+Decided by the owner on 2026-12-23. **Only `staging.lozema.com` exists today**, see [staging.md](staging.md). Everything else on this page is a plan. Since 2026-12-25 Lozema is one project without a paid edition, so the addresses for licenses and the owner's console are not needed for it and are not being built: a change of DNS, a deployment to production and a public release each need the owner's own words.
 
 ## Addresses
 
@@ -11,8 +11,8 @@ One domain, and no other host without the owner's approval.
 | `lozema.com` | Website | Everybody | Planned |
 | `lozema.com/docs` | Documentation and component library | Everybody | Planned |
 | `lozema.com/modules` | Overview of the modules | Everybody | Planned |
-| `lozema.com/api/v1/...` | Licenses, updates and delivery of modules for the servers of customers | A server with its own credentials | Planned. The place is a proposal of this plan |
-| `console.lozema.com`, with `/licenses`, `/updates`, `/modules` and `/statistics` | The owner's console | The owner only | Planned |
+| `lozema.com/api/v1/...` | Licenses, updates and delivery of modules for the servers of customers | A server with its own credentials | Not being built, was planned. The place is a proposal of this plan |
+| `console.lozema.com`, with `/licenses`, `/updates`, `/modules` and `/statistics` | The owner's console | The owner only | Not being built, was planned |
 | `staging.lozema.com` | The state of `develop` | Whoever has the password of the server | Running |
 
 Why the addresses for customers do not stand on `console.lozema.com`: the console can then be closed for everybody but the owner before a request reaches a program, and a session of one host is never valid on the other. If the owner prefers another place, only the address changes.
@@ -56,7 +56,6 @@ Prepared from the start, so that a move changes settings and no code:
 
 | Step | Why |
 | --- | --- |
-| Creating `Lozema/Lozema-Enterprise` as a private repository, with access for the Claude GitHub App | Nothing private can be built before |
 | DNS for `lozema.com` and `console.lozema.com` | Not changed without the owner's words |
 | A server for production, and its cost | Not ordered without the owner's words |
 | Making and keeping the signing keys | Only the owner holds them; they never appear in a repository or a chat |

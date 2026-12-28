@@ -1,5 +1,5 @@
 import type { Browser, Page } from 'playwright';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, test } from 'vitest';
 import { engine, launch } from '../lib/browser.mjs';
 import { openExample } from '../lib/example.mjs';
 import { serve } from '../lib/serve.mjs';
@@ -36,7 +36,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   const now = (page: Page) => page.locator('[data-text]').getAttribute('data-text');
   const tool = (page: Page, name: string) => page.getByRole('toolbar').getByRole('button', { name, exact: true });
 
-  test('each paragraph follows its first letter until a direction is chosen for it', async () => {
+  test('each paragraph follows its first letter until a direction is chosen for it', async ({ expect }) => {
     const page = await open();
     await text(page).click();
     await write(page, w.first);
@@ -55,7 +55,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
-  test('bold, titles and lists, also from the keyboard, and undo', async () => {
+  test('bold, titles and lists, also from the keyboard, and undo', async ({ expect }) => {
     const page = await open();
     await text(page).click();
     await page.keyboard.press('Control+b');
@@ -74,7 +74,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
-  test('a link is checked, changed and removed', async () => {
+  test('a link is checked, changed and removed', async ({ expect }) => {
     const page = await open();
     await text(page).click();
     await write(page, w.first);
@@ -86,7 +86,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.getByLabel(w.address).fill('example.com');
     await page.keyboard.press('Enter');
     await saved(page, `<p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://example.com">${w.first}</a></p>`);
-    expect(await text(page).evaluate(element => element === document.activeElement)).toBe(true);
+    /* The editor takes the focus back with the next frame, a moment after it has the new text. */
+    await expect.poll(() => text(page).evaluate(element => element === document.activeElement)).toBe(true);
     await tool(page, w.link).click();
     expect(await page.getByLabel(w.address).inputValue()).toBe('https://example.com');
     await page.getByRole('button', { name: w.removeLink }).click();
@@ -94,7 +95,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
-  test('a table is inserted, changed and removed', async () => {
+  test('a table is inserted, changed and removed', async ({ expect }) => {
     const page = await open();
     const table = async (item: string) => {
       await tool(page, w.table).click();
@@ -115,7 +116,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
-  test('a list and a table stand on the side of their own text, whatever the page is, and opening a text does not change it', async () => {
+  test('a list and a table stand on the side of their own text, whatever the page is, and opening a text does not change it', async ({ expect }) => {
     const page = await open('rich-text');
     const html = (await now(page))!;
     expect(html).toContain('<ul><li><p>');
@@ -134,7 +135,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await empty.close();
   });
 
-  test('nothing that could run is pasted or shown', async () => {
+  test('nothing that could run is pasted or shown', async ({ expect }) => {
     const page = await open();
     await text(page).click();
     await text(page).evaluate(element => {
@@ -151,13 +152,13 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
-  test('the name and the error belong to the text, and another record replaces it', async () => {
+  test('the name and the error belong to the text, and another record replaces it', async ({ expect }) => {
     const page = await open();
     await page.getByRole('button', { name: w.save, exact: true }).click();
     await page.getByText(w.needed).waitFor();
     await page.waitForFunction(() => document.querySelector('[role="textbox"]')?.getAttribute('aria-invalid') === 'true');
     await page.locator('label', { hasText: w.name }).click();
-    expect(await text(page).evaluate(element => element === document.activeElement)).toBe(true);
+    await expect.poll(() => text(page).evaluate(element => element === document.activeElement)).toBe(true);
     await page.getByRole('button', { name: w.another }).click();
     await page.waitForFunction(wanted => document.querySelector('[role="textbox"]')?.textContent === wanted, w.anotherText);
     const shown = page.getByRole('document', { name: w.saved });
@@ -166,7 +167,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
-  test('the tools are one stop of the Tab key and fit a phone', async () => {
+  test('the tools are one stop of the Tab key and fit a phone', async ({ expect }) => {
     const page = await open('rich-text');
     await page.setViewportSize({ width: 320, height: 700 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -179,7 +180,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
-  test('a page that answers late takes no letter away, and can still give another text', async () => {
+  test('a page that answers late takes no letter away, and can still give another text', async ({ expect }) => {
     const page = await open('rich-text-late');
     const note = page.getByRole('textbox', { name: lang === 'ar' ? 'ملاحظة' : 'Note' });
     await note.click();
@@ -196,7 +197,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await note.filter({ hasNotText: letters }).waitFor();
   });
 
-  test('people are named after an @, with the keyboard and the pointer', async () => {
+  test('people are named after an @, with the keyboard and the pointer', async ({ expect }) => {
     const page = await open('rich-text-named');
     const comment = page.getByRole('textbox', { name: lang === 'ar' ? 'تعليق' : 'Comment' });
     const list = page.getByRole('listbox', { name: lang === 'ar' ? 'الأشخاص' : 'People' });

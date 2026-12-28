@@ -5,6 +5,8 @@ import { ChosenBar, ChosenProblems, ColumnChooser, ExportButton, ExportDialog, R
 import { SimpleTable, type TableColumn } from '@lozema/react/simple-table';
 import { useState } from 'react';
 import type { Example } from './main';
+// oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
+import '../../../src/Lozema.Core/components/grid-panels/grid-panels.css';
 
 type Words = Parameters<Example>[0];
 interface Product { id: string; name: string; code: string; price: number; stock: number }
@@ -77,7 +79,7 @@ function List({ t }: { t: Words }) {
         <SimpleTable label={t('المنتجات', 'Products')} columns={shown.map(one => all.find(({ id }) => id === one.id)!)} rows={products} rowId={one => one.id} rowName={one => one.name} selected={chosen} onSelect={next => { setChosen(next); setAll(false); }} view={view === 'cards' ? 'cards' : 'auto'} rowMenu={actionsOf} pinFirst={Boolean(shown[0]?.isPinned)} />
       </div>
       {menu ? <RowMenu label={t(`إجراءات ${menu.product.name}`, `Actions of ${menu.product.name}`)} items={actionsOf(menu.product)} at={menu.at} onClose={isDone => { setMenu(null); if (isDone) menu.from.closest<HTMLElement>('button, a, input')?.focus(); }} /> : null}
-      <output data-made={made ? JSON.stringify(made) : ''} data-columns={columns.map(one => `${one.id}${one.isShown ? '' : '-'}${one.isPinned ? '+' : ''}`).join(' ')} data-widths={JSON.stringify(widths)} />
+      <output data-made={made ? JSON.stringify(made) : ''} data-columns={columns.map(one => `${one.id}${one.isShown ? '' : '-'}${one.isPinned === 'end' ? '>' : one.isPinned ? '+' : ''}`).join(' ')} data-widths={JSON.stringify(widths)} />
       <Toasts />
     </>
   );

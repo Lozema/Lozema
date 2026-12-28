@@ -13,10 +13,12 @@
   --lozema-target-touch: 44px;
 
   /* frame of the application */
-  --lozema-header-height: 48px;
-  --lozema-rail-width: 46px;
-  --lozema-side-width: 264px;
-  --lozema-side-width-drawer: 322px;
+  --lozema-header-height: 56px;
+  --lozema-rail-width: 56px;
+  --lozema-side-width: 366px;
+  --lozema-side-width-least: 264px;
+  --lozema-list-width: 1016px; /* a list of eight columns: on a small laptop the menus give way to it */
+  --lozema-side-width-drawer: 366px;
   --lozema-page-width: 1560px;
   --lozema-page-gap: 24px;
   --lozema-page-gap-top: 18px;
@@ -37,9 +39,12 @@
   --lozema-motion-spin: 800ms;
   --lozema-motion-pulse: 1400ms;
 }
-/* Arabic names are shorter, so the side menu is narrower. */
-:root:lang(ar) {
-  --lozema-side-width: 240px;
+/* Where the menus are a drawer the screen is low, so the header is too. */
+@media (max-width: 991px) {
+  :root {
+    --lozema-header-height: 48px;
+    --lozema-rail-width: 48px;
+  }
 }
 @media (max-width: 640px) {
   :root {

@@ -44,7 +44,7 @@ public sealed class OrderRecords(ITextLocalizer texts) : ITaskRecordProvider
     {
         ArgumentNullException.ThrowIfNull(actor);
         return !actor.Has(OrderPermissions.View) ? []
-            : connection.Query<Found>("""SELECT "OrderId" AS "Id", "CustomerName" AS "Customer" FROM "Orders" WHERE "OrderId" = ANY(@ids) ORDER BY "OrderId" """, new { ids = ProductRecords.Numbers(recordIds) })
+            : connection.Query<Found>($"""SELECT o."OrderId" AS "Id", o."CustomerName" AS "Customer" FROM "Orders" o WHERE o."OrderId" = ANY(@ids) AND {OrderAccess.Sees(actor.Has, actor.UserId, "o")} ORDER BY o."OrderId" """, new { ids = ProductRecords.Numbers(recordIds) })
                 .Select(one => new TaskRecord(RecordType, one.Id.ToString(CultureInfo.InvariantCulture), $"{OrderTexts.Order.ToString(texts)} {one.Id}", one.Customer, $"/orders/{one.Id}", "cart"));
     }
 }

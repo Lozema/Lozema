@@ -8,14 +8,19 @@
 .lz-field > label {
   font-weight: var(--lozema-weight-medium);
 }
-/* The framework gives a legend the full width. Safari keeps that width when the window shrinks, and the page then moves sideways.
-   In a grid it also keeps the width of the words, unless a rule depends on the window. */
+/* The framework gives a legend the full width and lets it float. Safari keeps that width when the window shrinks, and the page then moves sideways. A floating one
+   takes a row of its own, so that the control stands lower than that of the field beside it. In a grid Safari also keeps the width of the words, unless a rule depends on the window. */
 .lz-field > legend {
+  float: none;
   inline-size: auto;
   max-inline-size: 100vw;
   margin-block-end: var(--lozema-space-1);
   padding: 0;
   font-weight: var(--lozema-weight-medium);
+}
+/* In a group with a name, a name that is only heard takes no row. */
+.lz-field > .lz-field > label:has(> .lz-sr) {
+  position: absolute;
 }
 .lz-field-hint {
   color: var(--lozema-text-muted);
@@ -82,7 +87,8 @@
   font-size: var(--lozema-control-font);
 }
 .lz-input {
-  padding: 0.2rem var(--lozema-field-pad);
+  /* As high as a button and a choice beside it, also with the taller lines of Arabic. */
+  padding: min(0.2rem, (var(--lozema-control-height) - 2 * var(--lozema-border-width) - 1lh) / 2) var(--lozema-field-pad);
 }
 textarea.lz-input {
   display: block;
@@ -96,7 +102,7 @@ textarea.lz-input {
 .lz-box > .lz-input {
   flex: 1 1 auto;
   inline-size: 0;
-  min-block-size: calc(var(--lozema-control-height) - 2px);
+  min-block-size: calc(var(--lozema-control-height) - 2 * var(--lozema-border-width));
   border: 0;
   background: none;
   box-shadow: none;
@@ -189,7 +195,7 @@ textarea.lz-input {
 .lz-box > .lz-btn {
   flex: none;
   min-inline-size: calc(var(--lozema-control-height) - 2px);
-  min-block-size: calc(var(--lozema-control-height) - 2px);
+  min-block-size: calc(var(--lozema-control-height) - 2 * var(--lozema-border-width));
   padding-inline: var(--lozema-space-2);
   border: 0;
   background: none;

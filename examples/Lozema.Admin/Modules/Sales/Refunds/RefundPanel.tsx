@@ -56,7 +56,7 @@ export default function RefundPanel({ id, page, onChange, onClose }: { id: numbe
       {taskData && refund ? <Suspense fallback={<Skeleton />}><RecordTasks type="Sales.Refund" id={String(id)} level="h3" /></Suspense> : null}
       <Suspense>
         {asking && order ? (
-          <MoneyDialog asking={asking} methods={page.Payments} usual={order.Payment} onClose={() => setAsking(null)}
+          <MoneyDialog asking={asking} methods={page.Payments} longest={page.Longest} usual={order.Payment} onClose={() => setAsking(null)}
             onSend={async (step, answer) => { setState(await takeStep(step, order, answer, 'money')); setAsking(null); onChange(); }} />
         ) : null}
       </Suspense>

@@ -37,11 +37,11 @@ public sealed class SystemSettingsController(SystemSettings settings, PasswordSi
 
     private ViewResult Show(SystemSettingsRow shown, AccountMessage? message = null) =>
         View("~/Modules/Settings/SystemSettings.cshtml", new SystemSettingsModel(shown.SessionMinutes!.Value, shown.NeedsSecondStep!.Value, shown.ShippingRefund!, shown.RefundsDamaged!.Value,
-            shown.RefundNeedsSecond!.Value, message));
+            shown.RefundNeedsSecond!.Value, settings.AdministratorsNeedSecondStep, message));
 }
 
 /// <summary>After a mistake it holds what was chosen.</summary>
-public sealed record SystemSettingsModel(int SessionMinutes, bool NeedsSecondStep, string ShippingRefund, bool RefundsDamaged, bool RefundNeedsSecond, AccountMessage? Message);
+public sealed record SystemSettingsModel(int SessionMinutes, bool NeedsSecondStep, string ShippingRefund, bool RefundsDamaged, bool RefundNeedsSecond, bool AdministratorsNeedSecondStep, AccountMessage? Message);
 
 [NestedLocalTexts(Prefix = "Site.SystemSettings.")]
 public static class SystemSettingsTexts
@@ -56,6 +56,7 @@ public static class SystemSettingsTexts
     public static readonly LocalText Minutes120 = "ساعتان";
     public static readonly LocalText NeedsSecondStep = "إلزام الجميع بالتحقق بخطوتين";
     public static readonly LocalText NeedsSecondStepHelp = "من لم يفعّله بعد، وأنت منهم، يُطلب منه إعداده قبل فتح أي صفحة أخرى. ولا يستطيع أحد إيقافه لحسابه.";
+    public static readonly LocalText AdministratorsNeedIt = "دور مدير النظام ملزم به دائمًا، حتى لو كان هذا الاختيار متوقفًا.";
     public static readonly LocalText OffByDefault = "الافتراضي: متوقف.";
     public static readonly LocalText OnByDefault = "الافتراضي: يعمل.";
     public static readonly LocalText ShippingRefund = "رد مبلغ الشحن للعميل";
@@ -66,8 +67,8 @@ public static class SystemSettingsTexts
     public static readonly LocalText RefundNeedsSecondHelp = "من طلب الاسترداد، أو ألغى الطلب المدفوع أو وافق على مرتجعه، لا يوافق عليه بنفسه.";
     public static readonly LocalText Save = "حفظ الإعدادات";
     public static readonly LocalText Saved = "حُفظت الإعدادات.";
-    public static readonly LocalText SetUpNow = "التحقق بخطوتين مطلوب من كل المستخدمين. فعّله لتكمل.";
-    public static readonly LocalText CannotTurnOff = "التحقق بخطوتين مطلوب من كل المستخدمين، فلا يمكن إيقافه.";
+    public static readonly LocalText SetUpNow = "التحقق بخطوتين مطلوب لحسابك. فعّله لتكمل.";
+    public static readonly LocalText CannotTurnOff = "التحقق بخطوتين مطلوب لحسابك، فلا يمكن إيقافه.";
 
     public static LocalText LengthOf(int minutes) => minutes switch { 15 => Minutes15, 30 => Minutes30, 60 => Minutes60, _ => Minutes120 };
 }

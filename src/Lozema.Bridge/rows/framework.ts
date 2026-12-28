@@ -63,6 +63,9 @@ export const gridOf = (list: List) => list.slickGrid as RowsGrid;
 export const viewOf = (list: List) => list.view as RowsView;
 export const isArabic = (at: Element) => at.closest('[lang]')?.getAttribute('lang')?.startsWith('ar') ?? true;
 
+/** `data-digits="arab"` on `<html>`: the reader has chosen Arabic digits. English always shows Latin ones. */
+export const digitsOf = () => (document.documentElement.dataset['digits'] === 'arab' ? 'arab' : 'latn');
+
 /** Does something that draws the rows anew. The active cell is then another element, and gets the focus that the old one had. */
 export function keepFocus(grid: RowsGrid, draw: () => void): void {
   const had = grid.getContainerNode().contains(document.activeElement);

@@ -5,9 +5,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { wordsFor } from './content';
 import { force } from './forced';
 import type { Look, PartData } from './page-data';
-import { changesOf, valuesOf } from './shown';
+import { changesOf, errorText, valuesOf } from './shown';
 import type { Example } from './samples';
-import { errorText } from './Stage';
 import { Try } from './tried';
 
 const stateNames = { hover: ['المؤشر فوقه', 'Pointer over it'], focus: ['لوحة المفاتيح عنده', 'Keyboard focus'], pressed: ['أثناء الضغط', 'While pressed'], disabled: ['معطّل', 'Disabled'], busy: ['مشغول', 'Busy'], readOnly: ['للقراءة فقط', 'Read only'], error: ['فيه خطأ', 'With an error'] } as const;

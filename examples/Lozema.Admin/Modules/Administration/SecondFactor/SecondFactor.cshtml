@@ -4,7 +4,7 @@
     ViewData["Title"] = SecondFactorTexts.Title.ToString(Texts);
 }
 <div class="host-account">
-  <h1>@SecondFactorTexts.Title.ToString(Texts)</h1>
+  <h1 class="lz-in-content">@SecondFactorTexts.Title.ToString(Texts)</h1>
   @if (Model.Problem is not null)
   {
     <partial name="~/Modules/Administration/Account/_Message.cshtml" model='new AccountMessage("danger", Model.Problem)' />

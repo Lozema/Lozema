@@ -6,7 +6,7 @@
     ViewData["Title"] = SystemSettingsTexts.Title.ToString(Texts);
 }
 <div class="host-account">
-  <h1>@SystemSettingsTexts.Title.ToString(Texts)</h1>
+  <h1 class="lz-in-content">@SystemSettingsTexts.Title.ToString(Texts)</h1>
   <p>@SystemSettingsTexts.Help.ToString(Texts)</p>
   @if (Model.Message is not null)
   {
@@ -25,7 +25,7 @@
     </fieldset>
     <div>
       <label class="lz-check"><input type="checkbox" role="switch" class="lz-switch" name="needsSecondStep" aria-describedby="step-help" value="true" checked="@Model.NeedsSecondStep"><span class="lz-check-text lz-strong">@SystemSettingsTexts.NeedsSecondStep.ToString(Texts)</span></label>
-      <p class="lz-field-hint" id="step-help">@SystemSettingsTexts.NeedsSecondStepHelp.ToString(Texts) @SystemSettingsTexts.OffByDefault.ToString(Texts)</p>
+      <p class="lz-field-hint" id="step-help">@SystemSettingsTexts.NeedsSecondStepHelp.ToString(Texts)@(Model.AdministratorsNeedSecondStep ? $" {SystemSettingsTexts.AdministratorsNeedIt.ToString(Texts)}" : "") @SystemSettingsTexts.OffByDefault.ToString(Texts)</p>
     </div>
     <fieldset class="host-choice" aria-describedby="shipping-help">
       <legend>@SystemSettingsTexts.ShippingRefund.ToString(Texts)</legend>

@@ -11,7 +11,7 @@ public sealed record OrderMessagesModel(int OrderId, string? Email, string Langu
 
 /// <summary>Where the customer of one order is written to, and every letter that was written.</summary>
 [Route("orders/{id:int}/messages"), PageAuthorize(OrderPermissions.View)]
-public sealed class OrderMessagesController(ISqlConnections connections, AuditLog log, CustomerReach reach, IPermissionService permissions, ITextLocalizer texts) : Controller
+public sealed class OrderMessagesController(ISqlConnections connections, AuditLog log, CustomerReach reach, OrderAccess access, IPermissionService permissions, ITextLocalizer texts) : Controller
 {
     [HttpGet, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public IActionResult Index(int id) => Show(id);
@@ -30,7 +30,7 @@ public sealed class OrderMessagesController(ISqlConnections connections, AuditLo
         }
         using var connection = connections.NewFor<OrderRow>();
         using var work = new UnitOfWork(connection);
-        if (AuditLog.Read(connection, new OrderRow(), id) is not OrderRow before)
+        if (!access.MaySee(connection, id) || AuditLog.Read(connection, new OrderRow(), id) is not OrderRow before)
             return NotFound();
         var after = before.Clone();
         (after.CustomerEmail, after.CustomerLanguage) = (address, language);
@@ -50,7 +50,7 @@ public sealed class OrderMessagesController(ISqlConnections connections, AuditLo
     private IActionResult Show(int id, AccountMessage? message = null, string? typed = null)
     {
         using var connection = connections.NewFor<OrderRow>();
-        return connection.TryById<OrderRow>(id, query => query.Select(OrderRow.Fields.CustomerEmail).Select(OrderRow.Fields.CustomerLanguage)) is OrderRow order
+        return access.MaySee(connection, id) && connection.TryById<OrderRow>(id, query => query.Select(OrderRow.Fields.CustomerEmail).Select(OrderRow.Fields.CustomerLanguage)) is OrderRow order
             ? View("~/Modules/Sales/CustomerNotices/OrderMessages.cshtml", new OrderMessagesModel(id, typed ?? order.CustomerEmail, order.CustomerLanguage!,
                 EnumNames.Of(typeof(CustomerLanguage), texts), MailOutbox.About(connection, CustomerNoticeKinds.Prefix, id), permissions.HasPermission(OrderPermissions.Edit), reach.IsOpen, message))
             : NotFound();

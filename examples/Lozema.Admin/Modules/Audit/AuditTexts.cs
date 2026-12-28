@@ -8,9 +8,7 @@ public static class AuditTexts
     public static readonly LocalText Help = "للقراءة فقط. لا تُعرض القيم السرية. الأوقات بتوقيت جهازك.";
     public static readonly LocalText SearchHint = "شخص أو سجل أو قيمة";
     public static readonly LocalText History = "السجل";
-    public static readonly LocalText NoHistory = "تعذرت قراءة السجل";
     public static readonly LocalText NothingYet = "لا توجد تغييرات مسجلة.";
-    public static readonly LocalText Older = "عرض الأقدم";
     public static readonly LocalText AllPeople = "كل المستخدمين";
     public static readonly LocalText AllActions = "كل الإجراءات";
     public static readonly LocalText AllTypes = "كل الأنواع";
@@ -96,6 +94,7 @@ public static class AuditFieldTexts
     public static readonly LocalText Tags = "الوسوم";
     public static readonly LocalText LinkedRecords = "السجلات المرتبطة";
     public static readonly LocalText Members = "الأعضاء";
+    public static readonly LocalText Warehouses = "المستودعات";
     public static readonly LocalText MemberTeams = "الفرق";
     public static readonly LocalText Sections = "الأقسام";
     public static readonly LocalText Milestones = "المراحل";

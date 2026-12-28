@@ -1,4 +1,4 @@
-/* Haly Teal. The default theme. */
+/* Haly Teal. */
 /* Colors of this theme, by name. */
 :root {
   --lozema-h-white: #ffffff;
@@ -44,7 +44,6 @@
   --lozema-h-amber-800: #8a4b00;
 }
 
-:root:not([data-lz-theme]),
 [data-lz-theme="haly"] {
   color-scheme: light;
   --lozema-bg-page: var(--lozema-h-ink-25);
@@ -194,7 +193,6 @@
 }
 
 /* Arabic text is never smaller than 13px. */
-:root:not([data-lz-theme]):lang(ar),
 [data-lz-theme="haly"]:lang(ar) {
   --lozema-caption-size: .8125rem;
 }

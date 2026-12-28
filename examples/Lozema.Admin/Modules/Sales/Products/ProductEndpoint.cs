@@ -1,5 +1,7 @@
 using System.Data;
 using Lozema.Admin.Host.Services;
+using Lozema.Admin.Marks;
+using Lozema.Admin.Settings;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Sales;
@@ -36,16 +38,16 @@ public sealed class ProductEndpoint : ServiceEndpoint
 
     [HttpPost, AuthorizeList(typeof(ProductRow))]
     public Task<FileContentResult> Export(IUnitOfWork uow, ExportRequest request, [FromServices] IProductListHandler handler, [FromServices] ListExport export,
-        [FromServices] ITextLocalizer texts, CancellationToken cancellationToken)
+        [FromServices] ITextLocalizer texts, [FromServices] IPermissionService permissions, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(export);
-        return export.WriteAsync(uow, request, handler, "products", Columns(texts), cancellationToken);
+        return export.WriteAsync(uow, request, handler, "products", Columns(texts, permissions), cancellationToken);
     }
 
     [HttpPost, AuthorizeList(typeof(ProductRow))]
-    public ExportColumnsResponse ExportColumns(ServiceRequest request, [FromServices] ITextLocalizer texts) => ListExport.Describe(Columns(texts));
+    public ExportColumnsResponse ExportColumns(ServiceRequest request, [FromServices] ITextLocalizer texts, [FromServices] IPermissionService permissions) => ListExport.Describe(Columns(texts, permissions));
 
-    private static List<ExportColumn<ProductRow>> Columns(ITextLocalizer texts)
+    private static List<ExportColumn<ProductRow>> Columns(ITextLocalizer texts, IPermissionService permissions)
     {
         var fields = ProductRow.Fields;
         var isEnglish = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
@@ -58,7 +60,7 @@ public sealed class ProductEndpoint : ServiceEndpoint
             new(fields.CategoryId, texts, product => (isEnglish ? product.CategoryEnglishName : null) ?? product.CategoryArabicName),
             new(fields.Status, texts, product => statuses[product.Status!]),
             new(fields.Price, texts, product => product.Price),
-            new(fields.Cost, texts, product => product.Cost),
+            .. permissions.HasPermission(ProductPermissions.Cost) ? [new(fields.Cost, texts, product => product.Cost)] : Array.Empty<ExportColumn<ProductRow>>(),
             new($"{fields.TaxRate.GetTitle(texts)} %", product => product.TaxRate) { Id = nameof(ProductRow.TaxRate) },
             new(fields.Stock, texts, product => product.Stock, isSummed: true),
             new(fields.Reserved, texts, product => product.Reserved, isSummed: true),
@@ -88,13 +90,38 @@ public sealed class ProductEndpoint : ServiceEndpoint
 
 public interface IProductRetrieveHandler : IRetrieveHandlerAsync<ProductRow>;
 
-public sealed class ProductRetrieveHandler(IRequestContext context) : RetrieveRequestHandlerAsync<ProductRow>(context), IProductRetrieveHandler;
+public sealed class ProductRetrieveHandler(IRequestContext context) : RetrieveRequestHandlerAsync<ProductRow>(context), IProductRetrieveHandler
+{
+    protected override async Task OnReturnAsync(CancellationToken cancellationToken = default)
+    {
+        await base.OnReturnAsync(cancellationToken);
+        await ProductMarks.AddAsync(Connection, Context.User!, [Row], cancellationToken);
+    }
+}
 
 public interface IProductListHandler : IListHandlerAsync<ProductRow>;
 
 public sealed class ProductListHandler(IRequestContext context) : SearchListHandler<ProductRow>(context), IProductListHandler
 {
     protected override bool HasSearchText => true;
+
+    /// <summary>The marks stand in no column of the products.</summary>
+    protected override void ApplyFieldEqualityFilter(SqlQuery query, Field field, object? value)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        if (ReferenceEquals(field, ProductRow.Fields.Marks))
+            query.Where($"""T0."ProductId" IN ({RecordMarks.Marked(SavedViews.IdOf(Context.User!), ProductMarks.Subject, value as string ?? "")})""");
+        else
+            base.ApplyFieldEqualityFilter(query, field, value);
+    }
+
+    protected override async Task OnReturnAsync(CancellationToken cancellationToken = default)
+    {
+        await base.OnReturnAsync(cancellationToken);
+        // A file has no column for them.
+        if (Request is not WholeListRequest)
+            await ProductMarks.AddAsync(Connection, Context.User!, Response.Entities, cancellationToken);
+    }
 
     protected override IReadOnlyList<Together> AllTogether { get; } =
     [

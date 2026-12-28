@@ -3,6 +3,7 @@
    puts the words of the page in place of t(). Import names must be those that an application uses. */
 import { formatMoney, iconNames, type IconName } from '@lozema/core';
 import * as L from '@lozema/react';
+import { announce, showToast } from '@lozema/react';
 import * as Choices from '@lozema/react/advanced-choices';
 import * as Advanced from '@lozema/react/advanced-forms';
 import * as Charts from '@lozema/react/charts';
@@ -19,7 +20,7 @@ import * as Rich from '@lozema/react/rich-text';
 import { useState, type ReactNode } from 'react';
 import { pictures } from './data/pictures';
 
-type Words = (ar: string, en: string) => string;
+export type Words = (ar: string, en: string) => string;
 /** What the controls of a page say, where it has controls of its own. */
 export type Values = Readonly<Record<string, string | number | boolean>>;
 /** An example with controls of its own. */
@@ -32,7 +33,6 @@ export interface HtmlSample {
   start?: (element: HTMLElement, tools: { t: Words; values: Values; tell: (event: string, sent: readonly unknown[]) => void }) => (() => void) | void;
 }
 
-const { announce, showToast } = L;
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
 const roles = ['bg-page', 'bg-surface', 'bg-subtle', 'bg-selected', 'text-primary', 'text-secondary', 'text-muted', 'text-link', 'border-default', 'border-control', 'action-bg', 'accent', 'success-text', 'warning-text', 'danger-text', 'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'];
 
@@ -697,7 +697,7 @@ export const ChartLegend: Sample = ({ t }) => {
   return <Charts.ChartLegend kind="line" onToggle={id => setHidden(hidden === id ? '' : id)} items={[{ id: 'now', name: t('هذا العام', 'This year'), hidden: hidden === 'now' }, { id: 'before', name: t('العام السابق', 'Last year'), hidden: hidden === 'before' }]} />;
 };
 
-export const Sparkline: Sample = () => <p><bdi className="lz-num">125</bdi> <Charts.Sparkline values={[3, 5, 4, 7, 8]} /> <Charts.Sparkline type="columns" values={[3, 5, 4, 7, 8]} /></p>;
+export const Sparkline: Sample = () => <p><bdi className="lz-num">125</bdi> <Charts.Sparkline values={[3, 5, 4, 7, 8]} /> <Charts.Sparkline type="columns" values={[3, 5, 4, 7, 8]} /> <Charts.Sparkline target={6} values={[3, 5, 4, 7, 8]} /></p>;
 
 export const Meter: Sample = ({ t }) => (
   <div className="lib-form">

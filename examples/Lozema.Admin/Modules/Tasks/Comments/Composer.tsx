@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent } from 
 import { ask } from '../../Shared/page.tsx';
 import { page, type Person } from '../client.ts';
 import { FileField } from '../Files/FileField.tsx';
+import { Mention } from './Mention.tsx';
 import { namedIn, noDraft, readDraft, text, writeDraft, type Comment, type Draft, type OneComment } from './comment.ts';
 
 /* The same file as the description of the task uses, loaded when somebody writes. */
@@ -93,7 +94,7 @@ export default function Composer({ taskId, answers, changes, mayWriteInternal, o
     <div className="task-composer" data-internal={isInternal || undefined} onKeyDownCapture={onKeyDown}>
       <Field label={name} hint={text('WriteHint')} error={problem}>
         <Suspense fallback={<Skeleton shape="record" />}>
-          <Editor key={edition} value={draft.html} onChange={html => change({ html })} mention={{ label: text('People'), people, onMention: person => change({ people: [...draft.people, { id: Number(person.value), name: person.text }] }) }} />
+          <Editor key={edition} value={draft.html} onChange={html => change({ html })} renderHelper={props => <Mention {...props} label={text('People')} people={people} onMention={person => change({ people: [...draft.people, { id: Number(person.value), name: person.text }] })} />} />
         </Suspense>
       </Field>
       {files ? <FileField key={edition} taskId={taskId} isDraft onChange={(sent, isSending) => { setFiles({ ids: sent.map(file => file.FileId), isSending }); setProblem(undefined); }} /> : null}

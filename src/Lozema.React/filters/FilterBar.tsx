@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import { formatNumber } from '@lozema/core';
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../actions/Button';
 import { Badge } from '../feedback/marks';
@@ -6,7 +7,7 @@ import { Field } from '../fields/Field';
 import { TextInput } from '../fields/TextInput';
 import { SidePanel } from '../overlays/SidePanel';
 import { Icon } from '../shared/Icon';
-import { useTexts } from '../shared/reader';
+import { useReader, useTexts } from '../shared/reader';
 import { useIsWide } from '../shared/useIsWide';
 
 export interface FilterBarProps {
@@ -23,8 +24,8 @@ export interface FilterBarProps {
   onClear: () => void;
   /** Said to screen readers when it changes, such as "38 orders". */
   result?: string | undefined;
-  /** The filters, each in a `Field`. On a phone they move into a panel behind one button. */
-  children: ReactNode;
+  /** The filters, each in a `Field`. On a phone they move into a panel behind one button. A bar without them only searches. */
+  children?: ReactNode;
   /** At the end, such as the choice of columns. */
   tools?: ReactNode;
 }
@@ -34,6 +35,7 @@ const TYPING_MS = 250;
 /** The search and the filters above a list. */
 export function FilterBar({ search, onSearch, query, placeholder, count, onClear, result, children, tools }: FilterBarProps) {
   const texts = useTexts();
+  const reader = useReader();
   const isWide = useIsWide();
   const bar = useRef<HTMLDivElement>(null);
   const [typed, setTyped] = useState<string | null>(null);
@@ -86,11 +88,11 @@ export function FilterBar({ search, onSearch, query, placeholder, count, onClear
             </Button>
           ) : null}
         </>
-      ) : (
+      ) : children ? (
         <>
           <Button icon="filter" aria-haspopup="dialog" onClick={() => setOpen(true)}>
             {texts.filters}
-            {count ? <Badge tone="info"><bdi className="lz-num">{count}</bdi></Badge> : null}
+            {count ? <Badge tone="info"><bdi className="lz-num">{formatNumber(count, reader)}</bdi></Badge> : null}
           </Button>
           <SidePanel
             open={isOpen}
@@ -106,7 +108,7 @@ export function FilterBar({ search, onSearch, query, placeholder, count, onClear
             <div className="lz-filter-list">{children}</div>
           </SidePanel>
         </>
-      )}
+      ) : null}
       {tools ? <div className="lz-filter-tools">{tools}</div> : null}
       <output className="lz-sr">{[note, result].filter(Boolean).join('. ')}</output>
     </Bar>

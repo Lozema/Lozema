@@ -1,5 +1,6 @@
 /** @jsxImportSource react */
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { MenuButton } from '../actions/Menu';
 import { Icon } from '../shared/Icon';
 import { useTexts } from '../shared/reader';
@@ -63,16 +64,42 @@ export interface PageHeaderProps {
   actions?: ReactNode;
 }
 
-/** The top of a page, with its only `h1`. */
+/** On a wide screen the header of `AppShell` holds the title and the buttons of a page. A page with a path above it keeps them. */
+const usePlaces = (isTop: boolean) => {
+  const [places, setPlaces] = useState<(Element | null)[]>([]);
+  useLayoutEffect(() => {
+    const wide = matchMedia('(min-width: 992px)');
+    const show = () => setPlaces(isTop && wide.matches ? ['title', 'actions'].map(part => document.querySelector(`[data-lz-page-${part}]`)) : []);
+    show();
+    wide.addEventListener('change', show);
+    return () => wide.removeEventListener('change', show);
+  }, [isTop]);
+  return places;
+};
+
+/** The top of a page, with its only `h1`. Inside `AppShell` the title and the buttons stand in the header on a wide screen. */
 export function PageHeader({ title, status, summary, crumbs, actions }: PageHeaderProps) {
+  const [top, end] = usePlaces(!crumbs?.length);
+  const name = (
+    <h1>
+      {title} {status}
+    </h1>
+  );
+  if (top && end) {
+    return (
+      <>
+        {createPortal(name, top)}
+        {createPortal(actions, end)}
+        {summary ? <p className="lz-soft lz-page-head">{summary}</p> : null}
+      </>
+    );
+  }
   return (
     <>
       {crumbs?.length ? <Breadcrumb items={crumbs} current={title} /> : null}
       <div className="lz-page-head">
         <div>
-          <h1>
-            {title} {status}
-          </h1>
+          {name}
           {summary ? <p className="lz-soft">{summary}</p> : null}
         </div>
         {actions ? <div className="lz-page-actions">{actions}</div> : null}

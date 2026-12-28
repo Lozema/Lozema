@@ -17,7 +17,7 @@
         "implemented": "done",
         "tested": "done",
         "merged": "done",
-        "deployed": "open",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -39,7 +39,7 @@
         "implemented": "done",
         "tested": "done",
         "merged": "done",
-        "deployed": "open",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -62,7 +62,7 @@
         "implemented": "done",
         "tested": "done",
         "merged": "done",
-        "deployed": "open",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -85,7 +85,7 @@
         "implemented": "done",
         "tested": "done",
         "merged": "done",
-        "deployed": "open",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -97,9 +97,7 @@
         "docs/library/site/weights.mjs",
         "tests/browser/library.test.ts"
       ],
-      "left": [
-        "2 of the 128 entries with a counterpart in the framework have no example of it yet, see DS-06.3"
-      ]
+      "left": []
     }
   ]
 }

@@ -3,7 +3,7 @@
     ViewData["Title"] = ModuleStates.Title.ToString(Texts);
 }
 <div class="host-page host-wide">
-  <h1 id="modules">@ModuleStates.Title.ToString(Texts)</h1>
+  <h1 class="lz-in-content" id="modules">@ModuleStates.Title.ToString(Texts)</h1>
   <p>@ModuleStates.Help.ToString(Texts)</p>
   <ul class="host-modules" aria-labelledby="modules">
     @foreach (var module in ModuleStates.All)

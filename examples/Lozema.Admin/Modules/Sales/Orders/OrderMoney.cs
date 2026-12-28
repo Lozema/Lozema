@@ -105,6 +105,9 @@ public sealed class OrderMoneyState
 /// <remarks>Whoever calls this has locked the order. The database checks the sums once more, see M202612240710_OrderMoney and M202612240760_OrderMoneyGuards.</remarks>
 public sealed class OrderMoney(IUserAccessor users, NoticeStore notices, ITextLocalizer texts, TimeProvider clock)
 {
+    /// <summary>The most letters of what a step asks for. The pages read them too.</summary>
+    public static IReadOnlyDictionary<string, int> Longest { get; } = new Dictionary<string, int> { [nameof(RefundRow.Reason)] = StockLedger.LongestReason, [nameof(RefundRow.Reference)] = RefundRow.Fields.Reference.Size };
+
     private sealed class Line
     {
         public long OrderLineId { get; set; }
@@ -392,7 +395,9 @@ public sealed class OrderMoney(IUserAccessor users, NoticeStore notices, ITextLo
             INSERT INTO "OrderRefundSteps" ("RefundId", "Status", "Time", "UserId", "Reason") SELECT "RefundId", 'requested', @now, @UserId, @reason FROM refund RETURNING "RefundId"
             """, new { orderId, adjustmentId, amount, reason, now = clock.GetUtcNow(), UserId }).Single();
         changes.Add(Number(nameof(AuditFieldTexts.RefundRequested), null, amount));
-        notices.TellEveryoneWith(connection, NoticeKinds.RefundRequested, UserId, $"/refunds?refund={refund.ToString(CultureInfo.InvariantCulture)}", Shown(amount), orderId.ToString(CultureInfo.InvariantCulture));
+        // Only those who see the order: the notice names it.
+        foreach (var person in OrderAccess.WhoSees(connection, orderId, notices.PeopleWith(connection, OrderPermissions.ApproveRefunds, UserId), right => notices.PeopleWith(connection, right)))
+            notices.Tell(connection, NoticeKinds.RefundRequested, person, $"/refunds?refund={refund.ToString(CultureInfo.InvariantCulture)}", Shown(amount), orderId.ToString(CultureInfo.InvariantCulture));
     }
 
     private sealed class StoredRefund
@@ -455,7 +460,7 @@ public sealed class OrderMoney(IUserAccessor users, NoticeStore notices, ITextLo
         ? day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : throw Refuse("InvalidDay", "PaidOn", MoneyTexts.InvalidDay);
 
     private string? ReferenceOf(OrderMoneyRequest request, bool isNeeded) => request.Reference.TrimToNull() is not { } typed ? isNeeded ? throw Refuse("ReferenceNeeded", "Reference", MoneyTexts.ReferenceNeeded) : null
-        : typed.Length <= 100 ? typed : throw Refuse("ReferenceNeeded", "Reference", MoneyTexts.ReferenceNeeded);
+        : typed.Length <= Longest[nameof(RefundRow.Reference)] ? typed : throw Refuse("ReferenceNeeded", "Reference", MoneyTexts.ReferenceNeeded);
 
     private ValidationError Refuse(string code, string field, LocalText text, params object[] parts) => new(code, field, string.Format(CultureInfo.CurrentCulture, text.ToString(texts), parts));
 }

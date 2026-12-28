@@ -168,11 +168,13 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.waitForTimeout(200);
     await page.mouse.up();
     await page.waitForFunction(() => document.documentElement.dataset['lzTheme'] === 'haly-red');
+    const isAskedAgain = page.waitForRequest('**/find?*');
     /* Whoever moves away before the release chooses nothing, and gets the records. */
     await shortcut(page);
     await page.getByRole('combobox').fill(lang === 'ar' ? 'هالي ريد' : 'red');
     await page.getByRole('option', { name: w.red }).hover();
     await page.mouse.down();
+    await isAskedAgain;
     await page.waitForTimeout(400);
     answer();
     await page.getByRole('combobox').hover();
@@ -209,7 +211,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   });
 
   /* Alone: in Firefox the page that opened last takes the focus from the others. */
-  test('an open list stays at its button when the font arrives late', { concurrent: false }, async () => {
+  test('an open list stays at its button when the font arrives late', { concurrent: false }, async ({ expect: here }) => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     let letGo = () => {};
     const late = new Promise<void>(resolve => { letGo = resolve; });
@@ -224,11 +226,17 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.locator('#notices:popover-open').waitFor();
     const gap = async () => (await page.locator('#notices').boundingBox())!.y - (await bell.boundingBox())!.y;
     await page.waitForFunction(() => document.querySelector<HTMLElement>('#notices')!.style.top !== '');
-    const before = await gap();
     letGo();
     await page.evaluate(() => document.fonts.ready);
-    await page.evaluate(() => new Promise(resolve => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
-    expect(await gap()).toBeCloseTo(before, 1);
+    /* The font changes the height of the list, and at the foot of the window the height decides the place: 8px above the edge. Safari's engine tells of the font a little later. */
+    await here.poll(() => page.locator('#notices').evaluate(list => innerHeight - list.getBoundingClientRect().top - (list as HTMLElement).offsetHeight)).toBeCloseTo(8, 1);
+    /* And that is where it opens with the font there. */
+    const after = await gap();
+    await page.keyboard.press('Escape');
+    await page.locator('#notices').waitFor({ state: 'hidden' });
+    await bell.click();
+    await page.locator('#notices:popover-open').waitFor();
+    await here.poll(gap).toBeCloseTo(after, 1);
     await page.close();
   });
 

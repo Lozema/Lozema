@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import { expect, test } from 'vitest';
 import { defaultTheme, isThemeId, shownTheme, themes } from './themes';
 
-test('the six ids never change, and Haly Teal is the default', () => {
-  expect(themes.map(t => t.id)).toEqual(['haly', 'haly-red', 'lozema-white', 'azure-accessible', 'azure-classic', 'azure-dark']);
-  expect(defaultTheme).toBe('haly');
+test('the six ids never change, and Haly Blue is the default', () => {
+  expect(themes.map(t => t.id)).toEqual(['azure-accessible', 'haly', 'haly-red', 'lozema-white', 'azure-classic', 'azure-dark']);
+  expect(defaultTheme).toBe('azure-accessible');
   expect([isThemeId('contrast'), isThemeId('haly'), isThemeId(undefined)]).toEqual([false, true, false]);
 });
 

@@ -129,9 +129,11 @@ const own = {
 };
 
 const inFolders = (await fromGroups('catalog.mjs', 'groups')).flatMap(({ value }) => value.flatMap(group => group.parts));
-export const otherNames = { ...own, ...Object.fromEntries(inFolders.map(({ name, ids = '', words = '' }) => [name, [ids, words]])) };
+export const otherNames = { ...own, ...Object.fromEntries(inFolders.map(({ name, ids = '', adds = [], words = '' }) => [name, [ids || adds.join(' '), words]])) };
 /** Entries of the inventory (study/v1/results/component-specs) that have a working example on the page. */
 export const covers = {
   ...Object.fromEntries(Object.entries(own).map(([name, [ids]]) => [name, ids.split(' ').filter(Boolean)])),
   ...Object.fromEntries(inFolders.map(one => [one.name, one.covers ?? []])),
 };
+/** Entries of the second inventory (study/v2/additions.mjs) that have a working example on the page. */
+export const adds = Object.fromEntries(inFolders.map(one => [one.name, one.adds ?? []]));

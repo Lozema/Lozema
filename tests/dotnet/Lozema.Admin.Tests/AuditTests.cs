@@ -80,7 +80,7 @@ public sealed partial class AuditTests(AdminServer server)
                     Assert.True((type["Fields"]![change.Field] ?? names["Fields"]![AuditNames.KindOf(change.Field)]) is not null, $"{language}: no name for {entry.RecordType}.{change.Field}");
             }
             Assert.Equal(language == "ar" ? "متاح للبيع" : "On sale", (string?)names["Types"]!["Sales.Product"]!["Values"]!["Status"]!["active"]);
-            Assert.Equal(language == "ar" ? "عرض الطلبات" : "See orders", (string?)names["Rights"]!["Orders:View"]);
+            Assert.Equal(language == "ar" ? "عرض الطلبات التي أضافها" : "See the orders they added", (string?)names["Rights"]!["Orders:View"]);
         }
 
         using var people = await AdminServer.CallAsync(reader, "/Services/Audit/AuditEntry/People", "{}");

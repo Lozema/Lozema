@@ -1,3 +1,5 @@
+using Lozema.AspNetCore.Metadata;
+
 namespace Lozema.Admin.Audit;
 
 [NestedPermissionKeys, DisplayText("سجل التدقيق")]
@@ -12,7 +14,7 @@ public static class AuditPermissions
 /// <summary>An entry of the audit log. There is no service that changes one, and the database refuses it too.</summary>
 [ConnectionKey("Default"), Module("Audit"), TableName("AuditEntries")]
 [DisplayText("سجل التدقيق"), InstanceName("سجل تدقيق")]
-[ReadPermission(AuditPermissions.Read), ModifyPermission("?"), DataAuditLog(false)]
+[Described(ListOnly = true), ReadPermission(AuditPermissions.Read), ModifyPermission("?"), DataAuditLog(false)]
 public sealed class AuditEntryRow : Row<AuditEntryRow.RowFields>, IIdRow, INameRow
 {
     [DisplayText("الرقم"), Identity, IdProperty, SortOrder(1, true)]

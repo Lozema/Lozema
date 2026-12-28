@@ -1,24 +1,34 @@
+import { changedValues } from '@lozema/react/smart-form';
 import { expect, test } from 'vitest';
-import { changes, formOf, mergeOver, missingFields, NEW_PRODUCT, priceWithTax } from './productForm.ts';
+import { described } from '../../Shared/described.ts';
+import { valuesOf } from '../../Shared/forms.ts';
+import { changedByBoth, priceWithTax, sectionOf } from './productForm.ts';
 
-const saved = formOf({ ProductId: 1, Code: 'FU-1007', ArabicName: 'كرسي', CategoryId: 3, Status: 'active', Price: 100, TaxRate: 15, Stock: 4, Reserved: 1, Available: 3, StockState: 'enough', AvailableSince: '2026-01-05T00:00:00.000', LastChanged: '' });
+const form = described({ ArabicName: 'text', AvailableSince: 'date', Note: 'longText', Price: 'number', LowStockLimit: 'number', Status: { kind: 'choice', initial: 'draft' } });
+const saved = valuesOf(form, { ProductId: 1, ArabicName: 'كرسي', Status: 'active', Price: 100, AvailableSince: '2026-01-05T00:00:00.000', LastChanged: '' });
 
 test('only what changed is sent, also when a value is emptied', () => {
-  expect(changes(saved, saved)).toEqual({});
-  expect(changes(saved, { ...saved, AvailableSince: null, Note: 'خشب' })).toEqual({ AvailableSince: null, Note: 'خشب' });
-  expect(saved.AvailableSince).toBe('2026-01-05');
+  expect(changedValues(saved, saved)).toEqual({});
+  expect(changedValues(saved, { ...saved, AvailableSince: null, Note: 'خشب' })).toEqual({ AvailableSince: null, Note: 'خشب' });
+  expect(saved['AvailableSince']).toBe('2026-01-05');
+  /* Typed and emptied again. */
+  expect(changedValues(saved, { ...saved, Note: '' })).toEqual({});
 });
 
-test('empty required fields are found in the order of the page, and 0 is not empty', () => {
-  expect(missingFields({ ...NEW_PRODUCT, ArabicName: ' ' })).toEqual(['ArabicName', 'Code', 'CategoryId', 'Price']);
-  expect(missingFields({ ...saved, Price: 0 })).toEqual([]);
+test('the form has the fields that C# gives, and a new record begins with what C# says', () => {
+  expect(Object.keys(saved)).toEqual(form.fields.map(field => field.name));
+  expect(valuesOf(form)).toEqual({ ArabicName: null, AvailableSince: null, Note: null, Price: null, LowStockLimit: null, Status: 'draft' });
 });
 
-test('the change of somebody else is taken over, and the own one stays', () => {
+test('only what both people changed in different ways would be overwritten', () => {
   const theirs = { ...saved, Price: 90, LowStockLimit: 7 };
-  expect(mergeOver(saved, { ...saved, Note: 'خشب' }, theirs)).toEqual({ form: { ...theirs, Note: 'خشب' }, both: [] });
-  expect(mergeOver(saved, { ...saved, Price: 80 }, theirs)).toEqual({ form: { ...theirs, Price: 80 }, both: ['Price'] });
-  expect(mergeOver(saved, { ...saved, Price: 90 }, theirs).both).toEqual([]);
+  expect(changedByBoth(saved, { ...saved, Note: 'خشب' }, theirs)).toEqual([]);
+  expect(changedByBoth(saved, { ...saved, Price: 80 }, theirs)).toEqual(['Price']);
+  expect(changedByBoth(saved, { ...saved, Price: 90 }, theirs)).toEqual([]);
+});
+
+test('an error leads to the section of its field, and one that no section knows to the first', () => {
+  expect(['Price', 'LowStockLimit', 'Code', 'Unknown'].map(sectionOf)).toEqual(['price', 'stock', 'basics', 'basics']);
 });
 
 test('the price with tax is rounded as money', () => {

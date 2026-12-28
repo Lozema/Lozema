@@ -132,7 +132,7 @@ SEC-09: text with formatting is cleaned on the server before it is stored, for e
 - **Done when:**
   - Scripts, event attributes, styles and unknown addresses are removed, the words stay
   - A plain text for the search is made from the same source
-- **Source:** `examples/Lozema.Admin/Host/Services/RichText.cs`
+- **Source:** `src/Lozema.AspNetCore/rich-text/RichText.cs`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTests.cs`
 - **Pull request:** [#179](https://github.com/ornev-tech/Lozema/pull/179)
 - **Evidence:** `TaskTests.cs`: 52 tests on PostgreSQL 18, 2026-12-24
@@ -890,7 +890,7 @@ Planned work of each person against their hours.
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskWorkloadTests.cs`
 - **Pull request:** none yet
 - **Evidence:** none yet
-- **Limits:** Paused by the owner on 2026-12-24. The page is built and tested outside the repository, see paused.md
+- **Limits:** The page is built and tested outside the repository, see paused.md
 
 ## TM-14 Approvals and delegation
 

@@ -10,6 +10,8 @@
             [(Appearance.Compact, SettingsTexts.Compact), (Appearance.Comfortable, SettingsTexts.Comfortable)]),
         (nameof(Model.RecordLayout), SettingsTexts.RecordLayout, SettingsTexts.RecordLayoutHelp, Model.RecordLayout, Preferences.Defaults.RecordLayout,
             [(Appearance.Tabbed, SettingsTexts.Tabbed), (Appearance.Classic, SettingsTexts.Classic)]),
+        (nameof(Model.Digits), SettingsTexts.Digits, SettingsTexts.DigitsHelp, Model.Digits, Preferences.Defaults.Digits,
+            [(Appearance.LatinDigits, SettingsTexts.DigitsLatin), (Appearance.ArabicDigits, SettingsTexts.DigitsArabic)]),
     };
     var switches = new (string Name, LocalText Title, LocalText Help, bool On)[]
     {
@@ -30,6 +32,10 @@
       {
         <span class="host-look host-look-theme" data-lz-theme="@value" aria-hidden="true"><span class="host-look-top"></span><span class="host-look-side"><i></i><i></i><i></i></span><span class="host-look-page"><i></i><b></b></span></span>
       }
+      else if (name == nameof(Model.Digits))
+      {
+        <bdi class="lz-num" aria-hidden="true">@(value == Appearance.ArabicDigits ? "١٬٢٣٤٫٥٠" : "1,234.50")</bdi>
+      }
       else
       {
         <span class="host-look host-look-@value" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -40,7 +46,7 @@
   <script type="module" src="~/host/appearance.js" asp-append-version="true"></script>
 }
 <div class="host-account" data-saved="@SettingsTexts.Saved.ToString(Texts)" data-not-saved="@SettingsTexts.NotSaved.ToString(Texts)">
-  <h1>@SettingsTexts.Appearance.ToString(Texts)</h1>
+  <h1 class="lz-in-content">@SettingsTexts.Appearance.ToString(Texts)</h1>
   <p>@SettingsTexts.AppearanceHelp.ToString(Texts)</p>
   @foreach (var choice in cards)
   {

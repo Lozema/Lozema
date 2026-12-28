@@ -1,8 +1,12 @@
 import { expect, test } from 'vitest';
-import { daysOf, readAsked, SHAPES, showOrders, showProducts, writeAsked, type Period, type Shown } from './reports.ts';
+import { daysOf, namesFor, offerOf, readAsked, SHAPES, showOrders, showProducts, writeAsked, type Period, type Shown } from './reports.ts';
 
 const say = (key: string) => key;
 const textsOf = ({ fields }: Shown, id: string) => fields.find(field => field.id === id)!.options!.map(option => option.text);
+const offer = offerOf({
+  Measures: [{ Id: 'Orders', Title: 'Orders', Adds: true, By: ['Month', 'Status'] }, { Id: 'Average', Title: 'Average', By: ['Month', 'Status'] }],
+  Dimensions: [{ Id: 'Month', Title: 'Month', Type: 'time' }, { Id: 'Status', Title: 'Status', Type: 'names' }, { Id: 'Product', Title: 'Product', Type: 'names' }],
+});
 const own = { from: '2026-02-01', to: null };
 
 test.each<[Period, string | null, string | null]>([
@@ -11,14 +15,14 @@ test.each<[Period, string | null, string | null]>([
 ])('%s', (period, from, to) => expect(daysOf(period, own, '2026-01-05')).toEqual({ from, to }));
 
 test('what is asked goes into the address and back', () => {
-  for (const address of ['?report=Products&period=Last90&rows=Month%2CCategory&sum=Quantity', '?report=Orders&period=OwnDays&from=2026-02-01&cancelled=1&rows=Status&across=Payment'])
-    expect(writeAsked(readAsked(address, true))).toBe(address);
+  for (const address of ['?report=Products&period=Last90&rows=Month%2CCategory&sum=Quantity', '?report=Orders&period=OwnDays&from=2026-02-01&cancelled=1&rows=Status&across=Payment', '?report=Explore&period=LastYear&measure=Average&by=Month&split=Status&kind=line'])
+    expect(writeAsked(readAsked(address, true, offer))).toBe(address);
 });
 
 test('an address with wrong parts opens what it can, and a report without the right stays closed', () => {
-  expect(readAsked('?report=Products&rows=Day,Day,Category', false)).toMatchObject({ report: 'Orders', layout: { rows: ['Day'], column: null, measure: null } });
-  expect(readAsked('?period=x&rows=x&from=x', true)).toEqual({ report: 'Orders', period: 'ThisYear', days: { from: null, to: null }, cancelled: false, layout: SHAPES.Orders.first });
-  expect(readAsked('?rows=Status&across=Status&sum=Quantity', true).layout).toEqual({ rows: ['Status'], column: null, measure: null });
+  expect(readAsked('?report=Products&rows=Day,Day,Category', false, offer)).toMatchObject({ report: 'Orders', layout: { rows: ['Day'], column: null, measure: null } });
+  expect(readAsked('?period=x&rows=x&from=x', true, offer)).toEqual({ report: 'Orders', period: 'ThisYear', days: { from: null, to: null }, cancelled: false, layout: SHAPES.Orders.first, chart: null });
+  expect(readAsked('?rows=Status&across=Status&sum=Quantity', true, offer).layout).toEqual({ rows: ['Status'], column: null, measure: null });
 });
 
 test('days become months and days of the week', () => {
@@ -34,4 +38,11 @@ test('products of the same name stay apart, and deleted ones come last', () => {
   const shown = showProducts([{ Month: '2026-12', Lines: 1, Quantity: 1, Amount: 1 }, { ...row, ProductId: 2, ArabicName: 'كرسي' }, { ...row, ProductId: 3, ArabicName: 'كرسي' }], say, { language: 'ar' });
   expect(shown.records.map(record => record['Product'])).toEqual(['deleted', '2', '3']);
   expect(textsOf(shown, 'Product')).toEqual(['كرسي', 'كرسي', 'Deleted']);
+});
+
+test('the explorer opens with what this person may count, and a saved chart of anything else falls back', () => {
+  expect(readAsked('?report=Explore&measure=Cost&by=Product&split=Status&kind=pie', true, offer).chart).toEqual({ measure: 'Orders', by: 'Month', split: 'Status', kind: null });
+  expect(readAsked('?report=Explore', true, { measures: [], dimensions: [] })).toMatchObject({ report: 'Orders', chart: null });
+  const nameOf = namesFor({ Statuses: { new: 'New' }, Payments: { card: 'Card' } }, { language: 'en' });
+  expect([nameOf('Month', '2026-12'), nameOf('WeekDay', '2'), nameOf('Status', 'new'), nameOf('Payment', 'card'), nameOf('Product', '7')]).toEqual(['Dec 2026', 'Tuesday', 'New', 'Card', undefined]);
 });

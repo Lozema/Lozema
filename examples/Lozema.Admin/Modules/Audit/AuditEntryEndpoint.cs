@@ -1,4 +1,5 @@
 using System.Data;
+using System.Text.Json.Nodes;
 using Lozema.Admin.Host.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -55,11 +56,11 @@ public sealed class AuditEntryEndpoint : ServiceEndpoint
     }
 
     [HttpPost, AuthorizeList(typeof(AuditEntryRow))]
-    public Task<AuditDaysResponse> CountByDay(IDbConnection connection, AuditDaysRequest request, [FromServices] IRequestContext context, [FromServices] AuditDays days,
+    public Task<AuditDaysResponse> CountByDay(IDbConnection connection, AuditDaysRequest request, [FromServices] IRequestContext context, [FromServices] AuditDays days, [FromServices] HiddenChanges hidden,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(days);
-        return days.CountAsync(connection, request, new AuditEntryListHandler(context) { WithArchive = request?.WithArchive ?? false }, cancellationToken);
+        return days.CountAsync(connection, request, new AuditEntryListHandler(context, hidden) { WithArchive = request?.WithArchive ?? false }, cancellationToken);
     }
 
     /// <summary>The people who have an entry, archived ones included, by name, for the filter.</summary>
@@ -95,9 +96,33 @@ public interface IAuditEntryListHandler : IListHandlerAsync<AuditEntryRow>
     bool WithArchive { get; set; }
 }
 
-public sealed class AuditEntryListHandler(IRequestContext context) : SearchListHandler<AuditEntryRow>(context), IAuditEntryListHandler
+public sealed class AuditEntryListHandler(IRequestContext context, HiddenChanges hidden) : SearchListHandler<AuditEntryRow>(context), IAuditEntryListHandler
 {
     public bool WithArchive { get; set; }
+
+    private IReadOnlyList<HiddenChange>? without;
+    /// <summary>What this reader may not see of the records themselves, and so not here either.</summary>
+    private IReadOnlyList<HiddenChange> Without => without ??= hidden.From(Permissions);
+
+    protected override AuditEntryRow ProcessEntity(AuditEntryRow row)
+    {
+        var entry = base.ProcessEntity(row);
+        if (entry?.Changes is { } changes && Without.Any(one => one.RecordType == entry.RecordType))
+            entry.Changes = [.. changes.Select(change => Without.Contains(new(entry.RecordType!, change.Field)) ? new() { Field = change.Field, Type = FieldChange.Secret } : change)];
+        return entry!;
+    }
+
+    /// <summary>A search by a value would tell it to a reader who sees it hidden, so it passes over those entries.</summary>
+    protected override void ApplyContainsText(SqlQuery query, string? containsText)
+    {
+        base.ApplyContainsText(query, containsText);
+        if (string.IsNullOrWhiteSpace(containsText))
+            return;
+        foreach (var one in Without)
+            query.Where($"""NOT (T0."RecordType" = '{one.RecordType}' AND T0."Changes" @> '[{new JsonObject { ["Field"] = one.Field }.ToJsonString()}]'::jsonb)""");
+    }
+
+    protected override bool AllowFilterField(Field field) => !(ReferenceEquals(field, AuditEntryRow.Fields.Changes) && Without.Count > 0) && base.AllowFilterField(field);
 
     /// <summary>The view "AuditRecords" has the columns of the table, and the rows of both the daily log and the archive.</summary>
     protected override SqlQuery CreateQuery() => WithArchive

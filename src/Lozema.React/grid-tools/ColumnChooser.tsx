@@ -2,15 +2,15 @@
 import { formatNumber } from '@lozema/core';
 import { useId, useRef, type KeyboardEvent } from 'react';
 import { announce, Button, Checkbox, IconButton, PopoverButton, ToggleButton, useReader } from '../index';
-import { usePanelWords } from './panelWords';
+import { useChooserWords } from './chooserWords';
 import { fill } from './words';
 
 export interface ChooserColumn {
   id: string;
   title: string;
   isShown: boolean;
-  /** It stays in sight at the start while the others scroll. */
-  isPinned?: boolean | undefined;
+  /** It stays in sight while the others scroll: `true` at the start of the row, `'end'` at its end. */
+  isPinned?: boolean | 'start' | 'end' | undefined;
   /** Always shown, such as the name of the record. */
   isFixed?: boolean | undefined;
 }
@@ -30,15 +30,16 @@ export interface ColumnChooserProps<Column extends ChooserColumn = ChooserColumn
 
 /** Which columns a list shows, in what order, how wide, and which ones stay in sight. All that the mouse does in the headers, for everybody. */
 export function ColumnChooser<Column extends ChooserColumn>({ iconOnly, ...rest }: ColumnChooserProps<Column>) {
-  const words = usePanelWords();
+  const words = useChooserWords();
   return <PopoverButton icon="columns" iconOnly={iconOnly} label={words.columns}><Columns {...rest} /></PopoverButton>;
 }
 
-/* What is pinned stands before the rest, here as in the list. */
-const inOrder = <Column extends ChooserColumn>(columns: readonly Column[]) => [...columns.filter(one => one.isPinned), ...columns.filter(one => !one.isPinned)];
+const placeOf = ({ isPinned }: ChooserColumn) => (isPinned === 'end' ? 'end' : isPinned ? 'start' : 'middle');
+/* What is pinned stands before or behind the rest, here as in the list. */
+const inOrder = <Column extends ChooserColumn>(columns: readonly Column[]) => (['start', 'middle', 'end'] as const).flatMap(place => columns.filter(one => placeOf(one) === place));
 
 function Columns<Column extends ChooserColumn>({ columns: given, onChange, onUsual, onWidth, canPin = true }: Omit<ColumnChooserProps<Column>, 'iconOnly'>) {
-  const words = usePanelWords();
+  const words = useChooserWords();
   const reader = useReader();
   const hint = useId();
   const list = useRef<HTMLUListElement>(null);
@@ -46,7 +47,7 @@ function Columns<Column extends ChooserColumn>({ columns: given, onChange, onUsu
   const number = (value: number) => formatNumber(value, reader);
   const change = (id: string, part: Partial<ChooserColumn>) => onChange(inOrder(columns.map(one => (one.id === id ? { ...one, ...part } : one))));
   /* A pinned column moves among the pinned ones, and the others among themselves. */
-  const canMove = (at: number, by: -1 | 1) => Boolean(columns[at + by]) && Boolean(columns[at + by]!.isPinned) === Boolean(columns[at]!.isPinned);
+  const canMove = (at: number, by: -1 | 1) => Boolean(columns[at + by]) && placeOf(columns[at + by]!) === placeOf(columns[at]!);
   const move = (at: number, by: -1 | 1) => {
     if (!canMove(at, by)) return;
     const next = [...columns];
@@ -80,7 +81,12 @@ function Columns<Column extends ChooserColumn>({ columns: given, onChange, onUsu
                 <Button size="sm" variant="quiet" aria-label={fill(words.wider, one.title)} aria-disabled={!one.isShown || undefined} onClick={() => { if (one.isShown) resize(one, 1); }}>+</Button>
               </>
             ) : null}
-            {canPin ? <ToggleButton size="sm" icon="pin" iconOnly label={fill(words.pin, one.title)} pressed={Boolean(one.isPinned)} onChange={isPinned => change(one.id, { isPinned })} /> : null}
+            {canPin ? (
+              <>
+                <ToggleButton size="sm" icon="first" iconOnly label={fill(words.pin, one.title)} pressed={placeOf(one) === 'start'} onChange={isPinned => change(one.id, { isPinned })} />
+                <ToggleButton size="sm" icon="last" iconOnly label={fill(words.pinEnd, one.title)} pressed={placeOf(one) === 'end'} onChange={isOn => change(one.id, { isPinned: isOn && 'end' })} />
+              </>
+            ) : null}
           </li>
         ))}
       </ul>

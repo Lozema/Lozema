@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Data;
 
 namespace Lozema.Admin.Host.Jobs;
@@ -31,6 +32,9 @@ public sealed partial class JobRunner(IEnumerable<IJob> jobs, ISqlConnections co
     /// <summary>The timer is never exact. Without this a job of every minute misses each look that comes a little early, and runs every second minute.</summary>
     private static readonly TimeSpan Early = TimeSpan.FromSeconds(5);
 
+    /// <summary>When each job is due next, as far as this server knows.</summary>
+    private readonly ConcurrentDictionary<string, DateTime> notBefore = new();
+
     public IReadOnlyList<IJob> Jobs { get; } = [.. jobs];
 
     /// <summary>With <c>Jobs:Enabled</c> set to false this server starts nothing by itself.</summary>
@@ -43,6 +47,9 @@ public sealed partial class JobRunner(IEnumerable<IJob> jobs, ISqlConnections co
         using var timer = new PeriodicTimer(Look, clock);
         do
         {
+            // The last start only ever moves on, so before this moment the database has nothing new to say.
+            if (notBefore.GetValueOrDefault(job.Key) > clock.GetUtcNow().UtcDateTime)
+                continue;
             try
             {
                 await RunIfDueAsync(job, stoppingToken);
@@ -95,11 +102,13 @@ public sealed partial class JobRunner(IEnumerable<IJob> jobs, ISqlConnections co
                 return null;
             var now = clock.GetUtcNow().UtcDateTime;
             var last = connection.Query<DateTime?>("""SELECT max("StartedDate") FROM "JobRuns" WHERE "JobKey" = @key""", new { key = job.Key }).Single();
-            if (onlyIfDue && last + job.Every - Early > now)
+            if (onlyIfDue && last is DateTime at && at + job.Every - Early > now)
             {
+                notBefore[job.Key] = at + job.Every - Early;
                 Unlock(connection, job);
                 return null;
             }
+            notBefore[job.Key] = now + job.Every - Early;
             EndLeftOver(connection, job, now);
             var id = connection.Query<long>("""
                 INSERT INTO "JobRuns" ("JobKey", "StartedDate", "UserId") VALUES (@key, @now, @userId) RETURNING "JobRunId"

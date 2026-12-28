@@ -334,7 +334,7 @@ function AddOns() {
 
   return (
     <>
-      <header className="host-record-head"><div><h1>{text('Title')}</h1><p>{text('Help')}</p></div></header>
+      <header className="host-record-head"><div><h1 className="lz-in-content">{text('Title')}</h1><p>{text('Help')}</p></div></header>
       {isOn ? <Callout tone="warning" title={text('Trust')}>{text(allowsUnsigned ? 'UnsignedHelp' : 'TrustHelp')}</Callout> : <Callout tone="info" title={text('SwitchedOff')} />}
       {problem ? <Callout tone="danger" title={text('ReadFailed')} announce actions={<Button size="sm" onClick={read}>{text('Again')}</Button>}>{problem}</Callout> : null}
       {found?.Core ? (
@@ -461,7 +461,11 @@ function AddOns() {
       ) : null}
       {asked?.step === 'Install' ? (
         <ConfirmDialog open title={stringFormat(text('InstallAsk'), asked.addOn.Name)} confirmText={text('Install')} onCancel={close}
-          onConfirm={async () => { await run('Install', asked.addOn, 'InstalledNow', approval(asked.access)); close(); }}>
+          onConfirm={async () => {
+            /* The server compares what was seen with what the package holds, also when it asks for nothing. */
+            await run('Install', asked.addOn, 'InstalledNow', { ...approval(asked.access), Approval: asked.access.Approval });
+            close();
+          }}>
           <div className="host-fields">
             <Agreement access={asked.access} isFirst isAgreed={isAgreed} onChange={setAgreed} />
             <p>{text('InstallHelp')}</p>

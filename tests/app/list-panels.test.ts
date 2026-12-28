@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
-import { LANGUAGES, open, sql, type Person } from './app.ts';
+import { LANGUAGES, open, settled, sql, type Person } from './app.ts';
 import { check } from './check.ts';
 
 /* Columns, cards, export, chosen rows and the menu of a row in the real lists. The look of a list is kept with the account, so these people belong to this file. */
@@ -24,12 +24,83 @@ afterAll(async () => { await browser?.close(); });
 const headers = (page: Page) => page.locator('.slick-header-column:visible .slick-column-name').evaluateAll(all => all.map(one => one.textContent.trim()).filter(Boolean));
 /* The rows are there before anybody sees them: the page shows the table together with the tools above it (host.css). Until then a header or a name reads as empty. */
 const ready = (page: Page) => page.locator('.slick-row').first().waitFor();
+/* The menu of a row and the keys that choose rows come with a part that is loaded beside the list, and a slow browser shows the rows before it. The part brings the bar of the chosen rows, hidden until one is chosen. */
+const readyToChoose = async (page: Page) => { await ready(page); await page.locator('.lz-chosen').waitFor({ state: 'attached' }); };
 const errorsOf = (page: Page) => { const errors: string[] = []; page.on('pageerror', error => errors.push(error.message)); return errors; };
 const lines = (file: string) => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/);
 
 describe.each(LANGUAGES)('%s', lang => {
   const w = W[lang];
   const person = `panels-${lang}` as Person;
+
+  test('orders: the number below a column is chosen by the person, comes from the server and is there on the next visit', async () => {
+    const page = await open(browser, person, '/orders');
+    const errors = errorsOf(page);
+    await ready(page);
+    const choice = page.getByRole('combobox', { name: lang === 'ar' ? 'الرقم أسفل عمود الإجمالي' : 'Number below Total' });
+    await choice.waitFor();
+    /* With the table each part of it comes into sight by itself, a moment apart in Safari. A number that is there and not in sight yet reads as empty. */
+    const number = async (key: string) => {
+      await choice.selectOption(key);
+      const shown = page.locator('.slick-footerrow-column').filter({ has: choice }).locator('strong');
+      await shown.waitFor();
+      return Number((await shown.innerText()).replaceAll(/[^\d.]/g, '').replace(/\.$/, ''));
+    };
+    /* Other files sell while this one runs, and the page may ask for the numbers more than once: what is shown has to be the last answer of the server.
+       The page is left first, so no answer to the page before is counted. */
+    await page.goto('about:blank');
+    const answers: Record<string, number>[] = [];
+    page.on('response', response => { if (response.url().endsWith('/Sales/Order/Sum')) void response.json().then((sum: Record<string, number>) => answers.push(sum), () => {}); });
+    await page.goto('/orders');
+    await choice.waitFor();
+    await expect.poll(() => answers.length).toBeGreaterThan(0);
+    /* The largest distance between the numbers shown and the last ones of the server. Less than half a hundredth is the same number. */
+    const apart = async (keys: string[], wanted: (sum: Record<string, number>) => number[]) => {
+      const shown: number[] = [];
+      for (const key of keys) shown.push(await number(key));
+      return Math.max(...wanted(answers.at(-1)!).map((value, at) => Math.abs(value - shown[at]!)));
+    };
+    const same = (keys: string[], wanted: (sum: Record<string, number>) => number[]) => expect.poll(() => apart(keys, wanted), { timeout: 10_000 }).toBeLessThan(0.005);
+    await same(['sum', 'min', 'max'], sum => [sum['Total']!, sum['Smallest']!, sum['Largest']!]);
+    await same(['perItem'], sum => [sum['Total']! / sum['Lines']!]);
+    const kept = page.waitForResponse('**/Settings/SavedView/SetLayout');
+    await same(['average'], sum => [sum['Average']!]);
+    expect((await kept).status()).toBe(200);
+    await page.reload();
+    await choice.waitFor();
+    expect(await choice.inputValue()).toBe('average');
+    await check(page, errors);
+  });
+
+  test('products: a star and a flag are put on in the panel, stand in the row, and filter the list', async () => {
+    const page = await open(browser, person, '/products');
+    const errors = errorsOf(page);
+    await ready(page);
+    const [favorite, flag] = lang === 'ar' ? ['مفضل', 'علامة متابعة'] : ['Favorite', 'Flag'];
+    const row = page.locator('.slick-row').nth(1);
+    const name = await row.locator('.host-open').innerText();
+    await row.locator('.host-open').click();
+    const panel = page.getByRole('dialog', { name });
+    await panel.getByRole('button', { name: favorite, exact: true }).click();
+    await panel.locator('.lz-mark-toggle-favorite[aria-pressed="true"]').waitFor();
+    await row.locator('.lz-mark-favorite').waitFor();
+    /* A mark that the server did not keep goes back. */
+    await page.route('**/Marks/RecordMark/Set', route => route.abort());
+    await panel.getByRole('button', { name: flag, exact: true }).click();
+    await panel.locator('.lz-mark-toggle-flag[aria-pressed="false"]').waitFor();
+    await page.getByRole('tooltip', { name: lang === 'ar' ? 'لم يُحفظ التغيير. حاول مرة أخرى.' : 'The change was not saved. Try again.' }).waitFor();
+    await page.unroute('**/Marks/RecordMark/Set');
+    expect(await row.locator('.lz-mark-flagged').count()).toBe(0);
+    await check(page, errors.filter(text => !text.includes('fetch')));
+
+    await page.goto('/products?marks=favorite');
+    await ready(page);
+    expect(await page.locator('.host-open').allInnerTexts()).toEqual([name]);
+    await page.locator('.host-open').click();
+    await panel.getByRole('button', { name: favorite, exact: true }).click();
+    await page.locator('.slick-row').waitFor({ state: 'detached' });
+    await page.close();
+  });
 
   test('products: the columns and the cards of a person are there again on the next visit', async () => {
     const page = await open(browser, person, '/products');
@@ -43,7 +114,8 @@ describe.each(LANGUAGES)('%s', lang => {
     expect((await kept).status()).toBe(200);
     await page.reload();
     await ready(page);
-    expect(await headers(page)).toEqual(before.filter(name => name !== w.code));
+    /* The kept columns arrive after the list was drawn, and for a moment its head is empty. */
+    await expect.poll(() => headers(page), { timeout: 10_000 }).toEqual(before.filter(name => name !== w.code));
 
     const cardsKept = page.waitForResponse('**/Settings/SavedView/SetLayout');
     await page.getByRole('radio', { name: w.cards }).check({ force: true });
@@ -103,7 +175,7 @@ describe.each(LANGUAGES)('%s', lang => {
 
   test('products: Shift with the arrows takes rows along', async () => {
     const page = await open(browser, person, '/products');
-    await ready(page);
+    await readyToChoose(page);
     await page.locator('.slick-row .slick-cell[tabindex="0"]').focus();
     await page.keyboard.press('Shift+ArrowDown');
     await page.keyboard.press('Shift+ArrowDown');
@@ -115,7 +187,7 @@ describe.each(LANGUAGES)('%s', lang => {
 
   test('products: a right press offers what can be done with the row', async () => {
     const page = await open(browser, person, '/products');
-    await ready(page);
+    await readyToChoose(page);
     const row = page.locator('.slick-row').nth(1);
     const name = await row.locator('.host-open').innerText();
     await row.locator('.slick-cell').nth(3).click({ button: 'right' });
@@ -134,11 +206,19 @@ describe.each(LANGUAGES)('%s', lang => {
     const page = await open(browser, person, '/orders', { viewport: { width: 1440, height: 900 } });
     const errors = errorsOf(page);
     await ready(page);
+    /* The list opens without the style of a table, which it needs only here. */
+    const styles = page.locator('head > link[href*="lozema-simple-table.css"]');
+    expect(await styles.count()).toBe(0);
+    /* The list draws its rows again when its other parts arrive, and a key pressed at that moment goes to a button that is gone. */
+    await settled(page);
     const toggle = page.getByRole('button', { name: new RegExp(`^${w.products}`) }).first();
     await toggle.press('Enter');
     const table = page.getByRole('group', { name: new RegExp(`^${w.products}`) }).getByRole('table');
     await table.waitFor();
     expect(await table.getByRole('row').count()).toBeGreaterThan(1);
+    expect(await styles.count()).toBe(1);
+    /* Without the style of the package a cell has the padding of the browser, 1 pixel. */
+    expect(await table.getByRole('cell').first().evaluate(cell => Number.parseFloat(getComputedStyle(cell).paddingInlineStart))).toBeGreaterThan(4);
     expect(await toggle.getAttribute('aria-expanded')).toBe('true');
     await check(page, errors);
     await page.setViewportSize({ width: 1440, height: 900 });

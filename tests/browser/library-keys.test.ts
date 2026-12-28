@@ -102,9 +102,9 @@ describe.concurrent.each(['ar', 'en'])('%s', lang => {
           /* An English text keeps its Latin digits. */
           if (content !== 'usual' || lang !== 'ar' || byServer.has(name)) continue;
           const own = ownDigits(lang, name);
-          /* Codes and names that run from left to right stay as they are, and so does the code of a country. */
+          /* Codes and names that run from left to right stay as they are, and so does the code of a country. The inside of a file is shown as it was saved. */
           const shown = await page.evaluate(() => {
-            for (const code of document.querySelectorAll('.site-stage :is(.lz-ltr, code, .lz-phone)')) code.remove();
+            for (const code of document.querySelectorAll('.site-stage :is(.lz-ltr, code, .lz-phone, .lz-doc-place)')) code.remove();
             return document.querySelector<HTMLElement>('.site-stage')!.innerText.match(/[0-9]+/g) ?? [];
           });
           problems.push(...shown.filter(one => !own.has(one)).map(one => `${name}: ${one} is written in Latin digits`));
@@ -120,15 +120,25 @@ describe.concurrent.each(['ar', 'en'])('%s', lang => {
       for (const name of names.filter((_, index) => index % GROUPS.length === group)) {
         await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}`);
         await drawn(page);
-        const cut = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.site-stage *')].filter(one => {
+        const cut = () => page.evaluate(() => {
+          /* What has no room in a toolbar is hidden on a second line and stands in its menu. */
+          const movedToMenu = (one: HTMLElement) => one.matches('.lz-toolbar-one-line > .lz-toolbar-items') && one.querySelector('[data-over]') !== null && one.parentElement!.querySelector(':scope > [aria-haspopup=menu]') !== null && [...one.children].every(child => child.matches('[data-over]') || child.getBoundingClientRect().bottom <= one.getBoundingClientRect().bottom + 1);
+          return [...document.querySelectorAll<HTMLElement>('.site-stage *')].filter(one => {
           const { overflowX, overflowY, textOverflow, clipPath } = getComputedStyle(one);
-          return one.checkVisibility() && one.innerText?.trim() && clipPath === 'none' && textOverflow !== 'ellipsis' && ((overflowY === 'hidden' && one.scrollHeight > one.clientHeight + 1) || (overflowX === 'hidden' && one.scrollWidth > one.clientWidth + 1));
-        }).map(one => `${one.tagName.toLowerCase()}.${one.className}`));
+          return one.checkVisibility() && one.innerText?.trim() && clipPath === 'none' && textOverflow !== 'ellipsis' && !movedToMenu(one) && ((overflowY === 'hidden' && one.scrollHeight > one.clientHeight + 1) || (overflowX === 'hidden' && one.scrollWidth > one.clientWidth + 1));
+        }).map(one => `${one.tagName.toLowerCase()}.${one.className}`);
+        });
         const before = await cut();
         /* The values of WCAG 1.4.12. */
         await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important } p { margin-block-end: 2em !important }' });
         await rest(page);
-        for (const one of new Set(await cut())) if (!before.includes(one)) problems.push(`${name}: cut off: ${one}`);
+        /* A part that measures itself answers a moment later, in Safari's engine more than one frame. What stays cut off is a fault. */
+        let after = (await cut()).filter(one => !before.includes(one));
+        for (let tries = 0; after.length && tries < 20; tries++) {
+          await page.waitForTimeout(100);
+          after = (await cut()).filter(one => !before.includes(one));
+        }
+        for (const one of new Set(after)) problems.push(`${name}: cut off: ${one}`);
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) problems.push(`${name}: sideways`);
       }
       await page.close();

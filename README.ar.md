@@ -45,7 +45,7 @@ npm install ./packages/lozema-core-0.1.0.tgz ./packages/lozema-react-0.1.0.tgz r
 
 <div dir="rtl">
 
-اكتب `<html lang="ar" dir="rtl" data-lz-theme="haly">`، أو `lang="en" dir="ltr"` للإنجليزية. ثم:
+اكتب `<html lang="ar" dir="rtl" data-lz-theme="azure-accessible">`، أو `lang="en" dir="ltr"` للإنجليزية. ثم:
 
 </div>
 
@@ -77,13 +77,13 @@ export const App = () => (
 
 | للتطبيقات | للوزيما نفسها |
 | --- | --- |
-| [البدء](docs/guides/ar/getting-started.md) | [البنية](docs/guides/ar/architecture.md) |
+| [البدء](docs/guides/ar/getting-started.md)، [تثبيت التطبيق باستخدام Docker](docs/guides/ar/docker.md) | [البنية](docs/guides/ar/architecture.md) |
 | [مكونات React](docs/guides/ar/react.md) | [العمل على لوزيما](docs/guides/ar/developer.md) |
 | [نظام التصميم](docs/guides/ar/design-system.md) | [المساهمة بمكوّن](docs/guides/ar/contributing-components.md) |
 | [المظاهر](docs/guides/ar/themes.md) | [الاختبار](docs/guides/ar/testing.md) |
 | [العربية والكتابة من اليمين](docs/guides/ar/arabic-rtl.md) | [الإصدارات والانتقال](docs/guides/ar/versioning-migration.md) |
 | [إتاحة الوصول](docs/guides/ar/accessibility.md) | [الرخص](docs/guides/ar/licenses.md) |
-| [لغة C# وASP.NET Core](docs/guides/ar/csharp.md)، [إطار الإدارة المجاني](docs/guides/ar/serenity.md) | [حالة العمل](docs/IMPLEMENTATION-STATUS.md) |
+| [لغة C# وASP.NET Core](docs/guides/ar/csharp.md)، [تعريف الحقل مرة واحدة](docs/guides/ar/metadata.md)، [كتابة وحدة](docs/guides/ar/modules.md)، [إطار الإدارة المجاني](docs/guides/ar/serenity.md) | [حالة العمل](docs/IMPLEMENTATION-STATUS.md) |
 
 يصنع `pnpm build --web` موقع مكتبة المكونات، وفيه مثال حي لكل مكوّن، في `docs/library/dist/site`.
 

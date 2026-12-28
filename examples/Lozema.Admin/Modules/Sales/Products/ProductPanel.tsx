@@ -5,13 +5,14 @@ import type { RetrieveResponse } from '@serenity-is/corelib';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ask, momentText, reader, say } from '../../Shared/page.tsx';
 import { categoryOf, StockText } from './ProductsGrid.tsx';
+import ProductMarks from './ProductMarks.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
 import { CURRENCY, nameIn, type PageData, type Product } from './products.ts';
 
 const number = (value: number) => <span className="lz-num">{formatNumber(value, reader)}</span>;
 
 /** One product beside the list. The page loads it when one is opened. */
-export default function ProductPanel({ page, id, onClose }: { page: PageData; id: number; onClose: () => void }) {
+export default function ProductPanel({ page, id, onMarked, onClose }: { page: PageData; id: number; onMarked: () => void; onClose: () => void }) {
   const [product, setProduct] = useState<Product | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   useEffect(() => {
@@ -40,6 +41,7 @@ export default function ProductPanel({ page, id, onClose }: { page: PageData; id
     <SidePanel open title={product ? nameIn(reader.language, product) : say('Site.Products.Product')} onClose={onClose}
       footer={page.MayEdit ? <a className="lz-btn lz-btn-main" href={`products/${id}`}>{say('Site.Products.Edit')}</a> : undefined}>
       {problem ? <Callout tone="danger" title={problem} announce /> : null}
+      {product ? <ProductMarks product={product} onChange={change => { setProduct(now => now && change(now)); onMarked(); }} /> : null}
       <dl className="host-facts">{facts.filter(([, value]) => value !== null).map(([field, value]) => <div key={field}><dt>{say(`Db.Sales.Product.${field}`)}</dt><dd>{value}</dd></div>)}</dl>
     </SidePanel>
   );

@@ -78,14 +78,21 @@ export function editCells(list: List, { columns, isLocked, onSave }: EditOptions
   Object.assign(tip, { className: 'lz-pop lz-cell-problem', popover: 'manual', id: `lz-cell-problem-${Math.random().toString(36).slice(2)}` });
   tip.setAttribute('role', 'alert');
   list.domNode.append(tip);
-  const hideTip = () => {
-    if (tip.matches(':popover-open')) tip.hidePopover();
+  /* The grid tells of scrolling each time it measures itself as well, for example when its head gets its height. So what is wrong stays told, beside its cell,
+     and goes only with its reason or while the cell is out of sight. */
+  const followCell = () => {
+    const cell = grid.getActiveCellNode()!;
+    /* A cell whose row is gone has no list around it. */
+    const [one, around] = [cell, cell?.closest('.slick-viewport')].map(part => part?.getBoundingClientRect());
+    const isShown = Boolean(tip.textContent && one && around && one.bottom > around.top && one.top < around.bottom && one.right > around.left && one.left < around.right);
+    if (tip.matches(':popover-open') !== isShown) tip.togglePopover(isShown);
+    if (isShown) place(tip, cell);
   };
-  const showTip = (cell: HTMLElement, text: string) => {
+  const showTip = (text: string) => {
     tip.textContent = text;
-    if (!tip.matches(':popover-open')) tip.showPopover();
-    place(tip, cell);
+    followCell();
   };
+  const hideTip = () => showTip('');
 
   const mark = () => {
     const styles: Record<number, Record<string, string>> = {};
@@ -173,10 +180,10 @@ export function editCells(list: List, { columns, isLocked, onSave }: EditOptions
   });
   grid.onValidationError.subscribe((_, { cellNode, validationResults }) => {
     cellNode.querySelector('.lz-cell-input')?.setAttribute('aria-describedby', tip.id);
-    showTip(cellNode, validationResults.msg ?? '');
+    showTip(validationResults.msg ?? '');
   });
   container.addEventListener('input', hideTip);
-  grid.onScroll.subscribe(hideTip);
+  grid.onScroll.subscribe(followCell);
   grid.onActiveCellChanged.subscribe(() => {
     hideTip();
     /* The reason why the server refused a value is read where the value stands. */
@@ -186,7 +193,7 @@ export function editCells(list: List, { columns, isLocked, onSave }: EditOptions
     const item = active ? view.getItem(active.row) : undefined;
     const field = active ? grid.getColumns()[active.cell]?.field : undefined;
     const problem = item && problems.find(one => one.id === idOf(item) && one.field === field);
-    if (problem) showTip(node, problem.message);
+    if (problem) showTip(problem.message);
   });
   container.addEventListener('focusout', event => {
     if (!container.contains(event.relatedTarget as Node | null)) hideTip();
