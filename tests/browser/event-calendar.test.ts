@@ -1,6 +1,6 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { launch } from '../lib/browser.mjs';
+import { engine, launch } from '../lib/browser.mjs';
 import { openExample } from '../lib/example.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -22,7 +22,8 @@ const words = {
   en: { month: 'Month', week: 'Week', day: 'Day', agenda: 'List', today: 'Today', earlier: 'Earlier', later: 'Later', title: 'December 2026', january: 'January 2027', order: 'Deliver order 1042', drive: 'Drive to Alexandria', count: 'Count the stock', more: '2 more', record: 'Open the record', none: 'No events', detail: 'Cairo warehouse', four: '4 events', first: 'Saturday', next: 'ArrowRight', from: 'From 24 December 2026', to: 'To 25 December 2026' },
 } as const;
 
-describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
+/* Playwright's Firefox drops a press when several of its windows are pressed at the same moment. */
+(engine === 'firefox' ? describe : describe.concurrent).each(['ar', 'en'] as const)('%s', lang => {
   const w = words[lang];
   const open = (name = 'event-calendar', options = {}) => openExample(browser, server, name, lang, { viewport: { width: 1200, height: 800 }, ...options });
   const period = (page: Page, wanted: string) => page.waitForFunction(value => document.querySelector<HTMLElement>('[data-period]')!.dataset['period'] === value, wanted);
@@ -174,11 +175,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   });
 
   /* What moves the events loads after the page is there. */
-  const openMoving = async (name = 'event-edit') => {
-    const page = await open(name);
-    await page.waitForLoadState('networkidle');
-    return page;
-  };
+  const openMoving = () => open('event-edit', { isQuiet: true });
   const said = (page: Page, wanted: string) => page.waitForFunction(value => document.querySelector<HTMLElement>('[data-said]')!.dataset['said'] === value, wanted).catch(async (error: Error) => { throw new Error(`said ${await page.locator('[data-said]').getAttribute('data-said')} instead of ${wanted}`, { cause: error }); });
   const middle = async (page: Page, selector: string) => { const { x, y, width, height } = (await page.locator(selector).first().boundingBox())!; return { x: x + width / 2, y: y + height / 2 }; };
   const drag = async (page: Page, from: { x: number; y: number }, to: { x: number; y: number }) => {
