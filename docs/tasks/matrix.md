@@ -6,7 +6,7 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 69 | 73 |
+| Designed | 70 | 73 |
 | Frontend implemented | 52 | 56 |
 | Backend implemented | 60 | 63 |
 | Database integrated | 49 | 51 |
@@ -87,7 +87,7 @@
 | TM-19.1 Invented data in four sizes | ✓ | – | ✓ | – | ✓ | · | · | · | – |  |
 | TM-19.2 Measure and repair | ✓ | ✓ | · | · | · | · | · | · | yes |  |
 | TM-19.3 Accessibility, themes and sizes | ✓ | · | – | – | · | · | · | · | · |  |
-| TM-20.1 Twenty-five scenarios | · | · | – | – | · | · | · | · | · |  |
+| TM-20.1 Twenty-five scenarios | ✓ | · | – | – | · | · | · | · | · |  |
 | TM-20.2 Demonstration project | · | – | · | · | · | · | · | · | – |  |
 | TM-20.3 Documents for people and administrators | · | – | – | – | – | · | – | – | – |  |
 | TM-20.4 Staging and final package | · | – | – | – | · | · | · | · | – |  |

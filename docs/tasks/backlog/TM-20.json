@@ -44,7 +44,7 @@
         "tests/app/tasks-story.test.ts"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
         "backend": "none",
         "database": "none",
@@ -54,8 +54,8 @@
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": ["`tasks-story.test.ts`: all 25 as one story, in Chromium, on PostgreSQL, 2026-12-28"],
+      "limitations": ["Not in Firefox and WebKit yet"]
     },
     {
       "id": "TM-20.2",

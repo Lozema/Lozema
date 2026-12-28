@@ -1173,8 +1173,8 @@ The scenarios of the order from end to end, against the real server and PostgreS
 - **Source:** `tests/app/tasks-story.test.ts`
 - **Tests:** `tests/app/tasks-story.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `tasks-story.test.ts`: all 25 as one story, in Chromium, on PostgreSQL, 2026-12-28
+- **Limits:** Not in Firefox and WebKit yet
 
 ### TM-20.2 Demonstration project
 
