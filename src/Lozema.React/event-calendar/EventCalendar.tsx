@@ -144,7 +144,7 @@ function Month({ id, date, today, parts, onDay, onDate }: ViewProps & { onDate: 
   return (
     <table ref={table} className="lz-month" aria-labelledby={id}>
       <thead>
-        <tr>{names.map(day => <th key={day} scope="col" abbr={say(day, { weekday: 'long' })}><span className="lz-from-tablet">{say(day, { weekday: 'long' })}</span><span className="lz-to-tablet" aria-hidden="true">{say(day, { weekday: reader.language === 'ar' ? 'narrow' : 'short' })}</span></th>)}</tr>
+        <tr>{names.map(day => <th key={day} scope="col" abbr={say(day, { weekday: 'long' })}><span className="lz-from-tablet">{say(day, { weekday: 'long' })}</span><span className="lz-to-tablet">{say(day, { weekday: reader.language === 'ar' ? 'narrow' : 'short' })}</span></th>)}</tr>
       </thead>
       <tbody>
         {weeks.map(days => (

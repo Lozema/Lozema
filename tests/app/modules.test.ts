@@ -168,15 +168,7 @@ test('a package is refused, installed, used in both languages, and removed', asy
   await page.getByRole('button', { name: 'حفظ' }).click();
   await page.getByRole('heading', { name: '<img src=x onerror=alert(1)>' }).waitFor();
 
-  await useList(page, page, 'mod_example_announcements', 'ar', '<img src=x onerror=alert(1)>');
-  await check(page, errors);
-  await page.setViewportSize({ width: 1280, height: 760 });
-  /* The components come from the application, and once: one React for all files of the module. */
-  const scripts = await page.evaluate(() => performance.getEntriesByType('resource').map(({ name }) => new URL(name).pathname).filter(name => /react-[A-Z0-9]{8}\.js$/.test(name)));
-  expect(new Set(scripts).size).toBe(scripts.length);
-  expect(scripts.some(name => name.startsWith('/host/kit/'))).toBe(true);
   /* A task that belongs to it: made below its page, and from the task back to it. The module knows nothing about tasks. */
-  await page.waitForLoadState();
   await page.getByRole('link', { name: '<img src=x onerror=alert(1)>' }).click();
   const tasks = page.getByRole('region', { name: 'المهام', exact: true });
   await tasks.getByText('لا مهام مفتوحة هنا.').waitFor();
@@ -190,6 +182,15 @@ test('a package is refused, installed, used in both languages, and removed', asy
   await page.goto(`/tasks/${made}#records`);
   await page.getByRole('link', { name: '<img src=x onerror=alert(1)>' }).click();
   await tasks.getByRole('link', { name: 'ترجمة الإعلان' }).waitFor();
+  await page.goto('/m/example.announcements');
+
+  await useList(page, page, 'mod_example_announcements', 'ar', '<img src=x onerror=alert(1)>');
+  await check(page, errors);
+  await page.setViewportSize({ width: 1280, height: 760 });
+  /* The components come from the application, and once: one React for all files of the module. */
+  const scripts = await page.evaluate(() => performance.getEntriesByType('resource').map(({ name }) => new URL(name).pathname).filter(name => /react-[A-Z0-9]{8}\.js$/.test(name)));
+  expect(new Set(scripts).size).toBe(scripts.length);
+  expect(scripts.some(name => name.startsWith('/host/kit/'))).toBe(true);
 
   /* A newer version: what changed, the update, the refusal to lose anything, and the way back. */
   await page.waitForLoadState();

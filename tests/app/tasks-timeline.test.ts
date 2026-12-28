@@ -59,7 +59,8 @@ test('a task moves with the mouse only after the list of what follows was confir
   expect([stored(first), stored(second)]).toEqual([[day(0), day(1)], [day(2), day(4)]]);
   /* The check looks at a phone last, which has no bars. */
   await check(page, errors);
-  await page.setViewportSize({ width: 1280, height: 760 });
+  /* Wide enough that the bar does not come near the edge, where the time scrolls along with the hand. */
+  await page.setViewportSize({ width: 1600, height: 760 });
   await dialog.getByRole('button', { name: 'إلغاء' }).click();
   await dialog.waitFor({ state: 'detached' });
   /* The bar goes back to its place, beside the one that waits for it. */
