@@ -46,13 +46,7 @@ class CategoriesGrid extends ListGrid<Category, null, { filters: null }> {
       { field: NAME, name: text('Category'), width: 420, minWidth: 220, format: ({ item }) => {
         if (!item) return '';
         if (!page.MayEdit) return drawn(<bdi>{nameOf(item)}</bdi>);
-        const open = document.createElement('button');
-        open.type = 'button';
-        open.className = 'host-open';
-        open.setAttribute('aria-haspopup', 'dialog');
-        open.textContent = nameOf(item);
-        open.addEventListener('click', () => heard.open?.(item));
-        return open;
+        return Object.assign(document.createElement('button'), { type: 'button', className: 'host-open', ariaHasPopup: 'dialog', textContent: nameOf(item), onclick: () => heard.open?.(item) });
       } },
       { field: 'Products', name: name('Products'), width: 140, minWidth: 100, format: ({ item }) => {
         if (!item) return '';

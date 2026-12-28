@@ -46,6 +46,7 @@ public static class MainMenu
         new(TaskTexts.Section, TaskBoardTexts.Title, "cards", TaskViewPages.Board, TaskPermissions.View, "لوحة كانبان أعمدة بطاقات kanban board cards columns"),
         new(TaskTexts.Section, TaskListTexts.Archive, "box", TaskViewPages.Archive, TaskPermissions.View, "مهام مؤرشفة قديمة استعادة حذف archived old restore delete"),
         new(TaskTexts.Section, TimeTexts.Title, "clock", TaskPages.Time, TaskPermissions.View, "ساعات العمل مؤقت كشف أسبوعي اعتماد hours timer timesheet approval"),
+        new(TaskTexts.Section, WorkloadTexts.Title, "users", TaskPages.Workload, TimePermissions.Workload, "توزيع العمل طاقة الفريق ضغط ساعات متاحة capacity planning team load"),
         new(TaskTexts.Section, CalendarPageTexts.Title, "calendar", CalendarPages.Address, TaskPermissions.View, "مواعيد أسبوع شهر جدول calendar schedule week month agenda dates"),
         new(TaskTexts.Section, TimelinePageTexts.Title, "columns", TimelinePages.Address, TaskPermissions.View, "جانت مخطط مشروع اعتماديات مسار حرج gantt timeline project plan dependencies critical path"),
         // When another kind of record can be approved, its right joins here.
@@ -56,7 +57,6 @@ public static class MainMenu
         new(TaskTexts.Section, TemplatePageTexts.Title, "copy", TemplatePages.Address, TaskPermissions.View, "قالب نموذج تكرار checklist repeat copy model"),
         new(TaskTexts.Section, ReportPageTexts.Title, "chart", ReportPages.Address, TaskReportPermissions.View, "تقرير إنجاز تأخير توزيع العمل المتبقي زمن completion overdue workload burndown burnup cycle lead time"),
         new(TaskTexts.Section, TaskSettingPageTexts.Title, "gear", TaskSettingPages.Address, TaskPermissions.Settings, "سير العمل حالات تصنيفات حقول خطوات workflow statuses categories custom fields steps"),
-        new(TaskTexts.Section, WorkloadTexts.Title, "users", TaskPages.Workload, TimePermissions.Workload, "توزيع العمل طاقة الفريق ضغط ساعات متاحة capacity planning team load"),
         new(ShellTexts.Sales, ProductTexts.Title, "box", "~/products", ProductPermissions.View, "أصناف سلع مخزون بضاعة items goods stock catalog inventory"),
         new(ShellTexts.Sales, CategoryTexts.Title, "list", "~/categories", ProductPermissions.View, "تصنيفات أقسام مجموعات شجرة categories groups tree hierarchy"),
         new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View, "مبيعات عملاء فواتير شحن sales customers purchases shipping"),

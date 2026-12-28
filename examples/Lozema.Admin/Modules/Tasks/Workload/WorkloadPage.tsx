@@ -104,7 +104,7 @@ function Workload() {
       {answer.HasMore ? <Callout tone="info" title={text('More', number(MOST))} /> : null}
       {people.length ? (
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a table wider than its place must scroll with the keyboard
-        <section className="host-scroll load" aria-label={say('Site.TaskWorkload.Title')} tabIndex={0}>
+        <section className="host-card host-scroll load" aria-label={say('Site.TaskWorkload.Title')} tabIndex={0}>
           <table className="host-changes">
             <thead>
               <tr><th scope="col">{text('Person')}</th>{columns.map(column => <th key={column.First} scope="col" aria-current={column.First <= answer.Today && column.Last >= answer.Today ? 'date' : undefined}>{byDay ? <>{nameOf(column)}<br />{short(column.First)}</> : <bdi className="lz-num" dir="ltr">{formatDate(column.First, reader).slice(0, 5)}<br />{formatDate(column.Last, reader).slice(0, 5)}</bdi>}</th>)}</tr>

@@ -116,10 +116,10 @@
 .time-person:focus-visible { outline-offset: -2px; }
 .time-asked { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--lozema-space-4); align-items: start; }
 .load :is(td, thead th:not(:first-child)) { text-align: end; white-space: nowrap; vertical-align: top; }
-.load tbody th { min-inline-size: 11rem; font-weight: normal; overflow-wrap: anywhere; vertical-align: top; }
+.load tbody th { min-inline-size: 11rem; font-weight: var(--lozema-body-weight); overflow-wrap: anywhere; vertical-align: top; }
 .load th[aria-current] { color: var(--lozema-text-primary); font-weight: var(--lozema-body-strong-weight); }
-.load-capacity :is(th, td) { color: var(--lozema-text-secondary); font-weight: normal; }
-.load-person { min-block-size: var(--lozema-control-height); padding: 0; border: 0; background: none; color: var(--lozema-text-link); font: inherit; font-weight: var(--lozema-body-strong-weight); text-align: start; text-decoration: underline; cursor: pointer; }
+.load-capacity :is(th, td) { color: var(--lozema-text-secondary); font-weight: var(--lozema-body-weight); }
+.load-person { min-block-size: var(--lozema-control-height); padding: 0; border: 0; background: none; color: var(--lozema-text-link); font: inherit; font-weight: var(--lozema-body-strong-weight); text-align: start; cursor: pointer; }
 .load-hours { display: grid; justify-items: end; }
 [data-over] > .load-hours { color: var(--lozema-danger-text); font-weight: var(--lozema-body-strong-weight); }
 .load-bar { display: block; block-size: 0.25rem; min-inline-size: 3.5rem; margin-block-start: var(--lozema-space-1); border-radius: var(--lozema-radius-sm); background: var(--lozema-track); overflow: hidden; }
