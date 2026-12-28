@@ -141,6 +141,7 @@ public static class AdminHost
         services.AddSingleton<DatabaseMigrator>();
         services.AddSingleton<FirstAdministrator>();
         services.AddSingleton<DemoData>();
+        services.AddSingleton<DemoTasks>();
         services.AddSingleton<IPermissionService, PermissionService>();
         services.AddSingleton<PermissionKeyLister>();
         services.AddSingleton<ModulePermissionKeys>();

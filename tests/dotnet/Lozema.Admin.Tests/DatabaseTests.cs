@@ -126,6 +126,52 @@ public sealed class DatabaseTests(AdminServer server)
         Assert.Equal("DemoDataNotAllowed", Assert.Throws<ValidationError>(() => server.Services.GetRequiredService<DemoData>().Add(null)).ErrorCode);
 
     [Fact]
+    public async Task Demo_projects_are_told_from_real_ones_and_taken_away()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await using var factory = AdminServer.For(database.ConnectionString, migrate: true).WithWebHostBuilder(host =>
+            host.UseEnvironment("Staging").ConfigureAppConfiguration(settings => settings.AddInMemoryCollection([new("Database:AllowDemoData", "true")])));
+        factory.Services.GetRequiredService<FirstAdministrator>().Create("test-first", null);
+        var demo = factory.Services.GetRequiredService<DemoTasks>();
+        Assert.Equal("DemoPeopleNeeded", Assert.Throws<ValidationError>(() => demo.Add()).ErrorCode);
+        factory.Services.GetRequiredService<DemoData>().Add(null);
+        // A real project of another person that happens to have a code like these, with a task.
+        await database.ReadAsync<int>("""
+            WITH p AS (INSERT INTO "Projects" ("CompanyId", "Code", "Name", "OwnerId", "WorkflowId", "Status", "Visibility", "InsertDate", "InsertUserId")
+                SELECT w."CompanyId", 'REAL', 'Real', u."UserId", w."WorkflowId", 'active', 'private', now(), u."UserId" FROM "TaskWorkflows" w, "Users" u WHERE u."Username" = 'test-first' RETURNING *)
+            INSERT INTO "Tasks" ("CompanyId", "Title", "Kind", "ProjectId", "StatusId", "State", "Priority", "Visibility", "OwnerId", "InsertDate", "InsertUserId")
+            SELECT p."CompanyId", 'Real', 'task', p."ProjectId", s."StatusId", 'todo', 'none', 'project', p."OwnerId", now(), p."OwnerId" FROM p JOIN "TaskStatuses" s USING ("WorkflowId") WHERE s."IsDefault" RETURNING 1
+            """);
+        const string everything = """
+            SELECT concat_ws(' ', (SELECT count(*) FROM "Projects"), (SELECT count(*) FROM "Tasks"), (SELECT count(*) FROM "Teams"), (SELECT count(*) FROM "Approvals"), (SELECT count(*) FROM "TimeEntries"),
+                (SELECT count(*) FROM "TaskSeries"), (SELECT count(*) FROM "TaskComments"), (SELECT count(*) FROM "TaskDependencies"), (SELECT count(*) FROM "TaskChecklists"))
+            """;
+        var before = await database.ReadAsync<string>(everything);
+
+        // Roles of an older version: nothing about rights changes unless somebody says so.
+        await database.ReadAsync<int>("""WITH gone AS (DELETE FROM "RolePermissions" WHERE "PermissionKey" = 'Tasks:Comment' RETURNING 1) SELECT count(*)::int FROM gone""");
+        Assert.Equal("DemoRightsNeeded", Assert.Throws<ValidationError>(() => demo.Add()).ErrorCode);
+        Assert.Equal(0L, await database.ReadAsync<long>("""SELECT count(*) FROM "RolePermissions" WHERE "PermissionKey" = 'Tasks:Comment'"""));
+
+        Assert.Equal(2, demo.Add(withRights: true).Count);
+        Assert.Empty(demo.Add());
+
+        Assert.Equal("3 21 1 2 10 2 4 10 2", await database.ReadAsync<string>(everything));
+        Assert.Equal(7L, await database.ReadAsync<long>("""SELECT count(DISTINCT "State") FROM "Tasks" """));
+        // Nobody outside the invented people is told about anything.
+        Assert.Equal(0L, await database.ReadAsync<long>("""SELECT count(*) FROM "Notices" n JOIN "Users" u USING ("UserId") WHERE u."Username" NOT LIKE 'demo-%'"""));
+
+        Assert.Equal(20, demo.Remove());
+        Assert.Equal(before, await database.ReadAsync<string>(everything));
+        Assert.Equal(0, demo.Remove());
+
+        factory.Services.GetRequiredService<IHostEnvironment>().EnvironmentName = Environments.Production;
+        Assert.Equal("DemoDataInProduction", Assert.Throws<ValidationError>(() => demo.Add()).ErrorCode);
+        Assert.Equal("DemoDataInProduction", Assert.Throws<ValidationError>(() => demo.Remove()).ErrorCode);
+        Assert.Equal("DemoDataNotAllowed", Assert.Throws<ValidationError>(() => server.Services.GetRequiredService<DemoTasks>().Add()).ErrorCode);
+    }
+
+    [Fact]
     public async Task Times_are_the_right_moment_in_a_database_with_another_time_zone()
     {
         var seconds = await server.Database.ReadAsync<double>(

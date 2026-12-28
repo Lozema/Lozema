@@ -25,16 +25,16 @@ public sealed class DemoData(ISqlConnections connections, IPasswordHashService h
     ];
 
     /// <summary>As the roles of the approved preview: one for everything about products and orders, one for the daily work, one that only looks.</summary>
-    private static readonly string[][] Rights =
+    internal static readonly string[][] Rights =
     [
         [ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Price, ProductPermissions.Stock, ProductPermissions.Delete,
             OrderPermissions.View, OrderPermissions.All, OrderPermissions.Edit, OrderPermissions.ChangeStatus, OrderPermissions.Cancel, OrderPermissions.Returns, OrderPermissions.ApproveReturns,
             OrderPermissions.Payments, OrderPermissions.ApproveRefunds, OrderPermissions.CompleteRefunds,
             InventoryPermissions.View, InventoryPermissions.Warehouses, SettingsPermissions.ShareViews,
             TaskPermissions.Create, TaskPermissions.EditOwn, TaskPermissions.EditTeam, TaskPermissions.EditProject, TaskPermissions.Assign, TaskPermissions.Archive, TaskPermissions.Restore, TaskPermissions.Delete,
-            TaskPermissions.Export, TaskPermissions.Projects, TaskPermissions.Teams, TimePermissions.Review, TimePermissions.Correct, TimePermissions.Workload],
+            TaskPermissions.Export, TaskPermissions.Projects, TaskPermissions.Teams, TimePermissions.Review, TimePermissions.Correct, TimePermissions.Workload, TaskCommentPermissions.Write, TaskApprovalPermissions.Approve],
         [ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Stock, OrderPermissions.View, OrderPermissions.All, OrderPermissions.Edit, OrderPermissions.ChangeStatus, OrderPermissions.Returns, InventoryPermissions.View,
-            TaskPermissions.Create, TaskPermissions.EditOwn, TaskPermissions.EditTeam, TaskPermissions.EditProject, TaskPermissions.Assign, TaskPermissions.Archive, TaskPermissions.Restore],
+            TaskPermissions.Create, TaskPermissions.EditOwn, TaskPermissions.EditTeam, TaskPermissions.EditProject, TaskPermissions.Assign, TaskPermissions.Archive, TaskPermissions.Restore, TaskCommentPermissions.Write],
         [ProductPermissions.View, OrderPermissions.View, OrderPermissions.All, TaskPermissions.View],
     ];
 

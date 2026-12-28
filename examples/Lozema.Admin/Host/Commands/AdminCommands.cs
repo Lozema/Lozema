@@ -44,6 +44,12 @@ public static class AdminCommands
                 return await TakeConfigurationAsync(app.Services, publisher, file);
             case ["demo-data"]:
                 return await AddDemoDataAsync(app);
+            case ["demo-tasks"]:
+                return await DemoTasksAsync(app, isRemoving: false);
+            case ["demo-tasks", "--with-rights"]:
+                return await DemoTasksAsync(app, isRemoving: false, withRights: true);
+            case ["demo-tasks", "--remove"]:
+                return await DemoTasksAsync(app, isRemoving: true);
             case ["fetch-update", var folder]:
                 return await FetchUpdateAsync(app.Services, folder);
             default:
@@ -58,6 +64,9 @@ public static class AdminCommands
                       stop-module <id>                        stop an add-on module at once, also when nobody can sign in
                       take-configuration <publisher> <file>   take the signed values that a publisher gives the features of its modules
                       demo-data                               add invented people, products and orders to a test database
+                      demo-tasks                              add two invented projects with tasks to a database with demo-data
+                      demo-tasks --with-rights                the same, and the invented roles get the rights of this version
+                      demo-tasks --remove                     take those two projects away again, with everything in them
                     """);
                 return 2;
         }
@@ -176,6 +185,23 @@ public static class AdminCommands
         app.Services.GetRequiredService<IAccountSessionManager>().EndAll(account.Id, AccountSessionEndReason.TwoFactorReset);
         await Console.Out.WriteLineAsync($"The second step of {account.Username} is off, and all sessions have ended.");
         return 0;
+    }
+
+    private static async Task<int> DemoTasksAsync(WebApplication app, bool isRemoving, bool withRights = false)
+    {
+        try
+        {
+            var demo = app.Services.GetRequiredService<DemoTasks>();
+            await Console.Out.WriteLineAsync(isRemoving ? $"Removed with their projects: {demo.Remove()} tasks."
+                : demo.Add(withRights) is { Count: > 0 } made ? $"Invented projects added: {string.Join(", ", made.Select(id => $"/tasks/projects/{id}"))}{(withRights ? ". A server that is running knows the new rights after a restart." : "")}"
+                : "The invented projects are here already, so nothing was added or changed.");
+            return 0;
+        }
+        catch (ValidationError error)
+        {
+            await Console.Error.WriteLineAsync(error.Message);
+            return 1;
+        }
     }
 
     private static async Task<int> AddDemoDataAsync(WebApplication app)

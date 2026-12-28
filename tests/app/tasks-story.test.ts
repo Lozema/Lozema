@@ -260,12 +260,13 @@ const linkTo = async (address: string, record: string) => {
   await at(lead, lights, 'records');
   await lead.locator(`.task-records a[href$="${record}"]`).waitFor();
 };
+/* Not the first ones, which other files open at the same time. */
 test('16. a task is linked to a product', async () => {
-  const product = sql<number>('SELECT min("ProductId") FROM "Products"');
+  const product = sql<number>('SELECT "ProductId" FROM "Products" ORDER BY 1 OFFSET 7 LIMIT 1');
   await linkTo(`/products/${product}`, `/products/${product}`);
 }, 60_000);
 test('17. the same task is linked to an order', async () => {
-  const order = sql<number>('SELECT min("OrderId") FROM "Orders"');
+  const order = sql<number>('SELECT "OrderId" FROM "Orders" ORDER BY 1 OFFSET 7 LIMIT 1');
   await linkTo(`/orders/${order}`, `/orders/${order}`);
   expect(sql(`SELECT json_agg("RecordType" ORDER BY "RecordType") FROM "TaskRecords" WHERE "TaskId" = ${lights}`)).toEqual(['Sales.Order', 'Sales.Product']);
 }, 60_000);

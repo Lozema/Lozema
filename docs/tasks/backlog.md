@@ -1180,15 +1180,15 @@ The scenarios of the order from end to end, against the real server and PostgreS
 
 Invented teams, projects, dependencies, comments, deadlines, approvals and recurring tasks, in both languages.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-20.1
 - **Done when:**
   - Only with the command for invented data; it can be told from real data and taken away
-- **Source:** `examples/Lozema.Admin/Host/Database/DemoData.cs`
+- **Source:** `examples/Lozema.Admin/Host/Database/DemoTasks.cs`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/DatabaseTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `DatabaseTests.cs`: added once, told from a real project, taken away without a trace beside it, refused in production, 2026-12-28
+- **Limits:** Not on staging: the command there needs the words of the owner; What it changed stays in the audit log
 
 ### TM-20.3 Documents for people and administrators
 
