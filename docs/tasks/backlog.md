@@ -1124,8 +1124,8 @@ Workstream 2.
 - **Source:** `tests/performance/tasks/`
 - **Tests:** `tests/performance/tasks/`
 - **Pull request:** none yet
-- **Evidence:** 2026-12-24: 10,000 to 1,000,000 tasks
-- **Limits:** Without comments and dependencies in the data
+- **Evidence:** 2026-12-24: 10,000 to 1,000,000 tasks; 2026-12-28: history, hours, comments, dependencies and approvals in the data, 100,000 and 1,000,000 tasks
+- **Limits:** none known
 
 ### TM-19.2 Measure and repair
 
@@ -1140,7 +1140,7 @@ P50, P95 and P99 against the budgets that were written down before.
 - **Tests:** `tests/performance/tasks/`
 - **Pull request:** none yet
 - **Evidence:** docs/tasks/performance.md
-- **Limits:** Timeline, dashboard and reports are not measured yet
+- **Limits:** At 1,000,000 tasks some lines miss the budget, named in performance.md; The calendar and the timeline in the browser are not measured against their budgets
 
 ### TM-19.3 Accessibility, themes and sizes
 

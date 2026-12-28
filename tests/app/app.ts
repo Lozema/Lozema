@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import type { Browser, BrowserContextOptions, Page } from 'playwright';
-import { expect, inject } from 'vitest';
+import { expect, inject, onTestFailed } from 'vitest';
 
 /** `app-ar` and `app-en` may do everything and read in their language. The invented manager, editor and viewer read Arabic. `session.test.ts` makes its own two, and `newPerson` the rest. */
 export type Person = `own-${string}` | 'app-ar' | 'app-en' | 'session-ar' | 'session-en' | 'demo-manager' | 'demo-editor' | 'demo-viewer';
@@ -12,6 +12,25 @@ const signedIn = new Map<Person, Promise<Awaited<ReturnType<Awaited<ReturnType<B
 /* The application stands behind a proxy that ends HTTPS, so it is told that the request came by HTTPS. Each test file is a visitor with an address
    of its own, because one address may try to sign in 20 times in a minute, and that limit stays on. It is the same in each run, because the list of sessions shows it. */
 const PROXY = { 'x-forwarded-proto': 'https', 'x-forwarded-for': `10.${[...createHash('md5').update(path.basename(expect.getState().testPath!)).digest().subarray(0, 3)].join('.')}` };
+
+/** Keeps the last things that happened on a page: presses, keys, what was typed, where the focus went, and what moved, opened or closed. */
+function keepTrail() {
+  const trail: string[] = [];
+  Object.assign(window, { trail });
+  const nameOf = (target: EventTarget | null) => (target instanceof Element ? `${target.tagName.toLowerCase()}${target.id ? `#${target.id}` : ''} "${(target.getAttribute('aria-label') ?? target.textContent).trim().slice(0, 30)}"` : 'page');
+  for (const kind of ['pointerdown', 'pointerup', 'click', 'keydown', 'input', 'focusin', 'focusout', 'scroll', 'resize', 'toggle', 'pagehide']) addEventListener(kind, event => {
+    const value = event.target instanceof HTMLInputElement && kind === 'input' ? ` = ${event.target.value}` : event instanceof KeyboardEvent ? ` ${event.key}` : event instanceof ToggleEvent ? ` ${event.newState}` : '';
+    trail.push(`${Math.round(performance.now())} ${kind} ${nameOf(event.target)}${value}`);
+    if (trail.length > 60) trail.shift();
+  }, true);
+}
+/** A fault of Firefox or Safari often shows only on GitHub, where nobody can look at the page. So a test that fails says what its pages went through. */
+async function tellTrail(page: Page): Promise<void> {
+  if (page.isClosed()) return;
+  const read = page.evaluate(() => ({ trail: (window as unknown as { trail?: string[] }).trail, focus: document.activeElement?.outerHTML.slice(0, 200), open: [...document.querySelectorAll('dialog[open], :popover-open')].map(one => one.textContent.trim().slice(0, 80)) }));
+  const seen = await Promise.race([read.catch((error: Error) => error.message), new Promise<string>(resolve => { setTimeout(resolve, 3000, 'The page does not answer'); })]);
+  console.log(`What happened on ${page.url()}:`, typeof seen === 'string' ? seen : JSON.stringify(seen, null, 1));
+}
 
 /** A page of the running application for somebody who has signed in. Each call has a context of its own; close it with `page.context().close()`. */
 export async function open(browser: Browser, person: Person, address: string, options: BrowserContextOptions = {}): Promise<Page> {
@@ -32,6 +51,8 @@ export async function open(browser: Browser, person: Person, address: string, op
   })());
   const context = await browser.newContext({ ...settings, storageState: await signedIn.get(person)! });
   const page = await context.newPage();
+  await page.addInitScript(keepTrail);
+  if (expect.getState().currentTestName) onTestFailed(() => tellTrail(page));
   await page.goto(address);
   return page;
 }

@@ -12,6 +12,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
+import { TASK_PARTS, taskQuestion } from '../../../examples/Lozema.Admin/Modules/Tasks/Reports/dashboardParts.ts';
 
 const HERE = import.meta.dirname;
 const ROOT = path.resolve(HERE, '../../..');
@@ -61,12 +62,13 @@ function fill() {
 }
 
 /** What the pages ask, each with the budget for 95 of 100 requests in milliseconds: up to 100,000 tasks, and above. */
-function requests(some) {
+function requests(some, reports) {
   const zone = { TimeZone: 'Asia/Riyadh' };
-  const list = (what, request) => ({ what: `List: ${what}`, service: 'Task/List', budget: [100, 300], request: { Take: 50, ...zone, ...request } });
-  const search = (what, Query) => ({ what: `Search: ${what}`, service: 'Task/List', budget: [200, 500], request: { Take: 50, ...zone, Filter: { Query } } });
-  const board = (what, request) => ({ what: `Board: ${what}`, service: 'Board/Read', budget: [250, 500], request: { FinishedDays: 14, ...zone, ...request } });
-  const groups = (By, request) => ({ what: `Groups: ${By}`, service: 'View/Groups', budget: [250, 500], request: { By, Take: 50, Filter: { Open: true }, ...zone, ...request } });
+  const To = new Date().toISOString().slice(0, 10), year = { From: new Date(Date.parse(To) - 364 * 86_400_000).toISOString().slice(0, 10), To };
+  const list = (what, request) => ({ what: `List: ${what}`, service: 'Tasks/Task/List', budget: [100, 300], request: { Take: 50, ...zone, ...request } });
+  const search = (what, Query) => ({ what: `Search: ${what}`, service: 'Tasks/Task/List', budget: [200, 500], request: { Take: 50, ...zone, Filter: { Query } } });
+  const board = (what, request) => ({ what: `Board: ${what}`, service: 'Tasks/Board/Read', budget: [250, 500], request: { FinishedDays: 14, ...zone, ...request } });
+  const groups = (By, request) => ({ what: `Groups: ${By}`, service: 'Tasks/View/Groups', budget: [250, 500], request: { By, Take: 50, Filter: { Open: true }, ...zone, ...request } });
   return [
     list('as it opens', { Filter: { Open: true } }),
     ...['Title', 'DueDate', 'Priority DESC', 'StatusId', 'AssigneeName', 'ProjectName', 'LastChanged DESC', 'TaskId'].map(Sort => list(`by ${Sort}`, { Sort: [Sort] })),
@@ -82,8 +84,16 @@ function requests(some) {
     ...['status', 'assignee', 'project', 'priority', 'due', 'team', 'milestone', 'tag'].map(by => groups(by)),
     board('one project', { ProjectId: some.project }), board('everything', {}), board('lanes of people', { ProjectId: some.project, Lanes: 'assignee' }), board('by person', { Columns: 'assignee', ProjectId: some.project }),
     board('everything, lanes of priorities', { Lanes: 'priority' }), board('everything, lanes of people', { Lanes: 'assignee' }),
-    { what: 'Counts of my tasks', service: 'Task/Count', budget: [100, 300], request: zone },
-    { what: 'One task', service: 'Task/Retrieve', budget: [100, 100], request: { TaskId: some.own } },
+    { what: 'Counts of my tasks', service: 'Tasks/Task/Count', budget: [100, 300], request: zone },
+    /* The questions of the dashboard are the page's own, for its longest period. */
+    ...Object.keys(TASK_PARTS).map(part => ({ what: `Dashboard: ${part}`, budget: [250, 1000], ...taskQuestion(part, 365, zone.TimeZone) })),
+    /* Every report as it opens and in its second grouping, over the last year. */
+    ...reports.flatMap(({ Key, By, NeedsProject }) => By.slice(0, 2).map(({ Key: by }) => ({
+      what: `Report: ${Key} by ${by}`, service: 'Tasks/Report/Read', budget: [1000, 3000], request: { ...zone, Filter: { Report: { Key, By: by, ...year } }, ...(NeedsProject && { EqualityFilter: { ProjectId: some.large } }) },
+    }))),
+    { what: 'Timeline: 500 rows', service: 'Tasks/Timeline/Read', budget: [300, 500], request: { ProjectId: some.large, Skip: 0, Take: 500, ...zone } },
+    { what: 'Timeline: critical path', service: 'Tasks/Timeline/Critical', budget: [300, 500], request: { ProjectId: some.large } },
+    { what: 'One task', service: 'Tasks/Task/Retrieve', budget: [100, 100], request: { TaskId: some.own } },
   ];
 }
 /** Changes, on tasks that the person made a moment before. */
@@ -108,7 +118,7 @@ async function signIn(url, username) {
   const token = tokenOf(await first.text());
   return async (service, request) => {
     const from = performance.now();
-    const reply = await fetch(`${url}/Services/Tasks/${service}`, { method: 'POST', body: JSON.stringify(request), headers: { ...headers, cookie: cookie(), 'content-type': 'application/json', 'x-csrf-token': token } });
+    const reply = await fetch(`${url}/Services/${service}`, { method: 'POST', body: JSON.stringify(request), headers: { ...headers, cookie: cookie(), 'content-type': 'application/json', 'x-csrf-token': token } });
     const text = await reply.text();
     const time = performance.now() - from;
     if (reply.status !== 200) fail(`${service} ${JSON.stringify(request)}: ${reply.status} ${text}`);
@@ -132,7 +142,7 @@ async function measure() {
     }
     for (const [role, username] of Object.entries(PEOPLE)) {
       const ask = await signIn(url, username);
-      const some = JSON.parse(psql(name, '-c', `SELECT json_build_object('project', (SELECT min("ProjectId") + 1 FROM "Projects"), 'task', ${1000 + size / 2}, 'parent', (SELECT "ParentId" FROM "Tasks" WHERE "ParentId" IS NOT NULL ORDER BY "TaskId" DESC LIMIT 1),
+      const some = JSON.parse(psql(name, '-c', `SELECT json_build_object('project', (SELECT min("ProjectId") + 1 FROM "Projects"), 'large', (SELECT min("ProjectId") + 2 FROM "Projects"), 'task', ${1000 + size / 2}, 'parent', (SELECT "ParentId" FROM "Tasks" WHERE "ParentId" IS NOT NULL ORDER BY "TaskId" DESC LIMIT 1),
         'own', (SELECT max("TaskId") FROM "Tasks" JOIN "Users" ON "UserId" = "OwnerId" WHERE "Username" = 'demo-editor' AND "Visibility" = 'company'))`));
       const say = (what, budget, first, times, rows, together) => {
         const most = budget[size > 100_000 ? 1 : 0];
@@ -140,21 +150,22 @@ async function measure() {
         const isGood = half <= most / 2 && most95 <= most && most99 <= most * 2;
         lines.push({ role, what, first, half, most95, most99, budget: most, isGood, rows, together });
       };
-      const wanted = process.env.ONLY ? requests(some).filter(one => new RegExp(process.env.ONLY).test(one.what)) : requests(some);
+      const all = requests(some, (await ask('Tasks/Report/List', {})).answer.Reports);
+      const wanted = process.env.ONLY ? all.filter(one => new RegExp(process.env.ONLY).test(one.what)) : all;
       for (const { what, service, budget, request } of wanted) {
         const { time: first, answer } = await ask(service, request);
         const times = [], together = [];
         while (times.length < ROUNDS) times.push((await ask(service, request)).time);
         while (together.length < ROUNDS) together.push(...(await Promise.all(Array.from({ length: AT_ONCE }, () => ask(service, request)))).map(one => one.time));
-        say(what, budget, first, times, answer.TotalCount ?? answer.Entities?.length ?? '', share(together, 0.95));
+        say(what, budget, first, times, answer.TotalCount ?? (answer.Entities ?? answer.Groups ?? answer.Tasks ?? answer.Found?.Rows)?.length ?? '', share(together, 0.95));
       }
       if (process.env.ONLY && !CHANGES.some(one => one.what === process.env.ONLY)) continue;
       const made = [];
       const doing = {
-        Create: async () => { const r = await ask('Task/Create', { RequestId: crypto.randomUUID(), Entity: { Title: `قياس ${made.length}`, ProjectId: some.project } }); made.push(r.answer.TaskId); return r.time; },
-        Change: async at => (await ask('Task/Update', { TaskId: made[at], Version: 1, Entity: { Priority: 'high', DueDate: '2027-01-05' } })).time,
-        Move: async at => (await ask('Task/Move', { Move: { TaskId: made[at], AfterId: made.at(-1 - at % 5) === made[at] ? made[0] : made.at(-1 - at % 5) } })).time,
-        '200 at once': async at => (await ask('Task/UpdateMany', { TaskIds: made.slice(-200), Entity: { Priority: ['low', 'high'][at % 2] } })).time,
+        Create: async () => { const r = await ask('Tasks/Task/Create', { RequestId: crypto.randomUUID(), Entity: { Title: `قياس ${made.length}`, ProjectId: some.project } }); made.push(r.answer.TaskId); return r.time; },
+        Change: async at => (await ask('Tasks/Task/Update', { TaskId: made[at], Version: 1, Entity: { Priority: 'high', DueDate: '2027-01-05' } })).time,
+        Move: async at => (await ask('Tasks/Task/Move', { Move: { TaskId: made[at], AfterId: made.at(-1 - at % 5) === made[at] ? made[0] : made.at(-1 - at % 5) } })).time,
+        '200 at once': async at => (await ask('Tasks/Task/UpdateMany', { TaskIds: made.slice(-200), Entity: { Priority: ['low', 'high'][at % 2] } })).time,
       };
       for (const { what, budget, rounds } of CHANGES.filter(one => !process.env.ONLY || one.what === process.env.ONLY)) {
         if (what === '200 at once') while (made.length < 200) await doing.Create();

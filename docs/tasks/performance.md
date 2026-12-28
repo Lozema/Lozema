@@ -1,6 +1,6 @@
 # Speed of the task management
 
-These budgets were written on 2026-12-24, before the first measurement (TM-19). A budget is not raised because a measurement misses it; a miss is repaired or named here. [What was measured](#measured) stands below: the list, the search, groups, the board, one task and changes. The timeline, the calendar and the dependencies have only [a first look](#a-first-look-2026-12-24); the dashboard and the reports are **not measured yet**.
+These budgets were written on 2026-12-24, before the first measurement (TM-19). A budget is not raised because a measurement misses it; a miss is repaired or named here. [What was measured](#measured) stands below: the list, the search, groups, the board, one task and changes. The timeline, the dashboard and the reports were measured [on 2026-12-28](#timeline-dashboard-and-reports-2026-12-28). The calendar and the dependencies have only [a first look](#a-first-look-2026-12-24).
 
 ## Budgets
 
@@ -79,6 +79,31 @@ On a wide window with the processor four times slower the same press takes 280 m
 
 Questions to the database, for 1 task and for 100: list 7, groups 8, board 10, counted on 2026-12-28 (`TaskQuestionsTests`).
 
+## Timeline, dashboard and reports, 2026-12-28
+
+Same program and same kind of machine (Intel Xeon at 2.30 GHz, 4 cores, 16 GB), PostgreSQL 18.7 with `shared_buffers` 1 GB. The data now has a history, hours, comments, dependencies and approvals as well, and one project of about 3,000 tasks. The dashboard is asked with the questions of the page itself, for its longest period of a year. Every report is asked over a year in its first two groupings, and the timeline for the large project. 88 lines for each size: 44 requests of an administrator and of a person with ordinary rights.
+
+| Tasks | Rounds for each line | Inside | Missed only in the middle | 95 % over the budget |
+| --- | --- | --- | --- | --- |
+| 100,000 | 20 | 88 of 88 | | |
+| 1,000,000 | 8 | 81 of 88 | 7 lines | |
+
+10,000 and 500,000 were not measured for these. With 8 rounds the 95 % are the slowest of the eight. The older lines above were not measured again with the new data.
+
+What missed at 1,000,000. The middle should stay below half of the budget:
+
+| Request | Who | 50 % | 95 % | Budget |
+| --- | --- | --- | --- | --- |
+| Dashboard, estimated and recorded time over a year | Administrator | 795 ms | 913 ms | 1,000 ms |
+| Report: time in work, by month | Administrator | 1,972 ms | 2,485 ms | 3,000 ms |
+| Report: time in work, by project | Administrator | 2,092 ms | 2,532 ms | 3,000 ms |
+| Report: blocked time, by project | Administrator | 1,534 ms | 1,867 ms | 3,000 ms |
+| Report: blocked time, by team | Administrator | 1,616 ms | 1,749 ms | 3,000 ms |
+| Report: time in work, by month | Person | 1,531 ms | 2,133 ms | 3,000 ms |
+| Report: time in work, by project | Person | 1,512 ms | 1,849 ms | 3,000 ms |
+
+These read the history or the hours of every finished task of the year. With 4 people at the same moment the part of the dashboard takes 1,720 ms, and no report more than 2,831 ms among these seven. At 100,000 tasks the slowest of all 88 lines is the time in work with 192 ms, and 500 rows of the timeline come in 36 ms.
+
 ## Measure again
 
 ```
@@ -88,7 +113,7 @@ node tests/performance/tasks/tasks.mjs measure 100000
 node tests/performance/tasks/tasks.mjs drop 100000
 ```
 
-It accepts only a database on the same machine that it made itself. Filling 500,000 tasks took 108 seconds. The full table goes to `artifacts/performance/`.
+It accepts only a database on the same machine that it made itself. Filling 1,000,000 tasks took 194 seconds. `ONLY='Report|Dashboard'` measures only some lines, and `ROUNDS=8` asks fewer times. The full table goes to `artifacts/performance/`.
 
 ## A first look, 2026-12-24
 

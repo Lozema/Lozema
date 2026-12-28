@@ -15,7 +15,7 @@ const on = (day: number) => `${month}-${String(day).padStart(2, '0')}`;
 
 let browser: Browser;
 let lead: Page, partner: Page;
-let errors: string[];
+let errors: string[], partnerErrors: string[];
 let project = 0, sign = 0, lights = 0;
 const hosts = new Set<string>();
 
@@ -41,7 +41,7 @@ beforeAll(async () => {
   lead = watched(await open(browser, LEAD, '/tasks/projects'));
   partner = watched(await open(browser, PARTNER, '/tasks/mine'));
   errors = errorsOf(lead);
-  partner.on('pageerror', error => errors.push(error.message));
+  partnerErrors = errorsOf(partner);
 }, 60_000);
 afterAll(async () => { await browser.close(); });
 
@@ -373,5 +373,5 @@ test('25. nothing of it came from anywhere but Lozema itself', async () => {
   await wide(lead);
   expect([...hosts]).toEqual([new URL(inject('app').url).host]);
   expect(sql<number>(`SELECT count(*) FROM "TaskRecords" WHERE "RecordType" NOT LIKE 'Sales.%' AND "TaskId" IN (SELECT "TaskId" FROM "Tasks" WHERE "ProjectId" = ${project})`)).toBe(0);
-  expect(errors).toEqual([]);
+  expect([...errors, ...partnerErrors]).toEqual([]);
 });
