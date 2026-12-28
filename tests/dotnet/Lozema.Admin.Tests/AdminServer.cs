@@ -9,6 +9,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
 using Serenity.Abstractions;
 using Serenity.Data;
 using Serenity.Extensions;
@@ -46,6 +48,7 @@ public sealed partial class AdminServer : IAsyncLifetime
             .ConfigureTestServices(services =>
             {
                 services.AddSingleton<IPermissionKeyLister, WithTestRight>();
+                services.AddHostedService<EndOfWatch>();
                 if (rowFields is not null)
                     services.AddSingleton(rowFields);
             })
@@ -165,6 +168,28 @@ public sealed partial class AdminServer : IAsyncLifetime
 
     [GeneratedRegex("name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")]
     private static partial Regex Token();
+
+    /// <summary>
+    /// A server never closes the watch on its web files, because in production it ends with the process. Here more than a hundred start in one process, and
+    /// Linux gives a person 128 watches: the server that started last answered every page with an error.
+    /// </summary>
+    private sealed class EndOfWatch(IWebHostEnvironment environment) : IHostedService
+    {
+        public Task StartAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task StopAsync(CancellationToken cancellationToken)
+        {
+            End(environment.WebRootFileProvider);
+            return Task.CompletedTask;
+        }
+
+        private static void End(IFileProvider files)
+        {
+            foreach (var part in (files as CompositeFileProvider)?.FileProviders ?? [])
+                End(part);
+            (files as IDisposable)?.Dispose();
+        }
+    }
 
     /// <summary>The application has one right so far. The rules about giving rights need a second one.</summary>
     private sealed class WithTestRight(ModulePermissionKeys own) : IPermissionKeyLister
