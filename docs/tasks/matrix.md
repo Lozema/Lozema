@@ -11,7 +11,7 @@
 | Backend implemented | 58 | 63 |
 | Database integrated | 49 | 51 |
 | Automated tests passed | 59 | 69 |
-| Merged into develop | 23 | 73 |
+| Merged into develop | 50 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
 | Human review pending | 48 | |
@@ -29,10 +29,10 @@
 | TM-02.2 List, counts, history and export | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
 | TM-02.3 Services of projects, teams and workflows | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
 | TM-02.4 Events and listeners | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-03.1 Project list and folders | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
+| TM-03.1 Project list and folders | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-03.2 Project page | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
-| TM-03.3 Copy, archive and restore a project | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
-| TM-03.4 Team pages | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
+| TM-03.3 Copy, archive and restore a project | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
+| TM-03.4 Team pages | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-04.1 Menu, client and shared parts | ✓ | ✓ | – | – | ✓ | ✓ | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
 | TM-04.2 Quick creation from everywhere | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
 | TM-04.3 My tasks | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
@@ -52,37 +52,37 @@
 | TM-07.1 Board | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
 | TM-07.2 Move cards | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
 | TM-07.3 Lanes, filters and quick card | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes |  |
-| TM-08.1 Tree of subtasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-08.1 Tree of subtasks | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-08.2 Rules for the task above | ✓ | · | ✓ | ✓ | ✓ | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
-| TM-08.3 Checklists | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
-| TM-08.4 Dependencies | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
-| TM-09.1 Comments | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
-| TM-09.2 Files | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
-| TM-09.3 Read marks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
-| TM-10.1 Notices of tasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
-| TM-10.2 Reminders | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
-| TM-10.3 Choices of a person | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
-| TM-11.1 Work calendar | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
-| TM-11.2 Calendar page | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
-| TM-11.3 Recurring tasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
-| TM-12.1 Timeline | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
-| TM-12.2 Dependencies and new dates | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
-| TM-12.3 Critical path and baseline | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
-| TM-13.1 Timer and time entries | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#188](https://github.com/ornev-tech/Lozema/pull/188) |
-| TM-13.2 Time sheets | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#188](https://github.com/ornev-tech/Lozema/pull/188) |
+| TM-08.3 Checklists | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-08.4 Dependencies | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-09.1 Comments | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-09.2 Files | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-09.3 Read marks | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-10.1 Notices of tasks | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-10.2 Reminders | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-10.3 Choices of a person | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-11.1 Work calendar | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-11.2 Calendar page | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-11.3 Recurring tasks | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-12.1 Timeline | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-12.2 Dependencies and new dates | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-12.3 Critical path and baseline | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-13.1 Timer and time entries | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#188](https://github.com/ornev-tech/Lozema/pull/188) |
+| TM-13.2 Time sheets | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#188](https://github.com/ornev-tech/Lozema/pull/188) |
 | TM-13.3 Workload | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
-| TM-14.1 Approvals | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
-| TM-14.2 Stand-in | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-14.1 Approvals | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-14.2 Stand-in | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
 | TM-15.1 Rules and their engine | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
-| TM-15.2 Pages of the rules | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-15.2 Pages of the rules | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#189](https://github.com/ornev-tech/Lozema/pull/189) |
 | TM-16.1 Contract for records | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-16.2 Part for record pages | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes | [#188](https://github.com/ornev-tech/Lozema/pull/188) |
-| TM-16.3 Modules of the module kit | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes | [#188](https://github.com/ornev-tech/Lozema/pull/188) |
+| TM-16.2 Part for record pages | ✓ | ✓ | ✓ | – | ✓ | ✓ | · | · | yes | [#188](https://github.com/ornev-tech/Lozema/pull/188) |
+| TM-16.3 Modules of the module kit | ✓ | ✓ | ✓ | – | ✓ | ✓ | · | · | yes | [#188](https://github.com/ornev-tech/Lozema/pull/188) |
 | TM-17.1 Parts of the dashboard | ✓ | · | · | – | · | · | · | · | · | [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-17.2 Reports | ✓ | · | · | ✓ | · | · | · | · | · | [#191](https://github.com/ornev-tech/Lozema/pull/191) |
-| TM-18.1 Workflows and statuses | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
+| TM-18.1 Workflows and statuses | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-18.2 Templates | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
-| TM-18.3 Own fields and categories | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
+| TM-18.3 Own fields and categories | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-18.4 Settings page | ✓ | · | · | – | · | · | · | · | · | [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-19.1 Invented data in four sizes | ✓ | – | ✓ | – | ✓ | · | · | · | – |  |
 | TM-19.2 Measure and repair | ✓ | ✓ | · | · | · | · | · | · | yes |  |

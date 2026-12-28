@@ -214,7 +214,7 @@ Workstream 3.
 
 Page of all projects as list and cards, with folders, filters, views and the archive.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-04.1, TM-02.3
 - **Done when:**
   - Folders can be added, renamed, ordered and removed by those with the right
@@ -245,7 +245,7 @@ Overview, tasks, sections, milestones, members and teams, files and activity, in
 
 Make a new project from another, put a project away and bring it back, from the page.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-03.2
 - **Done when:**
   - A copy takes sections, milestones, members, and tasks when asked, moves the dates by one distance, and takes nothing the person may not see
@@ -260,7 +260,7 @@ Make a new project from another, put a project away and bring it back, from the 
 
 Teams with members and leads, their open work and projects.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-04.1, TM-02.3
 - **Done when:**
   - Members come from the people of the application, no second list of people
@@ -585,7 +585,7 @@ Workstream 4.
 
 Add, order, make a task a subtask, make it independent again.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-05.1
 - **Done when:**
   - Each has its own people, dates and priority
@@ -615,7 +615,7 @@ Progress from the subtasks or by hand, and what happens when somebody completes 
 
 Points with a person, required points, and ready lists.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - A task with an open required point cannot be completed
@@ -630,7 +630,7 @@ Points with a person, required points, and ready lists.
 
 Four kinds with a distance in days, before or after.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - Every circle is refused, also when two people build it at the same time
@@ -649,7 +649,7 @@ Workstream 5.
 
 Formatted comments with answers, mentions, reactions, pinning, editing with its history, and internal notes.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-02.4, TM-01.3
 - **Done when:**
   - Only people who see the task can be mentioned
@@ -665,7 +665,7 @@ Formatted comments with answers, mentions, reactions, pinning, editing with its 
 
 Several at once, by dragging and from the clipboard, with preview of pictures and PDF.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-02.4
 - **Done when:**
   - Every download asks the rights of that moment; no address works for others
@@ -681,7 +681,7 @@ Several at once, by dragging and from the clipboard, with preview of pictures an
 
 What is new since the last visit.
 
-- **State:** Built, not merged. **Size:** S
+- **State:** Merged. **Size:** S
 - **Depends on:** TM-09.1
 - **Done when:**
   - Only the person sees what they have read
@@ -699,7 +699,7 @@ Workstream 5.
 
 Twelve events of the order, to those who are concerned and still see the task.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - Nobody is told about what they did themselves
@@ -715,7 +715,7 @@ Twelve events of the order, to those who are concerned and still see the task.
 
 At, before and after the due day, own times, repeated while overdue, put off, and to a manager when set.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-10.1
 - **Done when:**
   - A job that runs twice, or on two servers, reminds once
@@ -730,7 +730,7 @@ At, before and after the due day, own times, repeated while overdue, put off, an
 
 Each event on or off, daily and weekly summary, quiet hours, muted tasks.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-10.1
 - **Done when:**
   - Notices during quiet hours come afterwards, together
@@ -749,7 +749,7 @@ Workstream 4.
 
 Work days, holidays and first day of the week of the company.
 
-- **State:** Built, not merged. **Size:** S
+- **State:** Merged. **Size:** S
 - **Depends on:** TM-02.1
 - **Done when:**
   - Friday and Saturday can be the weekend
@@ -764,7 +764,7 @@ Work days, holidays and first day of the week of the company.
 
 Day, week, month and agenda, for a person, a team or a project, with tasks without a date beside it.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-04.1, TM-11.1
 - **Done when:**
   - Drag, stretch and create on a day, each also by keyboard
@@ -780,7 +780,7 @@ Day, week, month and agenda, for a person, a team or a project, with tasks witho
 
 All rules of the order, with exceptions, pause, end and count.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-11.1, TM-02.4
 - **Done when:**
   - Month ends, leap years and clock changes are tested
@@ -800,7 +800,7 @@ Workstream 4.
 
 Own component without a paid part: bars, hierarchy, milestones, progress, today, four scales.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-04.1, TM-11.1
 - **Done when:**
   - 500 rows scroll inside the budget, more are loaded by the server
@@ -816,7 +816,7 @@ Own component without a paid part: bars, hierarchy, milestones, progress, today,
 
 Lines, dragging and stretching, and a preview of what moves with it.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-12.1, TM-08.4
 - **Done when:**
   - No other task moves before the person has confirmed the list of changes
@@ -831,7 +831,7 @@ Lines, dragging and stretching, and a preview of what moves with it.
 
 Calculate which tasks decide the end of the project, and compare with dates that were kept earlier.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-12.2
 - **Done when:**
   - The path is right for all four kinds of dependencies, checked against examples worked out by hand
@@ -850,7 +850,7 @@ Workstream 1.
 
 Start, pause, go on and stop, kept by the server; entries by hand; with or without a bill.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - One running timer for each person, refused by the database
@@ -866,7 +866,7 @@ Start, pause, go on and stop, kept by the server; entries by hand; with or witho
 
 Day and week of a person, handing in, approval and correction.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-13.1
 - **Done when:**
   - An approved entry changes only with the right to it
@@ -900,7 +900,7 @@ Workstream 5.
 
 Ask, approve, refuse, ask for changes; one after the other or all at once; needed before completion when the status says so.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-02.4
 - **Done when:**
   - The contract does not know tasks, so other modules can use it
@@ -916,7 +916,7 @@ Ask, approve, refuse, ask for changes; one after the other or all at once; neede
 
 Somebody else decides during an absence.
 
-- **State:** Built, not merged. **Size:** S
+- **State:** Merged. **Size:** S
 - **Depends on:** TM-14.1
 - **Done when:**
   - It begins and ends by itself, and gives no other right
@@ -950,7 +950,7 @@ Eleven triggers, conditions and ten actions, run by a job.
 
 List, editor, ready rules, trial run and history.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-15.1, TM-04.1
 - **Done when:**
   - A trial changes nothing and says what would happen
@@ -983,7 +983,7 @@ Providers for products and orders, links in both directions.
 
 Open and overdue tasks of a record, a new one, a link to an existing one, on products, orders, returns and refunds.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-16.1, TM-04.2, TM-05.1
 - **Done when:**
   - One line of code adds it to a page
@@ -999,7 +999,7 @@ Open and overdue tasks of a record, a new one, a link to an existing one, on pro
 
 The same for a module in a package.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-16.1
 - **Done when:**
   - A module that runs apart gives its records through data only
@@ -1053,7 +1053,7 @@ Workstream 3.
 
 Own names in two languages, order, steps, needed fields and approval, for each project.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.3
 - **Done when:**
   - A status in use can be taken away only with another in its place
@@ -1083,7 +1083,7 @@ Of tasks, projects and checklists.
 
 Text, number, date, choice, person and yes or no, for a project or everywhere.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.1
 - **Done when:**
   - They can be filtered, sorted and exported
