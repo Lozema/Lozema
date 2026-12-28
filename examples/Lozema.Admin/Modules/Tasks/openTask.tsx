@@ -2,8 +2,10 @@
 import { useAddress } from '@lozema/react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
-const TaskPanel = lazy(() => import('./Page/TaskPanel.tsx'));
-const TaskPreview = lazy(() => import('./Page/TaskPreview.tsx'));
+/* The page of another record has only the texts of its list. Those of an open task come with the first one, and before its scripts, which name some at once. */
+const allTexts = async () => { const address = document.getElementById('task-data')?.dataset['texts']; if (address) await import(address); };
+const TaskPanel = lazy(async () => { await allTexts(); return import('./Page/TaskPanel.tsx'); });
+const TaskPreview = lazy(async () => { await allTexts(); return import('./Page/TaskPreview.tsx'); });
 
 const LINK = 'a[href^="?task="]';
 const linkAt = (event: Event) => (event.target instanceof Element ? event.target.closest<HTMLAnchorElement>(LINK) : null);

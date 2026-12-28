@@ -10,9 +10,9 @@
   <link rel="stylesheet" href="~/host/tasks.css" asp-append-version="true">
   @if (Model.Id is not null)
   {
-    @Html.LocalTextScript(PageTexts.Tasks)
+    @Html.LocalTextScript(PageTexts.TasksOfRecord)
   }
-  @* Without a number the page may never show a task, so its script loads the texts with the component. *@
+  @* Most visits open no task, so the texts of an open one come with it: see openTask.tsx. *@
   <script type="application/json" id="task-data" data-texts="@Url.Content($"~/DynJS.axd/{Html.GetLocalTextInclude(PageTexts.Tasks)}")">@Html.Raw(Serenity.JSON.Stringify(Data.Model()).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
   if (Model.Id is not null)
   {
