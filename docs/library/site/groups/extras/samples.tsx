@@ -67,3 +67,5 @@ export const MapView: Sample = ({ t }) => {
 };
 
 export const Footer: Sample = ({ t }) => <Extras.Footer version="2.4.0" links={[{ text: t('الشروط', 'Terms'), href: '#terms' }, { text: t('الخصوصية', 'Privacy'), href: '#privacy' }]}>{t('© 2026 شركة النور', '© 2026 Al Noor Company')}</Extras.Footer>;
+
+export const LinkLines: Sample = () => <Extras.LinkLines lines={[{ id: 1, path: 'M10 20H60V60H120' }, { id: 2, path: 'M120 20H170V60H230', isStrong: true }]} />;

@@ -1,7 +1,7 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
-import { LANGUAGES, open, sql } from './app.ts';
+import { call, LANGUAGES, open, settled, sql } from './app.ts';
 import { check } from './check.ts';
 
 /* LZ-ADM-14 in the application: arrange the dashboard with the keyboard and by dragging, and find it again on the next visit. */
@@ -124,6 +124,55 @@ describe.each(LANGUAGES)('%s', lang => {
     await page.getByRole('button', { name: w.arrange }).click();
     await page.getByRole('button', { name: w.standard }).click();
     await expect.poll(() => stored(person)).toBe('');
+    await page.context().close();
+  });
+
+  /* TM-17.1. The project is private, so its tasks are only this person's. Other tests add tasks meanwhile, so a number is compared with the list that it opens. */
+  test('parts of tasks show what is behind their numbers', async () => {
+    const page = await open(browser, person, '/dashboard', { viewport: { width: 1280, height: 2400 } });
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const add = (Entity: object) => call<{ TaskId: number }>(page, 'Tasks/Task/Create', { RequestId: crypto.randomUUID(), Entity });
+    const name = `Dashboard ${lang} ${Date.now()}`;
+    const { ProjectId } = await call<{ ProjectId: number }>(page, 'Tasks/Project/Create', { RequestId: crypto.randomUUID(), Entity: { Name: name, Code: `DB${lang.toUpperCase()}${Date.now() % 10_000}`, Visibility: 'private' } });
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
+    const status = (category: string) => sql<number>(`SELECT s."StatusId" FROM "TaskStatuses" s JOIN "TaskWorkflows" w USING ("WorkflowId") WHERE w."IsDefault" AND s."Category" = '${category}' ORDER BY s."Position" LIMIT 1`);
+    const AssigneeId = sql<number>(`SELECT "UserId" FROM "Users" WHERE "Username" = '${person}'`);
+    await add({ Title: `${name} today`, ProjectId, DueDate: today, AssigneeId });
+    const { TaskId } = await add({ Title: `${name} open`, ProjectId });
+    await add({ Title: `${name} done`, ProjectId, StatusId: status('done') });
+
+    /* Somebody else asked this person. Written straight into the database, because one person cannot ask themselves. */
+    sql(`WITH a AS (INSERT INTO "Approvals" ("CompanyId", "Subject", "SubjectId", "UserId", "InsertDate", "InOrder", "SeparateDuties")
+      SELECT t."CompanyId", 'task', t."TaskId", u."UserId", now(), false, false FROM "Tasks" t, "Users" u WHERE t."TaskId" = ${TaskId} AND u."UserId" <> ${AssigneeId} ORDER BY u."UserId" LIMIT 1 RETURNING "ApprovalId")
+      , s AS (INSERT INTO "ApprovalSteps" ("ApprovalId", "Position", "UserId") SELECT "ApprovalId", 1, ${AssigneeId} FROM a RETURNING 1) SELECT count(*) FROM s`);
+
+    const parts = ['tasksToday', 'tasksOverdue', 'tasksUpcoming', 'tasksBlocked', 'tasksDone', 'tasksAwaiting', 'tasksPriority', 'tasksStatus', 'tasksProject', 'tasksWorkload', 'tasksProgress', 'tasksTrend'];
+    await call(page, 'Dashboard/SaveBoard', { Parts: parts.map(Key => ({ Key, Size: 2 })) });
+    await page.reload();
+    await page.locator('[data-part=tasksToday]').getByRole('link', { name: `${name} today` }).waitFor();
+    await page.locator('[data-part=tasksDone]').getByRole('link', { name: `${name} done` }).waitFor();
+    const awaiting = page.locator('[data-part=tasksAwaiting]').getByRole('link', { name: `${name} open` });
+    expect(await awaiting.getAttribute('href')).toBe(`tasks/${TaskId}`);
+    await page.locator('[data-part=tasksTrend] .lz-chart').waitFor();
+    expect(await page.locator('[data-part] .lz-callout').count()).toBe(0);
+    await settled(page);
+    await check(page, errors);
+
+    /* Two of its three tasks are open. */
+    await page.setViewportSize({ width: 1280, height: 2400 });
+    const group = page.locator(`[data-part=tasksProject] [data-group="${ProjectId}"]`);
+    if (!await group.count()) await page.locator('[data-part=tasksProject]').getByRole('button').last().click();
+    expect(await group.locator('meter').evaluate((one: HTMLMeterElement) => one.value)).toBe(2);
+    await group.getByRole('button').click();
+    const behind = page.getByRole('dialog');
+    await behind.getByRole('link', { name: `${name} open` }).waitFor();
+    expect(await behind.locator('[data-task]').count()).toBe(2);
+    expect(await behind.getByRole('link', { name: `${name} done` }).count()).toBe(0);
+    await page.keyboard.press('Escape');
+    await behind.waitFor({ state: 'hidden' });
+    expect(await group.getByRole('button').evaluate(button => button === document.activeElement)).toBe(true);
+    await call(page, 'Dashboard/SaveBoard', {});
     await page.context().close();
   });
 });

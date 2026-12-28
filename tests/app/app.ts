@@ -4,8 +4,8 @@ import path from 'node:path';
 import type { Browser, BrowserContextOptions, Page } from 'playwright';
 import { expect, inject } from 'vitest';
 
-/** `app-ar` and `app-en` may do everything and read in their language. The invented manager, editor and viewer read Arabic. `session.test.ts` makes its own two. */
-export type Person = 'app-ar' | 'app-en' | 'session-ar' | 'session-en' | 'demo-manager' | 'demo-editor' | 'demo-viewer';
+/** `app-ar` and `app-en` may do everything and read in their language. The invented manager, editor and viewer read Arabic. `session.test.ts` makes its own two, and `newPerson` the rest. */
+export type Person = `own-${string}` | 'app-ar' | 'app-en' | 'session-ar' | 'session-en' | 'demo-manager' | 'demo-editor' | 'demo-viewer';
 export const LANGUAGES = ['ar', 'en'] as const;
 
 const signedIn = new Map<Person, Promise<Awaited<ReturnType<Awaited<ReturnType<Browser['newContext']>>['storageState']>>>>();
@@ -53,6 +53,19 @@ export function sql<T>(query: string): T {
   const r = spawnSync('psql', ['-XAt', '-v', 'ON_ERROR_STOP=1', '-h', database.host, '-p', database.port, '-U', database.user, '-d', database.name, '-c', query], { env: { ...process.env, PGPASSWORD: database.password }, encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`psql: ${r.stderr}`);
   return JSON.parse(r.stdout) as T;
+}
+
+/**
+ * Somebody who may do what `app-en` may, for one test file alone. The tests run at the same time, and a choice such as the layout of a record page
+ * belongs to the person, so a test that changes it or depends on it needs a person whom no other file uses. Call it once, before `open`.
+ */
+export function newPerson(name: `own-${string}`, displayName: string): void {
+  sql(`WITH made AS (
+      INSERT INTO "Users" ("Username", "NormalizedUsername", "Language", "DisplayName", "Source", "PasswordHash", "PasswordSalt", "InsertDate", "InsertUserId", "IsActive")
+      SELECT '${name}', '${name.toUpperCase()}', "Language", '${displayName}', "Source", "PasswordHash", "PasswordSalt", "InsertDate", "InsertUserId", "IsActive" FROM "Users" WHERE "Username" = 'app-en'
+      RETURNING "UserId"),
+    roles AS (INSERT INTO "UserRoles" ("UserId", "RoleId") SELECT made."UserId", r."RoleId" FROM made, "UserRoles" r JOIN "Users" u USING ("UserId") WHERE u."Username" = 'app-en' RETURNING 1)
+    SELECT count(*) FROM roles`);
 }
 
 /** Until the page has drawn nothing new for a moment. A list draws its rows and its header twice while it opens, and axe reports parts that were replaced while it looked. */

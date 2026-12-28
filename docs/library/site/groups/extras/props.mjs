@@ -19,6 +19,7 @@ export const propWords = {
   'MapView.places': ['نقاط بخط الطول ثم دائرة العرض.', 'Points by longitude, then latitude.'],
   'MapView.provider': 'من دونه تُرسم المناطق والأماكن فقط ولا يُحمَّل شيء من أي مكان.',
   'MapView.selected': 'معرّف المنطقة أو المكان المختار.',
+  'LinkLines.lines': ['كل خط بمساره ومفتاحه، و`isStrong` لما يجب أن يبرز.', 'Each line with its path and key, and `isStrong` for one that stands out.'],
   'Footer.children': 'صاحب التطبيق، مثل «© 2026 لوزيما».',
   'Footer.version': 'الإصدار العامل، ليذكره من يطلب المساعدة.',
   'Footer.links': 'الصفحات القانونية، مثل الشروط والخصوصية. ليست خريطة للموقع.',

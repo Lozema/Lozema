@@ -210,6 +210,34 @@ public sealed class DashboardTests(AdminServer server)
             ? string.Join(' ', board.EnumerateArray().Select(part => $"{part.GetProperty("Key").GetString()}:{part.GetProperty("Size").GetInt32()}")) : null;
     }
 
+    /// <summary>TM-17.1. Somebody who only works with tasks has a dashboard too, and the trend needs the right of the reports.</summary>
+    [Fact]
+    public async Task The_parts_of_tasks_follow_the_rights_of_tasks()
+    {
+        using var tasks = await WithRightAsync("test-board-tasks", "Tasks:View");
+        using var orders = await WithRightAsync("test-board-no-tasks", "Orders:View");
+        using var nobody = await server.SignedInAsync(AdminServer.WithoutRights);
+        string[] parts = ["tasksToday", "tasksOverdue", "tasksUpcoming", "tasksBlocked", "tasksDone", "tasksPriority", "tasksStatus", "tasksProject", "tasksWorkload", "tasksProgress"];
+        Assert.Equal(parts, await AllowedAsync(tasks));
+        Assert.DoesNotContain(await AllowedAsync(orders), part => part!.StartsWith("tasks", StringComparison.Ordinal));
+        await AskAsync(tasks, "Dashboard/SaveBoard", new { Parts = parts.Select(Key => new { Key, Size = 2 }) });
+        using var trend = await AdminServer.CallAsync(tasks, "/Services/Dashboard/SaveBoard", JsonSerializer.Serialize(new { Parts = new[] { new { Key = "tasksTrend", Size = 4 } } }));
+        Assert.Equal(HttpStatusCode.BadRequest, trend.StatusCode);
+        // Only somebody who may approve has decisions that wait.
+        using var boss = await WithRightAsync("test-board-approves", "Tasks:Approve");
+        Assert.Contains("tasksAwaiting", await AllowedAsync(boss));
+        using var foreign = await AdminServer.CallAsync(orders, "/Services/Dashboard/SaveBoard", JsonSerializer.Serialize(new { Parts = new[] { new { Key = "tasksToday", Size = 2 } } }));
+        Assert.Equal(HttpStatusCode.BadRequest, foreign.StatusCode);
+        using var refused = await AdminServer.CallAsync(nobody, "/Services/Dashboard/SaveBoard", "{}");
+        Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
+
+        static async Task<List<string?>> AllowedAsync(HttpClient browser)
+        {
+            var page = await browser.GetStringAsync(new Uri("/dashboard", UriKind.Relative), TestContext.Current.CancellationToken);
+            return [.. JsonDocument.Parse(page.Split("id=\"page-data\">")[1].Split("</script>")[0]).RootElement.GetProperty("Allowed").EnumerateArray().Select(key => key.GetString())];
+        }
+    }
+
     private static DateOnly Day(string text) => DateOnly.Parse(text[..10], CultureInfo.InvariantCulture);
 
     private static (long, decimal) Figures(JsonElement of) => (of.GetProperty("Orders").GetInt64(), of.GetProperty("Total").GetDecimal());

@@ -1,12 +1,14 @@
 import { expect, test } from 'vitest';
 import { added, moved, resized, standardOf, toStore, without, type Board, type PartKey } from './board.ts';
 
-const ALL: PartKey[] = ['sales', 'orders', 'average', 'chart', 'latest', 'status', 'progress', 'categories', 'restock', 'enough', 'activity'];
+const ALL: PartKey[] = ['sales', 'orders', 'average', 'chart', 'latest', 'status', 'progress', 'categories', 'restock', 'enough', 'activity', 'tasksToday', 'tasksOverdue', 'tasksUpcoming', 'tasksDone', 'tasksTrend'];
 const keys = (board: Board) => board.map(part => part.Key).join(' ');
 
 test('the standard dashboard holds only what the person may see', () => {
   expect(keys(standardOf(ALL))).toBe('sales orders average chart latest categories restock');
   expect(keys(standardOf(['restock', 'activity']))).toBe('restock');
+  /* Parts of tasks are added by those who want them, and stand there at once only for somebody who sees nothing else. */
+  expect(keys(standardOf(['activity', 'tasksToday', 'tasksOverdue', 'tasksTrend']))).toBe('tasksToday tasksOverdue');
 });
 
 test('a part moves to a place, and the others keep their order', () => {

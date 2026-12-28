@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { Badge, Button, Combobox, DatePicker, Field, FormSection, MultiSelect, NumberInput, Select, Skeleton, TextInput, TimePicker } from '@lozema/react';
+import { Badge, Button, Combobox, DatePicker, ErrorSummary, Field, FormSection, MultiSelect, NumberInput, Select, Skeleton, TextInput, TimePicker } from '@lozema/react';
 import { stringFormat } from '@serenity-is/corelib';
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { ask, say, zone } from '../../Shared/page.tsx';
@@ -49,6 +49,9 @@ const itemsOf = (all: readonly Choice[], id: number | null, name: string | undef
   return id === null || items.some(one => one.value === String(id)) ? items : [{ value: String(id), text: name ?? `#${id}`, detail: undefined }, ...items];
 };
 const numberOf = (value: string | null) => (value === null ? null : Number(value));
+
+/** The errors of the fields come with the fields, so the first files of the page stay small. */
+export { ErrorSummary };
 
 /** The fields of a task. The page and the panel show the same. */
 export default function Overview({ editing }: { editing: EditedTask }) {

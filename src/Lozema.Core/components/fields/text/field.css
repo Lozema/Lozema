@@ -9,10 +9,11 @@
   font-weight: var(--lozema-weight-medium);
 }
 /* The framework gives a legend the full width and lets it float. Safari keeps that width when the window shrinks, and the page then moves sideways. A floating one
-   takes a row of its own, so that the control stands lower than that of the field beside it. */
+   takes a row of its own, so that the control stands lower than that of the field beside it. In a grid Safari also keeps the width of the words, unless a rule depends on the window. */
 .lz-field > legend {
   float: none;
   inline-size: auto;
+  max-inline-size: 100vw;
   margin-block-end: var(--lozema-space-1);
   padding: 0;
   font-weight: var(--lozema-weight-medium);

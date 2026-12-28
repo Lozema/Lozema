@@ -28,12 +28,12 @@ public sealed class AccessTests(AdminServer server)
     [Theory]
     [InlineData("/dashboard", OrderPermissions.View)]
     [InlineData("/dashboard", ProductPermissions.View, TaskPermissions.View)]
-    [InlineData("/tasks", TaskPermissions.View)]
+    [InlineData("/dashboard", TaskPermissions.View)]
     [InlineData("/stock-movements", InventoryPermissions.View)]
     [InlineData("/account/profile")]
     public async Task Sign_in_opens_the_first_page_that_the_person_may_open(string page, params string[] rights)
     {
-        var name = $"test-first-{page.Length}-{rights.Length}";
+        var name = $"test-first-{page.Length}-{string.Concat(rights).Length}";
         using var browser = await server.WithRightsAsync(name, rights);
         using var first = await browser.GetAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.Redirect, first.StatusCode);

@@ -1,6 +1,7 @@
 using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Services;
 using Lozema.Admin.Sales;
+using Lozema.Admin.Tasks;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Dashboard;
@@ -14,13 +15,15 @@ public sealed class DashboardPageModel
     public required IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Tones { get; init; }
     public required IReadOnlyDictionary<string, string> AuditActions { get; init; }
     public required IReadOnlyDictionary<string, string> RecordTypes { get; init; }
+    /// <summary>For the tasks. Named as in TaskPageModel, because the parts of the tasks read it there.</summary>
+    public required IReadOnlyDictionary<string, string> Priorities { get; init; }
     /// <summary>The parts that the reader may see. The services refuse the others in any case.</summary>
     public required IReadOnlyList<string> Allowed { get; init; }
     /// <summary>As the reader arranged them. Null for the standard dashboard.</summary>
     public IReadOnlyList<PlacedPart>? Board { get; init; }
 }
 
-[PageAuthorize(OrderPermissions.View + "|" + ProductPermissions.View)]
+[PageAuthorize(DashboardBoards.View)]
 public sealed class DashboardPage(ITextLocalizer texts, DashboardBoards boards, AuditNamesReader names) : Controller
 {
     [HttpGet("~/dashboard")]
@@ -34,6 +37,7 @@ public sealed class DashboardPage(ITextLocalizer texts, DashboardBoards boards, 
             Tones = new Dictionary<string, IReadOnlyDictionary<string, string>> { [nameof(DashboardPageModel.OrderStatuses)] = EnumNames.TonesOf(typeof(OrderStatus)), [nameof(DashboardPageModel.StockStates)] = EnumNames.TonesOf(typeof(StockStates)) },
             AuditActions = found.Actions,
             RecordTypes = found.Types.ToDictionary(type => type.Key, type => type.Value.Name),
+            Priorities = EnumNames.Of(typeof(TaskPriority), texts),
             Allowed = boards.Allowed(),
             Board = boards.Read(User),
         });

@@ -15,12 +15,27 @@ Begun by `examples/Lozema.Admin/Migrations/M202612241000_Tasks.cs`. Every main t
 | `Tasks` | Tasks and subtasks | The key is the number that people read: `T-1042`, beginning at 1001 |
 | `TaskPeople` | Further people it is assigned to, reviewers, followers | |
 | `TaskRecords` | Links to records of other modules | Kind and key as text; the kinds are known to the code |
+| `TimeEntries` | Hours of a person on a day, `M202612241110_TaskTime.cs` | Stay when the task is removed. The state is open, submitted, approved or returned |
+| `TaskTimers` | The timer of a person | The key is the person, so there cannot be two |
 | `TaskEvents` | What happened | Keys, never names. Removed with the task; the audit log stays |
 | `ProjectRecords` | Links of a project to records of other modules | `M202612241400` |
 | `TaskWorkflowRules` | Who opens finished tasks again: `anyone`, `managers`, `nobody` | `M202612241410`. No row means `anyone` |
 | `TaskTemplates` | Templates of tasks and projects | `M202612241420`. `Content` is a plan in JSON and names no task and no project |
 | `TaskFields`, `TaskFieldChoices` | Own fields of the company, or of one project | `M202612241430`. The kind of a field never changes |
 | `TaskFieldValues` | One value for a task and a field | A column for each kind |
+
+Structure and time line, `M202612241600` to `M202612241640`:
+
+| Table | Holds | Worth knowing |
+| --- | --- | --- |
+| `WorkWeeks`, `Holidays` | Work days of a company | Without a row: Sunday to Thursday, 8 hours, the week begins on Sunday |
+| `SubtaskRules` | What happens when a task with open subtasks is completed | For the company or one project. Without a row: a warning |
+| `TaskChecklists`, `TaskCheckItems` | Checklists | |
+| `ChecklistTemplates`, `ChecklistTemplateItems` | Lists that are used again | A copy is made, so a later change of the template reaches no task |
+| `TaskDependencies` | `TaskId` waits for `BeforeId` | Circles are checked by `DependencyDesk` under a lock |
+| `TaskSeries`, `TaskOccurrences` | Tasks that come again | The key of an occurrence is the series and the day of the rule. It is written before its task, in the same transaction, so no day is made twice |
+| `ProjectBaselines`, `BaselineTasks` | Dates as they were | Holds hidden tasks as well; every reader gets only their own |
+The index `IX_TaskEvents_State` (`M202612241440`) finds when tasks had a certain meaning, for the reports about blocked time and cycle time.
 
 ## What the database refuses by itself
 
@@ -31,6 +46,7 @@ Begun by `examples/Lozema.Admin/Migrations/M202612241000_Tasks.cs`. Every main t
 - An end before the beginning, a time without its day, a time without a zone.
 - A second default workflow in a company, and a second default status in a workflow.
 - A personal project with another manager than its owner.
+- A second timer for one person, hours under a minute or over a day, and hours reviewed by the person who worked them.
 - A value that is not of the kind of its field, or a choice of another field.
 - A shared template that was taken from tasks which its maker may not show to others.
 

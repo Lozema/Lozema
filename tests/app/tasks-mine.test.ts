@@ -111,13 +111,32 @@ test('a second try after a lost answer adds the task once', async () => {
   await page.locator('[data-task-new]').click();
   await page.locator('#new-task-Title').fill(title);
   await page.keyboard.press('Enter');
-  await page.locator('dialog[open]').getByText('تحقق من الاتصال').first().waitFor();
+  await page.locator('dialog[open]').getByText('تحقق من الاتصال').first().waitFor().catch(async (error: Error) => {
+    throw new Error(`The answer was ${isLost ? '' : 'not '}lost, and the open dialogs say: ${JSON.stringify(await page.locator('dialog[open]').allInnerTexts())}`, { cause: error });
+  });
   await page.keyboard.press('Enter');
   await page.locator('dialog[open] button[type=submit]').click().catch(() => { /* It is closed already. */ });
   await expect.poll(() => page.locator('dialog[open]').count()).toBe(0);
   expect(sql<number>(`SELECT count(*) FROM "Tasks" WHERE "Title" = '${title}'`)).toBe(1);
   await page.context().close();
 }, 90_000);
+
+test('without a connection the button for a new task says so and can be pressed again', async () => {
+  const page = await open(browser, 'demo-editor', '/tasks');
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const button = page.locator('[data-task-new]');
+  await page.route('**/Services/Tasks/Quick/Form', route => route.abort());
+  await page.goto('/tasks');
+  await button.click();
+  await page.getByRole('alert').getByText('لم يُفتح نموذج المهمة الجديدة').waitFor();
+  await check(page, errors);
+  await page.unroute('**/Services/Tasks/Quick/Form');
+  await button.click();
+  await page.locator('dialog[open]').waitFor();
+  expect(await page.getByText('لم يُفتح نموذج المهمة الجديدة').isVisible()).toBe(false);
+  await page.context().close();
+}, 60_000);
 
 test('whoever only reads finds no way to add or change', async () => {
   const page = await open(browser, 'demo-viewer', '/');

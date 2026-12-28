@@ -15,26 +15,29 @@ public sealed class TaskPageModel
     public required IReadOnlyDictionary<string, string> Kinds { get; init; }
     public required IReadOnlyDictionary<string, string> Visibilities { get; init; }
     public required IReadOnlyList<Workflow> Workflows { get; init; }
-    /// <summary>The names of the rights the person has, such as "Create". The page hides what is missing, and the service refuses it in any case.</summary>
+    /// <summary>The names of the rights the person has, such as "Create" and "TaskTimeReview". The page hides what is missing, and the service refuses it in any case.</summary>
     public required IReadOnlyList<string> Rights { get; init; }
 }
 
 [PageAuthorize(TaskPermissions.View)]
-public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer texts, ISqlConnections connections) : Controller
+public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer texts, ISqlConnections connections, TaskPages.Data data) : Controller
 {
-    public const string Overview = "~/tasks", Mine = "~/tasks/mine";
+    public const string Overview = "~/tasks", Mine = "~/tasks/mine", Time = "~/tasks/time";
 
     private static readonly string[] Known =
     [
         TaskPermissions.Create, TaskPermissions.EditOwn, TaskPermissions.EditTeam, TaskPermissions.EditProject, TaskPermissions.Assign, TaskPermissions.Archive, TaskPermissions.Restore, TaskPermissions.Delete,
-        TaskPermissions.Export, TaskPermissions.Projects, TaskPermissions.Teams, TaskPermissions.Settings, TaskPermissions.All,
+        TaskPermissions.Export, TaskPermissions.Projects, TaskPermissions.Teams, TaskPermissions.Settings, TaskPermissions.All, TimePermissions.Review, TimePermissions.Correct,
     ];
 
     [HttpGet(Overview)]
-    public IActionResult First() => View("~/Modules/Tasks/Overview/OverviewPage.cshtml", Model());
+    public IActionResult First() => View("~/Modules/Tasks/Overview/OverviewPage.cshtml", data.Model());
 
     [HttpGet(Mine)]
-    public IActionResult MyTasks() => View("~/Modules/Tasks/Mine/MyTasksPage.cshtml", Model());
+    public IActionResult MyTasks() => View("~/Modules/Tasks/Mine/MyTasksPage.cshtml", data.Model());
+
+    [HttpGet(Time)]
+    public IActionResult Hours() => View("~/Modules/Tasks/Time/TimePage.cshtml", data.Model());
 
     /// <summary>The same answer for a task that does not exist and one that the person may not see.</summary>
     [HttpGet("~/tasks/{id:int}")]
@@ -52,12 +55,6 @@ public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer t
         }
     }
 
-    private TaskPageModel Model()
-    {
-        using var connection = connections.NewFor<TaskRow>();
-        return ModelFor(connection, actors.Current, texts);
-    }
-
     /// <summary>For the pages of the other parts of the module.</summary>
     public static TaskPageModel ModelFor(System.Data.IDbConnection connection, TaskActor actor, ITextLocalizer texts, TaskRow? task = null)
     {
@@ -70,8 +67,18 @@ public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer t
             Priorities = EnumNames.Of(typeof(TaskPriority), texts),
             Kinds = EnumNames.Of(typeof(TaskKind), texts),
             Visibilities = EnumNames.Of(typeof(TaskVisibility), texts),
+            Rights = [.. Known.Where(actor.Has).Select(right => right.Replace("Tasks:", "", StringComparison.Ordinal).Replace(":", "", StringComparison.Ordinal))],
             Workflows = WorkflowDesk.Read(connection, actor, null),
-            Rights = [.. Known.Where(actor.Has).Select(right => right["Tasks:".Length..])],
         };
+    }
+
+    /// <summary>The same data for a page that lists tasks, also when the page belongs to another module.</summary>
+    public sealed class Data(TaskActors actors, ITextLocalizer texts, ISqlConnections connections)
+    {
+        public TaskPageModel Model()
+        {
+            using var connection = connections.NewFor<TaskRow>();
+            return ModelFor(connection, actors.Current, texts);
+        }
     }
 }

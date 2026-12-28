@@ -15,6 +15,8 @@ test('an event with hours keeps its length, and is never shorter than one step',
 
 test('whole days move by days, and take hours or give them up', () => {
   expect(movedBy(count, { days: 2, minutes: 45 }, zone, 15)).toEqual({ start: '2026-12-24', end: '2026-12-25' });
+  expect(movedBy(count, { days: 2, part: 'end' }, zone, 15)).toEqual({ start: '2026-12-22', end: '2026-12-25' });
+  expect(movedBy(count, { days: -5, part: 'end' }, zone, 15)).toEqual({ start: '2026-12-22', end: '2026-12-22' });
   expect(toHours('2026-12-24', 23 * 60 + 30, zone)).toEqual({ start: '2026-12-24T23:00:00+03:00', end: '2026-12-25T00:00:00+03:00' });
   expect(toWhole(call, zone, 1)).toEqual({ start: '2026-12-23', end: undefined });
   expect(toWhole({ ...call, end: '2026-12-22T21:00:00Z' }, zone)).toEqual({ start: '2026-12-22', end: undefined });

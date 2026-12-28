@@ -72,16 +72,24 @@
 .lz-events [data-taken] {
   opacity: 0.4;
 }
-.lz-hours [data-end] {
+.lz-events [data-end] {
   position: absolute;
   inset: auto 0 0;
   block-size: var(--lozema-space-2);
   cursor: ns-resize;
 }
+.lz-month [data-end] {
+  inset-block-start: 0;
+  inset-inline-start: auto;
+  block-size: auto;
+  inline-size: var(--lozema-space-2);
+  cursor: ew-resize;
+}
 
 .lz-month-day {
   display: inline-flex;
   align-items: center;
+  justify-self: start;
   gap: var(--lozema-space-1);
   min-inline-size: var(--lozema-target-min);
   min-block-size: var(--lozema-target-min);
@@ -101,10 +109,11 @@
 }
 
 /* The events of one day below each other. */
-.lz-events :is(td, header, .lz-agenda > li) > ul {
+.lz-events :is(td, header, li) > ul {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 2px;
+  margin-block-start: 2px;
 }
 
 /* The frame of the month, of the hours and of the list. */
@@ -133,9 +142,6 @@
 .lz-month :is(th, td) + * {
   border-inline-start: var(--lozema-line) var(--lozema-border-subtle);
 }
-.lz-month td > ul {
-  margin-block-start: 2px;
-}
 .lz-month-out {
   background: var(--lozema-bg-subtle);
 }
@@ -153,7 +159,7 @@
     padding-inline: 0;
     text-align: center;
   }
-  .lz-events .lz-month td > ul {
+  .lz-month td > :not(.lz-month-day) {
     display: none;
   }
   .lz-month-day {
@@ -180,8 +186,13 @@
 }
 
 /* The hours of one day or of seven. The head stays while the hours scroll. */
-.lz-hours {
+/* Pulling the end of an event needs a box around it. */
+.lz-month li,
+.lz-hours,
+.lz-hours ol {
   position: relative;
+}
+.lz-hours {
   max-block-size: 38rem;
   overflow: auto;
 }
@@ -225,7 +236,6 @@
   border-inline-start: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lz-hours ol {
-  position: relative;
   block-size: calc(24 * var(--lozema-space-12));
   /* With forced colors the browser would take the lines of the hours away. */
   forced-color-adjust: none;
@@ -270,9 +280,6 @@
 .lz-agenda > li + li {
   border-block-start: var(--lozema-line) var(--lozema-border-subtle);
 }
-.lz-agenda > li > .lz-month-day {
-  justify-self: start;
-}
 @media (min-width: 768px) {
   .lz-agenda > li {
     grid-template-columns: 14rem minmax(0, 1fr);
@@ -283,10 +290,8 @@
 /* On paper the events are read, not pressed. */
 @media print {
   /* Also the number of those that did not fit. */
-  .lz-events :is(.lz-event, .lz-month td .lz-btn) {
+  .lz-events li .lz-btn {
     display: flex;
-  }
-  .lz-events .lz-btn.lz-event {
     white-space: normal;
   }
   .lz-month .lz-from-tablet {
@@ -297,7 +302,9 @@
     background: none;
     color: inherit;
   }
-  .lz-events-head > :not(h2) {
+  .lz-events-head > :not(h2),
+  .lz-hours .lz-hours-names,
+  .lz-hours-today::after {
     display: none;
   }
   /* Seven days with their hours do not fit a sheet, so the events of each day stand below its name. */
@@ -308,13 +315,7 @@
     max-block-size: none;
     border: 0;
     overflow: visible;
-  }
-  .lz-hours section {
     break-inside: avoid;
-  }
-  .lz-hours .lz-hours-names,
-  .lz-hours-today::after {
-    display: none;
   }
   .lz-hours section > :is(header, ol),
   .lz-hours ol > li {

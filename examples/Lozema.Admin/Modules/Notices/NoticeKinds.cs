@@ -70,6 +70,7 @@ public static class NoticeKinds
         new(UpdateAvailable, UpdateAvailableName, UpdateAvailableText, "download", AddOnPermissions.Manage),
         new(UpdateFailed, UpdateFailedName, UpdateFailedText, "alert", AddOnPermissions.Manage, IsUrgent: true),
         .. TaskNoticeKinds.All,
+        .. TimeNotices.All,
         .. ApprovalTexts.NoticesFor(TaskPermissions.View),
     ];
 }

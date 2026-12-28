@@ -19,9 +19,14 @@ export const spanOf = (place: CalendarPlace, zone: string): Span => {
   return { day: start.date, from, to: end ? Math.max(from, daysBetween(start.date, end.date) * FULL_DAY + minutesOf(end.time)) : from + 30 };
 };
 
-/** The same event later or earlier. An event of whole days moves by days only. */
+/** The same event later or earlier. An event of whole days moves by days only, and its end never comes before its start. */
 export const movedBy = (event: CalendarEvent, { days = 0, minutes = 0, part = 'all' }: { days?: number; minutes?: number; part?: Part }, zone: string, step: number): CalendarPlace => {
-  if (isWhole(event)) return { start: addDays(event.start, days), end: event.end === undefined ? undefined : addDays(event.end, days) };
+  if (isWhole(event)) {
+    const { start, end } = event;
+    if (part === 'all') return { start: addDays(start, days), end: end && addDays(end, days) };
+    const last = addDays(end ?? start, days);
+    return { start, end: last > start ? last : start };
+  }
   const span = spanOf(event, zone);
   return momentsOf(shifted({ ...span, day: addDays(span.day, days) } as Taking, minutes, part, step), zone);
 };

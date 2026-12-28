@@ -66,3 +66,7 @@ Only pictures are accepted until the server has a scanner. `Files:Scanner` (in t
 - A file that was clean when it came is not checked again when the scanner learns something new.
 
 - Internal notes do not tell the history of the task that they exist, on purpose.
+
+## Search and cards
+
+`has:comments` and `has:attachment` (`لها:تعليقات`, `لها:مرفقات`) find tasks with them, and the answer for the board counts them for each card (`Comments/TalkFacts.cs`). Drafts and what was removed never count, and internal notes with their files count only for those who may read them.

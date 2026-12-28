@@ -71,7 +71,7 @@ export interface Task {
 
 export interface WorkflowStatus { StatusId: number; ArabicName: string; EnglishName?: string; Category: State; Tone: Tone; IsDefault: boolean; NeedsApproval: boolean }
 export interface Workflow { WorkflowId: number; ArabicName: string; EnglishName?: string; IsDefault: boolean; OnlyListed: boolean; Statuses: WorkflowStatus[]; Steps: { FromStatusId: number; ToStatusId: number; Needs: string[] }[] }
-export type Right = 'Create' | 'EditOwn' | 'EditTeam' | 'EditProject' | 'Assign' | 'Archive' | 'Restore' | 'Delete' | 'Export' | 'Projects' | 'Teams' | 'Settings' | 'All';
+export type Right = 'Create' | 'EditOwn' | 'EditTeam' | 'EditProject' | 'Assign' | 'Archive' | 'Restore' | 'Delete' | 'Export' | 'Projects' | 'Teams' | 'Settings' | 'All' | 'TaskTimeReview' | 'TaskTimeCorrect';
 
 /** TaskPageModel of the server. */
 export interface TaskPage {
@@ -82,7 +82,16 @@ export interface TaskPage {
   Workflows: Workflow[];
   Rights: Right[];
 }
-export const page = pageData<TaskPage>();
+/* A page of another module has data of its own, and that for the tasks beside it, see Records/_RecordTasks.cshtml. */
+const beside = document.getElementById('task-data');
+export const page: TaskPage = beside ? (JSON.parse(beside.textContent) as TaskPage) : pageData<TaskPage>();
+
+/* Reminders come at the hour where the person is, so the server hears once when their device is in another zone, see TaskNotices.ZoneOf. */
+const ZONE = `tasks-zone-${page.Me}`;
+try {
+  if (localStorage.getItem(ZONE) !== zone) void ask('Tasks/Notice/See', { TimeZone: zone }).then(() => localStorage.setItem(ZONE, zone), () => { /* The next page says it again. */ });
+} catch { /* Without a storage the zone of the company holds. */ }
+
 /** Only hides what would be refused. The server decides. */
 export const may = (right: Right): boolean => page.Rights.includes(right);
 
@@ -96,6 +105,8 @@ export interface TaskFilter {
   Tags?: string[];
   RecordType?: string;
   RecordId?: string;
+  /** The tasks behind a report, behind one of its numbers, or behind one number of one row, see Reports/TaskReports.cs. */
+  Report?: { Key: string; By?: string; From?: string; To?: string; Measure?: string; Row?: string };
 }
 export interface TaskListRequest { Filter?: TaskFilter; EqualityFilter?: Record<string, unknown>; ContainsText?: string; Sort?: string[]; Skip?: number; Take?: number }
 export interface TaskListResponse extends ListResponse<Task> { People: Record<string, string> }
@@ -107,6 +118,8 @@ export const listTasks = (request: TaskListRequest): Promise<TaskListResponse> =
 /** Writes the same into each of the tasks. The answer names those that did not change. `null` empties a field. */
 export const changeTasks = async (ids: readonly number[], entity: { [Field in keyof Task]?: Task[Field] | null }): Promise<Failure[]> =>
   (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/UpdateMany', { TaskIds: ids, Entity: entity })).Failed;
+/** Asks the person first where a rule about subtasks wants it. False: nothing may change. */
+export const agreed = (ids: readonly number[], statusId?: number | null): Promise<boolean> => import('./Subtasks/beforeDone.tsx').then(part => part.default(ids, statusId));
 export const archiveTasks = async (ids: readonly number[]): Promise<Failure[]> => (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/Archive', { TaskIds: ids })).Failed;
 export const restoreTasks = async (ids: readonly number[]): Promise<Failure[]> => (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/Restore', { TaskIds: ids })).Failed;
 
@@ -120,7 +133,7 @@ export const everybody = (): Promise<Person[]> => {
 };
 
 /** What a page knows already about a task that somebody wants to add. */
-export interface NewTask { Title?: string; DueDate?: string; ProjectId?: number; StatusId?: number; ParentId?: number; AssigneeId?: number; SectionId?: number; MilestoneId?: number; Records?: { RecordType: string; RecordId: string }[] }
+export interface NewTask { Title?: string; DueDate?: string; /** With it goes the zone of the clock. */ DueTime?: string; TimeZone?: string; ProjectId?: number; StatusId?: number; ParentId?: number; AssigneeId?: number; SectionId?: number; MilestoneId?: number; Records?: { RecordType: string; RecordId: string }[] }
 /** Opens the small form over the page, see Quick/quickTask.tsx. */
 export const newTask = (detail: NewTask = {}): void => { document.dispatchEvent(new CustomEvent('tasks:new', { detail })); };
 /** Runs after a task was added with that form. Returns what ends it. */

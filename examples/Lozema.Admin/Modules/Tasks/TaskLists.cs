@@ -3,7 +3,6 @@ using Lozema.AspNetCore.Search;
 
 namespace Lozema.Admin.Tasks;
 
-/// <summary>The people and the tags of tasks, which have tables of their own.</summary>
 /// <summary>What every answer with tasks holds beside them, for the list, its groups and the board. <see cref="TaskLists.Finish"/> fills it.</summary>
 public interface ITaskAnswer
 {
@@ -13,6 +12,7 @@ public interface ITaskAnswer
     IReadOnlyDictionary<int, IReadOnlyDictionary<int, object>> OwnValues { get; set; }
 }
 
+/// <summary>The people and the tags of tasks, which have tables of their own.</summary>
 internal static class TaskLists
 {
     private sealed class Person

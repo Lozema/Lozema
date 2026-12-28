@@ -29,6 +29,8 @@ public sealed partial class JobRunner(IEnumerable<IJob> jobs, ISqlConnections co
     public const int KeptRuns = 100;
     private const int LongestError = 500;
     private static readonly TimeSpan Look = TimeSpan.FromMinutes(1);
+    /// <summary>The timer is never exact. Without this a job of every minute misses each look that comes a little early, and runs every second minute.</summary>
+    private static readonly TimeSpan Early = TimeSpan.FromSeconds(5);
 
     /// <summary>When each job is due next, as far as this server knows.</summary>
     private readonly ConcurrentDictionary<string, DateTime> notBefore = new();
@@ -100,13 +102,13 @@ public sealed partial class JobRunner(IEnumerable<IJob> jobs, ISqlConnections co
                 return null;
             var now = clock.GetUtcNow().UtcDateTime;
             var last = connection.Query<DateTime?>("""SELECT max("StartedDate") FROM "JobRuns" WHERE "JobKey" = @key""", new { key = job.Key }).Single();
-            if (onlyIfDue && last is DateTime at && at + job.Every > now)
+            if (onlyIfDue && last is DateTime at && at + job.Every - Early > now)
             {
-                notBefore[job.Key] = at + job.Every;
+                notBefore[job.Key] = at + job.Every - Early;
                 Unlock(connection, job);
                 return null;
             }
-            notBefore[job.Key] = now + job.Every;
+            notBefore[job.Key] = now + job.Every - Early;
             EndLeftOver(connection, job, now);
             var id = connection.Query<long>("""
                 INSERT INTO "JobRuns" ("JobKey", "StartedDate", "UserId") VALUES (@key, @now, @userId) RETURNING "JobRunId"

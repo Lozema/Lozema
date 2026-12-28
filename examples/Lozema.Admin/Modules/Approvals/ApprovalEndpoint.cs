@@ -17,6 +17,8 @@ public sealed class ApprovalListResponse : ServiceResponse
     /// <summary>The newest first.</summary>
     public required IReadOnlyList<Approval> Approvals { get; init; }
     public required bool MayAsk { get; init; }
+    /// <summary>The names of <see cref="ApprovalState"/> in the language of the reader.</summary>
+    public required IReadOnlyDictionary<string, string> StateNames { get; init; }
 }
 
 public sealed class ApprovalPerson
@@ -83,6 +85,8 @@ public sealed class RemoveStandInRequest : ServiceRequest
 public sealed class StandInsResponse : ServiceResponse
 {
     public required IReadOnlyList<StandIn> StandIns { get; init; }
+    /// <summary>The signed-in person, to tell apart who stands in for whom.</summary>
+    public required int Me { get; init; }
 }
 
 public sealed class ApprovalPolicy : ServiceResponse
@@ -101,7 +105,7 @@ public sealed class ApprovalPolicyRequest : ServiceRequest
 /// </summary>
 [Route("Services/Approvals/Approval/[action]")]
 [ConnectionKey("Default"), ServiceAuthorize]
-public sealed class ApprovalEndpoint(ApprovalDesk desk, HandledRequests handled, NoticeStore people, IEnumerable<IApprovalSubject> subjects) : ServiceEndpoint
+public sealed class ApprovalEndpoint(ApprovalDesk desk, HandledRequests handled, NoticeStore people, IEnumerable<IApprovalSubject> subjects, ITextLocalizer texts) : ServiceEndpoint
 {
     /// <summary>Before every service, also one that is added later: see <see cref="ApprovalDesk.Current"/>.</summary>
     public override void OnActionExecuting(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context)
@@ -163,7 +167,16 @@ public sealed class ApprovalEndpoint(ApprovalDesk desk, HandledRequests handled,
     public WaitingResponse Waiting(IDbConnection connection) => new() { Decisions = desk.Waiting(connection, desk.Current) };
 
     [HttpPost]
-    public StandInsResponse StandIns(IDbConnection connection) => new() { StandIns = desk.StandInsOf(connection, desk.Current.UserId) };
+    public StandInsResponse StandIns(IDbConnection connection)
+    {
+        var me = desk.Current.UserId;
+        return new() { StandIns = desk.StandInsOf(connection, me), Me = me };
+    }
+
+    /// <summary>Who can stand in: everybody else who decides about something.</summary>
+    [HttpPost]
+    public ApprovalPeopleResponse StandInPeople(IDbConnection connection) =>
+        new() { People = [.. desk.Deciders(connection, people).Where(one => one.Key != desk.Current.UserId).Select(one => new ApprovalPerson { UserId = one.Key, Name = one.Value })] };
 
     [HttpPost]
     public StandInsResponse AddStandIn(IUnitOfWork uow, StandInRequest request)
@@ -199,5 +212,6 @@ public sealed class ApprovalEndpoint(ApprovalDesk desk, HandledRequests handled,
     {
         Approvals = desk.List(connection, actor, subject ?? "", subjectId),
         MayAsk = subjects.First(one => one.Key == subject).MayAsk(connection, actor, subjectId) && ApprovalDesk.StateOf(connection, subject!, subjectId) is not ApprovalState.Waiting,
+        StateNames = EnumNames.Of(typeof(ApprovalState), texts),
     };
 }

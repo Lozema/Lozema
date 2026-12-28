@@ -27,23 +27,23 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [
-        181
+        181,
+        189
       ],
       "evidence": [
-        "`TaskCommentTests.cs`: 11 tests on PostgreSQL 18, 2026-12-24"
+        "`TaskCommentTests.cs`: 11 tests on PostgreSQL 18, 2026-12-24",
+        "`tests/app/tasks-comments.test.ts`: naming a person, answer, reaction, edit with its history and removal, in Arabic and English, 2026-12-24"
       ],
-      "limitations": [
-        "No page yet"
-      ]
+      "limitations": []
     },
     {
       "id": "TM-09.2",
@@ -69,22 +69,23 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [
-        181
+        181,
+        189
       ],
       "evidence": [
-        "`TaskFileTests.cs`: 5 tests on PostgreSQL 18, 2026-12-24"
+        "`TaskFileTests.cs`: 5 tests on PostgreSQL 18, 2026-12-24",
+        "`tests/app/tasks-files.test.ts`: sent, shown, in a comment, refused by content, removed, 2026-12-24"
       ],
       "limitations": [
-        "No page yet",
         "Without ClamAV on the server only pictures are accepted; never tried with ClamAV itself"
       ]
     },
@@ -108,23 +109,23 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [
-        181
+        181,
+        189
       ],
       "evidence": [
-        "`TaskCommentTests.What_is_new_is_counted_for_each_person_alone`, 2026-12-24"
+        "`TaskCommentTests.What_is_new_is_counted_for_each_person_alone`, 2026-12-24",
+        "`tests/app/tasks-comments.test.ts`: the other person sees the comment as new, 2026-12-24"
       ],
-      "limitations": [
-        "No page yet"
-      ]
+      "limitations": []
     }
   ]
 }

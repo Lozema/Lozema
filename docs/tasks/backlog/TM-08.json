@@ -22,17 +22,22 @@
         "tests/app/tasks-subtasks.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        184
+      ],
+      "evidence": [
+        "Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
+      ],
       "limitations": []
     },
     {
@@ -54,18 +59,24 @@
         "tests/dotnet/Lozema.Admin.Tests/TaskSubtaskTests.cs"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "pull_requests": [
+        184
+      ],
+      "evidence": [
+        "Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24"
+      ],
+      "limitations": [
+        "The page of a project does not show the rule yet, only the settings of the company"
+      ]
     },
     {
       "id": "TM-08.3",
@@ -87,17 +98,22 @@
         "tests/app/tasks-subtasks.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        184
+      ],
+      "evidence": [
+        "Server: `TaskChecklistTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
+      ],
       "limitations": []
     },
     {
@@ -116,20 +132,26 @@
         "examples/Lozema.Admin/Modules/Tasks/Dependencies/"
       ],
       "required_tests": [
-        "tests/dotnet/Lozema.Admin.Tests/TaskDependencyTests.cs"
+        "tests/dotnet/Lozema.Admin.Tests/TaskDependencyTests.cs",
+        "tests/app/tasks-subtasks.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        184
+      ],
+      "evidence": [
+        "Server: `TaskDependencyTests.cs`, 6 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
+      ],
       "limitations": []
     }
   ]

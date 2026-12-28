@@ -270,6 +270,13 @@ public sealed class ApprovalDesk(IEnumerable<IApprovalSubject> subjects, AccessR
         return NamesOf(connection, able);
     }
 
+    /// <summary>Everybody who has the right to decide about some kind of thing.</summary>
+    public IReadOnlyDictionary<int, string> Deciders(IDbConnection connection, NoticeStore people)
+    {
+        ArgumentNullException.ThrowIfNull(people);
+        return NamesOf(connection, [.. all.Values.SelectMany(one => people.PeopleWith(connection, one.Right)).Distinct()]);
+    }
+
     /// <summary>The state of the last approval of a thing that still holds: null when there is none, or when it was used up.</summary>
     public static string? StateOf(IDbConnection connection, string subject, int subjectId) => connection.Query<string?>("""
         SELECT "State" FROM "Approvals" WHERE "Subject" = @subject AND "SubjectId" = @subjectId AND "SpentDate" IS NULL ORDER BY "ApprovalId" DESC LIMIT 1

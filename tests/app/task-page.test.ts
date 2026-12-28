@@ -1,7 +1,7 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
-import { call, open, sql } from './app.ts';
+import { call, newPerson, open, sql } from './app.ts';
 import { check } from './check.ts';
 
 /* TM-05: a task over a list and on a page of its own. */
@@ -50,14 +50,15 @@ test('a task opens over the list, is changed and saved, and unsaved work is not 
 }, 90_000);
 
 test('the page of a task: both layouts, description, activity', async () => {
-  const page = await open(browser, 'app-en', '/tasks/mine');
+  newPerson('own-layout', 'Person With Layouts');
+  const page = await open(browser, 'own-layout', '/tasks/mine');
   const errors = errorsOf(page);
   const id = await add(page, { Title: 'A page of its own', Description: '<p>Before</p>' });
   await page.goto(`/tasks/${id}`);
   await page.locator('#task-Title').waitFor();
   expect(await page.title()).toContain('A page of its own');
   await page.getByRole('button', { name: 'Edit description' }).click();
-  const editor = page.locator('.lz-rich [contenteditable="true"]');
+  const editor = page.locator('#task-Description');
   await editor.click();
   await page.keyboard.press('Control+End');
   await page.keyboard.type(' and after');

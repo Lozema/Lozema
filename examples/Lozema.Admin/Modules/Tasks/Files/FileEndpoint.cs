@@ -1,5 +1,6 @@
 using System.Data;
 using Lozema.AspNetCore.Hosting;
+using Lozema.Admin.Host.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Tasks;
@@ -39,7 +40,7 @@ public sealed class FileLimitsRequest : ServiceRequest
 /// <summary>TM-09.2. The contract in words: docs/tasks/api.md.</summary>
 [Route("Services/Tasks/File/[action]")]
 [ConnectionKey(typeof(TaskRow)), ServiceAuthorize(TaskPermissions.View)]
-public sealed class FileEndpoint(TaskActors actors, TaskFiles files) : ServiceEndpoint
+public sealed class FileEndpoint(TaskActors actors, TaskFiles files, ITextLocalizer texts) : ServiceEndpoint
 {
     private const long LargestRequest = (TaskFileLimits.LargestAllowed * 1_048_576L) + 100_000;
 
@@ -75,7 +76,12 @@ public sealed class FileEndpoint(TaskActors actors, TaskFiles files) : ServiceEn
     }
 
     [HttpPost, ServiceAuthorize(TaskPermissions.Settings)]
-    public TaskFileLimits Limits(IDbConnection connection) => TaskFiles.LimitsOf(connection, actors.Current.CompanyId);
+    public TaskFileLimits Limits(IDbConnection connection)
+    {
+        var limits = TaskFiles.LimitsOf(connection, actors.Current.CompanyId);
+        limits.KindNames = EnumNames.Of(typeof(FileKind), texts);
+        return limits;
+    }
 
     [HttpPost, ServiceAuthorize(TaskPermissions.Settings)]
     public TaskFileLimits SetLimits(IUnitOfWork uow, FileLimitsRequest request)

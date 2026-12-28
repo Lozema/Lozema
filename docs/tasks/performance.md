@@ -1,6 +1,6 @@
 # Speed of the task management
 
-**Nothing here has been measured yet.** These budgets were written on 2026-12-24, before the first measurement (TM-19). A budget is not raised because a measurement misses it; a miss is repaired or named in [limitations.md](limitations.md).
+**Only a first look at some services has been taken, see the end. The measurement itself is TM-19.** These budgets were written on 2026-12-24, before the first measurement (TM-19). A budget is not raised because a measurement misses it; a miss is repaired or named in [limitations.md](limitations.md).
 
 ## Budgets
 
@@ -38,3 +38,16 @@ Questions to the database: at most 12 for a request, and the same number for 1 r
 ## Conditions
 
 Every measurement names processor, memory, disk, PostgreSQL and its settings, the number of tasks, how many people ask at once, and the first request after a start apart from the others. The data is invented, the same each time, and stands in a database of its own. The program refuses any other. It never runs against staging or production.
+
+## A first look, 2026-12-24
+
+One person, one request at a time, through the web server of the tests; cloud container with 4 cores, PostgreSQL 16 without writing to the disk at once. 100,000 tasks, 9,500 of them in one project, 5,000 dependencies. Middle of the requests after the first one, with the first one in brackets. It says that nothing is far from its budget, not that the budgets are kept.
+
+| Request | Time |
+| --- | --- |
+| Tree of 2,000 subtasks | 285 ms (422) |
+| Timeline, 500 of 9,500 rows | 78 ms (178) |
+| Critical path of 9,500 tasks | 68 ms (124) |
+| Calendar of five weeks, 1,000 tasks | 56 ms (109) |
+| Preview of new dates for a chain of 10 | 26 ms (59) |
+| New dependency in a chain of 5,000 | 43 ms (76) |

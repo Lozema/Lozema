@@ -17,11 +17,11 @@ interface Taken {
   day: string;
   /** Minutes after midnight where the hand began. */
   at: number;
-  /** Pixels of one minute. */
+  /** Pixels of one minute. None in a month, where only days are told apart. */
   minute: number;
 }
 
-/** Lets the events of a week or a day be pulled, stretched and made. The head of a day takes them as events of the whole day. It loads after the page is there. Returns what ends it. */
+/** Lets the events of a week or a day be pulled, stretched and made, and those of a month be pulled and stretched by days. The head of a day takes them as events of the whole day. It loads after the page is there. Returns what ends it. */
 export function pullHours(box: HTMLElement, { now, onWish, onEnd }: PullHours): () => void {
   let last: CalendarPlace | null = null;
   const columns = () => [...box.querySelectorAll<HTMLElement>('[data-day]')];
@@ -35,14 +35,16 @@ export function pullHours(box: HTMLElement, { now, onWish, onEnd }: PullHours): 
       const [from, to] = [at, at + dy / minute].toSorted((a, b) => a - b) as [number, number];
       return momentsOf({ day, from: Math.max(0, Math.floor(from / step) * step), to: Math.min(FULL_DAY, Math.ceil(to / step) * step) }, zone);
     }
-    const minutes = Math.round(dy / minute / step) * step;
-    if (part !== 'all') return movedBy(event, { minutes, part }, zone, step);
     const column = columns().find(one => {
-      const { left, right } = one.getBoundingClientRect();
-      return x >= left && x < right;
+      const { left, right, top, bottom } = one.getBoundingClientRect();
+      return x >= left && x < right && (minute || (y >= top && y < bottom));
     });
     const to = column?.dataset['day'] ?? day;
     const days = daysBetween(day, to);
+    /* In a month. Outside of the days it stays where it was last. */
+    if (!minute) return (!column && last) || movedBy(event, { days, part }, zone, step);
+    const minutes = Math.round(dy / minute / step) * step;
+    if (part !== 'all') return movedBy(event, { minutes, part }, zone, step);
     const isInHead = column !== undefined && y < column.querySelector('header')!.getBoundingClientRect().bottom;
     if (isWhole(event)) return isInHead || !column ? movedBy(event, { days }, zone, step) : toHours(to, Math.round(minuteAt(column, y) / step) * step, zone);
     return isInHead ? toWhole(event, zone, days) : movedBy(event, { days, minutes }, zone, step);
@@ -54,7 +56,7 @@ export function pullHours(box: HTMLElement, { now, onWish, onEnd }: PullHours): 
       const element = target.closest<HTMLElement>('[data-event]');
       const event = now().find(element?.dataset['event']);
       if (element ? !event : !now().mayAdd || target.tagName !== 'OL') return null;
-      return { event: event ?? null, part: (target.closest<HTMLElement>('[data-end]')?.dataset['end'] ?? 'all') as Part, day: column.dataset['day']!, at: 0, minute: column.querySelector('ol')!.getBoundingClientRect().height / FULL_DAY };
+      return { event: event ?? null, part: (target.closest<HTMLElement>('[data-end]')?.dataset['end'] ?? 'all') as Part, day: column.dataset['day']!, at: 0, minute: (column.querySelector('ol')?.getBoundingClientRect().height ?? 0) / FULL_DAY };
     },
     onPull: (taken, by) => {
       /* What is held says only how far it went, so the start is where the hand is now, less that. */

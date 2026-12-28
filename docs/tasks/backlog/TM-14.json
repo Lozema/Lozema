@@ -27,21 +27,23 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [
-        "`ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24"
+      "pull_requests": [
+        181,
+        189
       ],
-      "limitations": [
-        "No page yet"
-      ]
+      "evidence": [
+        "`ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24",
+        "`tests/app/tasks-approvals.test.ts`: asked on the task, refused with a reason on `/approvals`, 2026-12-24"
+      ],
+      "limitations": []
     },
     {
       "id": "TM-14.2",
@@ -63,21 +65,23 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [
-        "`ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24"
+      "pull_requests": [
+        181,
+        189
       ],
-      "limitations": [
-        "No page yet"
-      ]
+      "evidence": [
+        "`ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24",
+        "`tests/app/tasks-approvals.test.ts`: a stand-in begins and ends on `/approvals`, 2026-12-24"
+      ],
+      "limitations": []
     }
   ]
 }

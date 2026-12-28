@@ -36,6 +36,23 @@ export interface RichTextEditorProps {
   target?: RefObject<TextTarget | null> | undefined;
   /** The name, when there is no `Field` around it. */
   'aria-label'?: string | undefined;
+  /** Something of the page that helps while people write, such as a list of names after an @. It is drawn again with every change in the text. */
+  renderHelper?: ((props: TextHelperProps) => ReactNode) | undefined;
+}
+/** What a helper may do with the text. It names no part of the editor below, so a page needs no package of its own for it. */
+export interface TextHandle {
+  isFocused: boolean;
+  state: { selection: { empty: boolean; from: number; $from: { parentOffset: number; parent: { textBetween: (from: number, to: number, block?: string, leaf?: string) => string } } } };
+  chain: () => { focus: () => { insertContentAt: (place: { from: number; to: number }, content: { type: 'text'; text: string }) => { run: () => boolean } } };
+  on: (event: 'focus' | 'blur', tell: () => void) => TextHandle;
+  off: (event: 'focus' | 'blur', tell: () => void) => TextHandle;
+}
+export interface TextHelperProps {
+  editor: TextHandle;
+  /** The box around the text. */
+  anchor: RefObject<HTMLElement | null>;
+  /** Gives the text more attributes, such as `aria-activedescendant`. */
+  onNames: (names: Record<string, string>) => void;
 }
 
 /* These signs are used here only, so they are not in the set of icons that every page loads. */
@@ -167,6 +184,11 @@ function Tools({ editor, id, placeholders, tools, onPicture }: { editor: Editor;
   );
 }
 
+/** So many reports are remembered while a page does not answer. Nobody types more letters in the time that a page needs to draw. */
+const MOST_TOLD = 100;
+
+const Helper = ({ render, ...props }: TextHelperProps & { render: (props: TextHelperProps) => ReactNode }) => render(props);
+
 const htmlOf = (editor: Editor) => (editor.isEmpty ? '' : editor.getHTML());
 
 const propsOf = (names: string, picture: RefObject<PictureControl | null>) => ({
@@ -177,7 +199,7 @@ const propsOf = (names: string, picture: RefObject<PictureControl | null>) => ({
 });
 
 /** A text with titles, lists, links and tables, in Arabic and English. Each paragraph follows the direction of its first letter, or the one that was chosen for it. */
-export function RichTextEditor({ value, onChange, readOnly = false, disabled = false, placeholders = [], pictures, tools = TOOLS, target, 'aria-label': label }: RichTextEditorProps): ReactNode {
+export function RichTextEditor({ value, onChange, readOnly = false, disabled = false, placeholders = [], pictures, tools = TOOLS, target, renderHelper, 'aria-label': label }: RichTextEditorProps): ReactNode {
   const newId = useId();
   const { aria, field } = useFieldLink();
   const id = aria.id ?? newId;
@@ -188,15 +210,16 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
   /* What the page holds or is about to give back: the newest is last. */
   const told = useRef([value]);
   const isEditable = !readOnly && !disabled;
+  const [more, setMore] = useState<Record<string, string>>();
   const changed = useEffectEvent((html: string) => {
     if (html === told.current.at(-1)) return;
-    told.current = [...told.current, html].slice(-50);
+    told.current = [...told.current, html].slice(-MOST_TOLD);
     onChange?.(html);
   });
   /* The part that is written in belongs to the editor, so its names are set there. */
   const names: Record<string, string | undefined> = {
     'id': id, 'class': 'lz-rich-text', 'role': isEditable || disabled ? 'textbox' : 'document', 'aria-multiline': isEditable || disabled ? 'true' : undefined, 'aria-label': label, 'aria-labelledby': label === undefined ? field?.labelId : undefined, 'aria-describedby': aria['aria-describedby'],
-    'aria-invalid': aria['aria-invalid'] ? 'true' : undefined, 'aria-required': aria['aria-required'] ? 'true' : undefined, 'aria-disabled': disabled ? 'true' : undefined, 'tabindex': disabled ? undefined : '0',
+    'aria-invalid': aria['aria-invalid'] ? 'true' : undefined, 'aria-required': aria['aria-required'] ? 'true' : undefined, 'aria-disabled': disabled ? 'true' : undefined, 'tabindex': disabled ? undefined : '0', ...more,
   };
   const key = JSON.stringify(names);
   const first = useEffectEvent(() => ({ content: value, editable: isEditable, editorProps: propsOf(key, picture) }));
@@ -258,6 +281,7 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
     <div className="lz-rich" onKeyDown={toTools}>
       {editor && isEditable ? <Tools editor={editor} id={id} placeholders={placeholders} tools={tools} onPicture={pictures && (() => picture.current?.open())} /> : null}
       <div ref={place} />
+      {editor && isEditable && renderHelper ? <Helper render={renderHelper} editor={editor} anchor={place} onNames={setMore} /> : null}
       {editor && isEditable && pictures ? <pictures.Panel {...pictures.options} editor={editor} control={picture} /> : null}
     </div>
   );

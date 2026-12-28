@@ -65,6 +65,43 @@ A change of several tasks takes up to 200. Each stands for itself: `Failed` has 
 
 `Sections` and `Milestones` of a project replace the whole list. One with an `Id` keeps its tasks; one that is missing is removed and its tasks stay in the project.
 
+## Subtasks, checklists, dependencies
+
+Adding, moving, promoting and ordering subtasks are `Task/Create`, `Task/Update` with `ParentId`, and `Task/Move`.
+
+| Service | Asks for | Answers |
+| --- | --- | --- |
+| `Subtask/Tree` | `TaskId` | `Tasks` in the order of reading with `ParentId` and `Level`, at most 2,000, and `IsCut`. What is under a hidden task stands under the nearest one that is seen |
+| `Subtask/BeforeDone` | `TaskIds` | Those with something open: `OpenSubtasks`, `OpenRequiredItems`, `WhenOpen`. For `warn` the page asks the person before it completes the task |
+| `Subtask/Rule`, `Subtask/SaveRule` | `ProjectId`, or none for the company; `WhenOpen` is `allow`, `warn`, `refuse`, or `null` to follow the company | `WhenOpen`, `Own`, `MayChange` |
+| `Checklist/Of` | `TaskId` | `Checklists` with `Items`, `MayEdit` |
+| `Checklist/Add`, `Rename`, `Remove` | `TaskId` with `RequestId`, or `ChecklistId` with `Version` | `Id` |
+| `Checklist/AddItem`, `ChangeItem`, `RemoveItem`, `MoveItem` | `Item` holds the whole item: `Title`, `IsRequired`, `AssigneeId`, `DueDate`. A move names `ChecklistId` and `AfterId` | `Id` |
+| `Checklist/Tick` | `ItemId`, `IsDone`. Also for the person to whom the item is assigned | |
+| `Checklist/Templates`, `SaveTemplate`, `RemoveTemplate`, `UseTemplate` | `TemplateId`, `Entity`, `TaskId` | Own and shared lists |
+| `Dependency/Of` | `TaskId` | `Before` and `After`. A hidden task in `Before` has `IsHidden` and no number; one in `After` is left out |
+| `Dependency/Add`, `Change`, `Remove` | `TaskId`, `BeforeId`, `Kind` (`fs`, `ss`, `ff`, `sf`), `LagDays` in work days, −365 to 365 | `Id` |
+
+## Work days, calendar, recurrence, timeline
+
+A day is `2026-12-22` and never passes through a time zone. An hour is `2026-12-22T10:30` by the clocks of the `TimeZone` in the request.
+
+| Service | Asks for | Answers |
+| --- | --- | --- |
+| `WorkDays/Retrieve`, `WorkDays/Save` | The whole settings with `Version`. Saving needs `Tasks:Settings` | `WorkDays` and `FirstDay` (0 is Sunday), `DayMinutes`, `Holidays` |
+| `Calendar/Read` | `From`, `To` (100 days at most), `TimeZone`, `Filter`, `ProjectId`, `TeamId` | At most 1,000 `Items` with `Start` and `End`, `IsCut`, `Today`, `DaysOff`. An item with `Planned` is a day of a series that has no task yet |
+| `Calendar/Move` | `TaskId`, `Version`, `Start`, `End` | `TaskId` |
+| `Recurrence/Of` | `TaskId` | Rule, state, `Problem`, the last 20 and the next 10 |
+| `Recurrence/Preview` | `Rule` with `From` | `Next` |
+| `Recurrence/Save`, `Remove`, `Pause` | `Rule`, `TimeZone`, `DaysAhead` (0 to 60), `Version` of the series; `Pause` | |
+| `Recurrence/Change` | `Scope` (`one`, `following`, `all`), `Entity`, `Version` of the task | |
+| `Recurrence/Skip`, `MakeEarly` | `Day` of a planned one. `Skip` without a day cancels the task itself | `TaskId` |
+| `Timeline/Read` | `ProjectId`, `TimeZone`, `Skip`, `Take` (500 at most), `OnlyOpen`, `BaselineId` | `Tasks`, `TotalCount`, `Links`, `Sections`, `Milestones`, `First`, `Last`, `DaysOff` |
+| `Timeline/Preview` | `Moves` with `TaskId`, `StartDate`, `DueDate` | `Changes`: the wished ones and what follows, with `Stays` and `IsTooEarly`; `Hidden` is a number. Writes nothing |
+| `Timeline/Apply` | `Moves` with `Version`, 200 at most | All of them or none |
+| `Timeline/Critical` | `ProjectId` | `SlackDays` of each open task with a date; `IsPartial` when the project has tasks that the reader does not see |
+| `Timeline/Baselines`, `SaveBaseline`, `RemoveBaseline` | `ProjectId`, `Name`, `BaselineId`. Writing needs a manager of the project | |
+
 ## Templates: `Template/…`
 
 | Service | Asks for | Answers |
@@ -97,6 +134,19 @@ Every answer with tasks has `OwnValues`: by the number of the task, then of the 
 | `number`, `date` | `is`, `from`, `to`, `empty`, `filled` |
 | `choice`, `person`, `yesno` | `is` with one value or a list, `empty`, `filled` |
 
+## Reports: `Report/…`
+
+They need `Tasks:Reports`. The request is that of `Task/List`, with `Filter.Report`: `Key`, `From`, `To`, `By`. All other filters and the search hold as well.
+
+| Service | Asks for | Answers |
+| --- | --- | --- |
+| `List` | | `Reports` with `Key`, `Name`, `Formula`, `By`, `OverPeriod`, `NeedsProject`. `MayExport` |
+| `Read` | `Filter.Report`, `TimeZone` | `Found` with `Columns`, `Rows`, `Total`, `LeftOut` |
+| `Export` | The same and `Format`. Needs `Tasks:Export` | The table as a file |
+| `Counts` | `By` and the filters of a list. Needs only `Tasks:View` | `Groups` with `Count`, for the dashboard |
+
+The tasks behind a number: `Task/List` with the same request and `Filter.Report.Measure`, the key of the column, and `Row`, the key of the row. The formulas: [metrics.md](metrics.md).
+
 ## Codes of refusals
 
 | Code | Means |
@@ -117,9 +167,33 @@ Every answer with tasks has `OwnValues`: by the number of the task, then of the 
 | `PrivateStays`, `PersonalStays`, `SharedTasks` | It has to be shared, or made private, first |
 | `PersonCannotOpen`, `NoSuchPerson` | The person cannot get a task |
 | `BoardChanged` | The neighbour card is gone. Load the column again |
+| `SubtasksOpen`, `ChecklistOpen`, `TaskIsDone` | A completed task has no open subtasks where the project says so, and no open required item |
+| `ProgressIsCounted` | It follows from the subtasks |
+| `Circle`, `OwnTree`, `AlreadyThere` | A dependency that cannot be |
+| `NoSeries`, `DueNeeded`, `WrongRule`, `NotPlanned`, `DatesByRule`, `NoCancelled` | A series |
 | `NoSuchRecord` | Unknown kind, missing record, or no right to it |
 
-The others name a wrong field: `TitleNeeded`, `NameNeeded`, `NameTaken`, `CodeTaken`, `WrongCode`, `WrongDates`, `WrongTime`, `WrongValue`, `NotInProject`, `NoSuchProject`, `NoSuchTeam`, `NoSuchMember`, `TooMany`, `TooManyTags`, `TooManyRecords`, `TooManyTasks`, `TooManyFields`, `WrongStatuses`, `WrongReplacement`, `WrongOrder`, `WrongContent`, `EmptyTemplate`, `ChoicesNeeded`, `InvalidFilter`.
+The others name a wrong field: `TitleNeeded`, `NameNeeded`, `NameTaken`, `CodeTaken`, `WrongCode`, `WrongDates`, `WrongTime`, `WrongValue`, `NotInProject`, `NoSuchProject`, `NoSuchTeam`, `NoSuchMember`, `TooMany`, `TooManyTags`, `TooManyRecords`, `TooManyTasks`, `TooManyFields`, `WrongStatuses`, `WrongReplacement`, `WrongOrder`, `WrongContent`, `EmptyTemplate`, `ChoicesNeeded`, `NoSuchReport`, `ProjectNeeded`, `InvalidPeriod`, `InvalidFilter`.
+
+## Hours: `Time/…`
+
+| Service | Asks for | Answers |
+| --- | --- | --- |
+| `Timer` | | `Timer` of the signed-in person, or nothing. `Seconds` is counted by the server |
+| `Start` | `TaskId`, `TimeZone`, `StopOther` | `Timer`. With another timer it refuses (`TimerExists`), unless `StopOther` writes that one down first |
+| `Pause`, `Resume` | | `Timer` |
+| `Stop` | `Entity`, may be missing | `TimeEntryId`. `Minutes` in it takes the place of what was counted, and is needed after 24 hours (`TimerTooLong`) |
+| `Discard` | | Removes the timer without hours |
+| `List` | `From`, `To`, `UserId` | `Entries` of the person, or of somebody whose hours the reader reviews |
+| `OfTask` | `TaskId` | `Entries` the reader may see one by one, `Minutes` of everybody, `MayRecord`, `Timer` |
+| `Create` | `RequestId`, `TimeZone`, `Entity` | `TimeEntryId`. The same `RequestId` again gives the same entry |
+| `Update`, `Delete` | `Key` with `TimeEntryId` and `Version`; `Entity` | |
+| `HandIn`, `TakeBack` | `From`, `To` | `Count` |
+| `People` | `From`, `To` | People whose hours the reader reviews, what waits, and since when. Needs `TaskTime:Review` |
+| `Review` | `UserId`, `Keys`, `IsApproved`, `Reason` | All or nothing. A reason is needed to send back. Needs `TaskTime:Review` |
+| `Report` | `From`, `To` (at most 366 days), `Scope` (`mine`, `people`, `work`), `By` (`day`, `task`, `project`, `person`) | `Rows` with sums and the estimate |
+
+`Entity` has `TaskId`, `Day`, `Minutes` (1 to 1,440), `Note` and `IsBillable`.
 
 ## Personal marks, `Services/Tasks/Mark/…`
 

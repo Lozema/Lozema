@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { announce, Button, useDateSettings, useReader } from '../index';
 import { FULL_DAY } from '../planning/hours';
 import type { CalendarEvent, CalendarView, DayPart, Placed } from './events';
-import { isWhole, movedBy, spanOf, toHours, toWhole, type CalendarPlace } from './moves';
+import { isWhole, movedBy, spanOf, toHours, toWhole, type CalendarPlace, type Part } from './moves';
 import type { Moving } from './moving';
 import { pullHours } from './pullHours';
 
@@ -36,21 +36,19 @@ export function EventMoves({ event, moving }: { event: CalendarEvent; moving: Mo
   const { zone, step } = moving;
   const { move } = useMove(moving);
   const say = words[useReader().language];
+  const isOfDays = isWhole(event);
   const button = (text: string, place: () => CalendarPlace) => <Button size="sm" onClick={() => move(event, place())}>{text}</Button>;
+  const by = (text: string, steps: number, part: Part, inDays = isOfDays) => button(text, () => movedBy(event, { [inDays ? 'days' : 'minutes']: inDays ? steps : steps * step, part }, zone, step));
   return (
     <fieldset className="lz-page-actions">
       <legend className="lz-sr">{say.change}</legend>
-      {button(say.dayEarlier, () => movedBy(event, { days: -1 }, zone, step))}
-      {button(say.dayLater, () => movedBy(event, { days: 1 }, zone, step))}
-      {isWhole(event) ? button(say.hours, () => toHours(event.start, 9 * 60, zone)) : (
-        <>
-          {button(say.sooner, () => movedBy(event, { minutes: -step }, zone, step))}
-          {button(say.after, () => movedBy(event, { minutes: step }, zone, step))}
-          {button(say.shorter, () => movedBy(event, { minutes: -step, part: 'end' }, zone, step))}
-          {button(say.longer, () => movedBy(event, { minutes: step, part: 'end' }, zone, step))}
-          {button(say.whole, () => toWhole(event, zone))}
-        </>
-      )}
+      {by(say.dayEarlier, -1, 'all', true)}
+      {by(say.dayLater, 1, 'all', true)}
+      {isOfDays ? null : by(say.sooner, -1, 'all')}
+      {isOfDays ? null : by(say.after, 1, 'all')}
+      {by(say.shorter, -1, 'end')}
+      {by(say.longer, 1, 'end')}
+      {isOfDays ? button(say.hours, () => toHours(event.start, 9 * 60, zone)) : button(say.whole, () => toWhole(event, zone))}
     </fieldset>
   );
 }
@@ -92,6 +90,7 @@ export function Mover({ box, moving, events, view, partsOf, placed }: MoverProps
     if (event) mark(event.id, true);
     setWish({ id: '', title: say.fresh, ...event, end: undefined, ...place });
   });
+  const isMonth = view === 'month';
   const pressed = useEffectEvent((key: globalThis.KeyboardEvent) => {
     const target = key.target as HTMLElement;
     const event = find(target.closest<HTMLElement>('[data-event]')?.dataset['event']);
@@ -100,29 +99,30 @@ export function Mover({ box, moving, events, view, partsOf, placed }: MoverProps
     const down = key.key === 'ArrowDown' ? 1 : key.key === 'ArrowUp' ? -1 : 0;
     if (!days && !down) return;
     key.preventDefault();
-    move(event, movedBy(event, { days, minutes: down * step, part: down && key.shiftKey ? 'end' : 'all' }, zone, step));
+    /* In a month the days stand below each other by weeks. */
+    move(event, movedBy(event, { ...isMonth ? { days: days + down * 7 } : { days, minutes: down * step }, part: key.shiftKey ? 'end' : 'all' }, zone, step));
   });
-  const hasHours = view === 'week' || view === 'day';
   useEffect(() => {
-    const hours = hasHours ? box.current?.querySelector<HTMLElement>('.lz-hours') : null;
-    if (!hours) return undefined;
+    const days = box.current?.querySelector<HTMLElement>('.lz-hours, .lz-month');
+    if (!days) return undefined;
     const keys = (event: globalThis.KeyboardEvent) => pressed(event);
-    hours.addEventListener('keydown', keys);
-    const stop = pullHours(hours, { now: () => now(), onWish: (event, place) => wished(event, place), onEnd: (event, place) => ended(event, place) });
+    days.addEventListener('keydown', keys);
+    const stop = pullHours(days, { now: () => now(), onWish: (event, place) => wished(event, place), onEnd: (event, place) => ended(event, place) });
     return () => {
       stop();
-      hours.removeEventListener('keydown', keys);
+      days.removeEventListener('keydown', keys);
     };
-  }, [box, hasHours]);
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- another view is another box
+  }, [box, view]);
 
-  if (!wish || !hasHours) return null;
+  if (!wish) return null;
   return [...partsOf([wish])].flatMap(([day, [part]]) => {
     const column = part && box.current?.querySelector(`[data-day="${day}"]`);
     if (!column) return [];
-    const [hours] = placed([part]);
+    const [hours] = isMonth ? [] : placed([part]);
     return createPortal(
       hours ? <li className="lz-event-wish" aria-hidden="true" style={{ '--lz-min': `${hours.from / 14.4}%`, '--lz-height': `${(hours.to - hours.from) / 14.4}%`, '--lz-width': '100%', '--lz-value': 0 }}><bdi className="lz-num">{`${clock(hours.from)} – ${clock(hours.to)}`}</bdi></li> : <p className="lz-event-wish" aria-hidden="true">{wish.title}</p>,
-      column.querySelector(hours ? 'ol' : 'header')!, day,
+      column.querySelector(hours ? 'ol' : 'header') ?? column, day,
     );
   });
 }

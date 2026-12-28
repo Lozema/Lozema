@@ -32,6 +32,10 @@ A rule acts as its owner, with the rights they have at that moment, through the 
 
 Only the owner changes a rule or turns it on. Whoever has `Tasks:All` sees all rules, turns them off and removes them. Every change of a rule is in the audit log of its owner's account. The history of a task says which rule acted (`ruleActed`), and a comment says that a rule wrote it.
 
+## The page: `/tasks/automation`
+
+The list of the rules with their switch, the last run and the reason when the system turned one off. The editor stands in the address (`?rule=12`, or `new`). It begins empty or with a ready rule, and tries the rule as it is written, before it is saved. The history holds only tasks that the reader sees.
+
 ## Services: `/Services/Tasks/Rule/…`
 
 | Service | Asks for | Answers |

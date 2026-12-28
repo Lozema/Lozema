@@ -187,6 +187,36 @@ public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, M
         return await RunAsync(module, call, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Records of a module by their keys, as this person sees them. Empty when the module does not run or fails, or when the person may not open their page: whoever asks
+    /// cannot tell one from the other. Only what was asked for comes back, because a module in a process of its own may answer anything.
+    /// </summary>
+    public async Task<IReadOnlyList<ModuleRecord>> RecordsAsync(string moduleId, string kind, IReadOnlyCollection<string> ids, ModuleCaller caller, int companyId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        const int longest = 200;
+        try
+        {
+            var body = System.Text.Json.JsonSerializer.SerializeToElement(ids, ModuleJson.Options);
+            var reply = await RunAsync(moduleId, new(ModuleCallKind.Records, kind, caller, companyId, ModuleRequest.Empty with { Body = body }), cancellationToken).ConfigureAwait(false);
+            var found = reply?.Data is { } data ? System.Text.Json.JsonSerializer.Deserialize<List<ModuleRecord?>>(data, ModuleJson.Options) ?? [] : [];
+            return [.. found.OfType<ModuleRecord>().Where(record => ids.Contains(record.Id) && !string.IsNullOrWhiteSpace(record.Title)).DistinctBy(record => record.Id)
+                .Select(record => new ModuleRecord(record.Id, Short(record.Title), record.Detail is { Length: > 0 } detail ? Short(detail) : null))];
+        }
+        catch (Exception error) when (error is ModuleAccessException or ModuleProblem or ModuleFailedException)
+        {
+            return [];
+        }
+        catch (System.Text.Json.JsonException error)
+        {
+            LogFailed(error, moduleId, ModuleCallKind.Records, kind);
+            return [];
+        }
+
+        // Not in the middle of a sign that takes two places.
+        static string Short(string text) => text.Length <= longest ? text : text[..(char.IsHighSurrogate(text[longest - 1]) ? longest - 1 : longest)];
+    }
+
     /// <summary>Runs a call of the application itself.</summary>
     internal async Task<ModuleReply> RunAsync(RunningModule module, ModuleCall call, CancellationToken cancellationToken)
     {

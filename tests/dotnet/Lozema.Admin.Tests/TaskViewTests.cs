@@ -35,6 +35,11 @@ public sealed class TaskViewTests(AdminServer server)
         Assert.Equal(["urgent", "urgent", "urgent", "urgent", "low", "low"], Places(folded).Select(place => place.Group));
         var titles = folded.GetProperty("Entities").EnumerateArray().ToDictionary(task => task.GetProperty("TaskId").GetInt32(), task => Text(task, "Title"));
         Assert.Equal(["مهمة 9", "مهمة 6", "مهمة 3", "مهمة 0"], Places(folded).Take(4).Select(place => titles[place.Task]));
+        // One group alone, whatever other groups there are by now.
+        var only = await mona.OkAsync("View/Groups", new { By = "priority", Only = "urgent", EqualityFilter = new { ProjectId = project }, Sort = ByTitle, Take = 6 });
+        Assert.Equal(4, only.GetProperty("TotalCount").GetInt32());
+        Assert.Equal(["urgent", "urgent", "urgent", "urgent"], Places(only).Select(place => place.Group));
+        Assert.Empty(Places(await mona.OkAsync("View/Groups", new { By = "priority", Only = "medium", EqualityFilter = new { ProjectId = project } })));
         Assert.Equal("InvalidFilter", await mona.RefusedAsync("View/Groups", new { By = "secret" }));
     }
 

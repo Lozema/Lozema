@@ -87,13 +87,17 @@ function OrderFilters() {
     if (part.groups) grid.showGroups(part.groups);
     else grid.filterBy(next);
   };
+  const show = (next: Filters, order: typeof sort) => {
+    setFilters(next);
+    grid.prepare(next, order);
+    if (isWide && next.groups.join() !== filters.groups.join()) grid.showGroups(next.groups);
+    else grid.filterBy(next);
+  };
   /* Back can lead to an address with other filters. */
   const goBack = useEffectEvent(async () => {
     const next = await filtersIn(location.search);
     if (writeFilters(next) === writeFilters(filters)) return;
-    setFilters(next);
-    grid.prepare(next, sort);
-    if (isWide) grid.showGroups(next.groups); else grid.filterBy(next);
+    show(next, sort);
   });
   useEffect(() => {
     const listen = () => { void goBack(); };
@@ -111,9 +115,7 @@ function OrderFilters() {
     setAbove({ shown: shown.filters ?? grid.wantedFilters ?? USUAL_FILTERS, isOfView: shown.filters !== undefined });
     setFilters(next);
     setSort(shown.sort);
-    grid.prepare(next, shown.sort);
-    if (isWide && next.groups.join() !== filters.groups.join()) grid.showGroups(next.groups);
-    else grid.filterBy(next);
+    show(next, shown.sort);
   };
   const views = <ListViews list="orders" grid={grid} data={page.Views!} fields={fields} view={view} shown={{ address: writeFilters(filters), sort, filters: isUsual(above.shown) ? undefined : above.shown }} known={known} tidy={address => tidied(address, Object.keys(statuses))} onView={(id, shown) => void openView(id, shown)} />;
   const at = open === null ? -1 : ids.indexOf(open);

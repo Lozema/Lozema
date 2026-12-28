@@ -9,7 +9,7 @@ namespace Lozema.Admin.Dashboard;
 /// products low in stock are the ordinary lists of <see cref="OrderEndpoint"/> and <see cref="ProductEndpoint"/>.
 /// </summary>
 [Route("Services/Dashboard/[action]")]
-[ConnectionKey("Default"), ServiceAuthorize(OrderPermissions.View + "|" + ProductPermissions.View)]
+[ConnectionKey("Default"), ServiceAuthorize(DashboardBoards.View)]
 public sealed class DashboardEndpoint : ServiceEndpoint
 {
     [HttpPost, ServiceAuthorize(OrderPermissions.View)]

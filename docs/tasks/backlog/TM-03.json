@@ -25,23 +25,23 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [
-        183
+        183,
+        191
       ],
       "evidence": [
-        "`TaskProjectTests.cs`: folders, filters and numbers that count what the reader sees, on PostgreSQL 18, 2026-12-24"
+        "`TaskProjectTests.cs`: folders, filters and numbers that count what the reader sees, on PostgreSQL 18, 2026-12-24",
+        "`tasks-projects.test.ts`: folder, search, a new project and its page, cards and saved views, 7 tests in Chromium, 2026-12-24"
       ],
-      "limitations": [
-        "Server side only, the page follows"
-      ]
+      "limitations": []
     },
     {
       "id": "TM-03.2",
@@ -73,14 +73,16 @@
         "verified": "open"
       },
       "pull_requests": [
-        183
+        183,
+        191
       ],
       "evidence": [
-        "`TaskProjectTests.cs`: linked records and activity, on PostgreSQL 18, 2026-12-24"
+        "`TaskProjectTests.cs`: linked records and activity, on PostgreSQL 18, 2026-12-24",
+        "`tasks-projects.test.ts`: two people save at once, orders connected and taken away, sections and counts, 2026-12-24"
       ],
       "limitations": [
-        "Server side only, the page follows",
-        "Files of a project come from stream 5, hours from TM-13"
+        "Files of a project come from stream 5, actual hours from TM-13",
+        "Records of other modules than orders and products are connected by the service only"
       ]
     },
     {
@@ -103,7 +105,7 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
         "tests": "done",
@@ -112,13 +114,14 @@
         "verified": "open"
       },
       "pull_requests": [
-        183
+        183,
+        191
       ],
       "evidence": [
-        "`TaskProjectTests.cs`: copies, also a repeated request and 500 tasks, on PostgreSQL 18, 2026-12-24"
+        "`TaskProjectTests.cs`: copies, also a repeated request and 500 tasks, on PostgreSQL 18, 2026-12-24",
+        "`tasks-projects.test.ts`: copy, template, archive and back from the page, 2026-12-24"
       ],
       "limitations": [
-        "Server side only, the page follows",
         "A copy takes no files and does not ask for working days"
       ]
     },
@@ -139,27 +142,27 @@
         "examples/Lozema.Admin/Modules/Tasks/Teams/"
       ],
       "required_tests": [
-        "tests/app/tasks-teams.test.ts"
+        "tests/app/tasks-teams-templates.test.ts"
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [
-        183
+        183,
+        191
       ],
       "evidence": [
-        "`TaskProjectTests.cs`: the work of a team, on PostgreSQL 18, 2026-12-24"
+        "`TaskProjectTests.cs`: the work of a team, on PostgreSQL 18, 2026-12-24",
+        "`tasks-teams-templates.test.ts`: 2026-12-24"
       ],
-      "limitations": [
-        "Server side only, the page follows"
-      ]
+      "limitations": []
     }
   ]
 }
