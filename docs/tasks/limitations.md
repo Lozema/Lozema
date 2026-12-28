@@ -9,9 +9,8 @@ State of 2026-12-24.
 - Hours are no payroll and no invoice. "Billable" is only a mark that the report adds up.
 - Rules act up to a minute after the change that starts them.
 - The page of a project looks up orders and products to connect. Records of other modules can be connected by the service only.
-- A template holds no checklists yet.
+- A template takes the checklists of a task without the days of their items, and always undone.
 - The rule about open subtasks can be chosen for the company in the settings; for one project only the service can change it.
-- One report and one part of the dashboard wait for the recorded hours, see [metrics.md](metrics.md).
 - The styles of the dashboard were 33 KB compressed before the tasks, above the budget of 30 KB in [performance.md](performance.md). Those of the tasks add 2 KB, and only for somebody who has such a part.
 - A copy takes no files, no comments and no hours, and moves days by one distance without asking which are working days. It takes up to 500 tasks; 500 took about 6 seconds in a cloud container.
 - The activity of a project shows what is in the audit log, without what has moved to the archive.

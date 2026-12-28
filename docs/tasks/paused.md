@@ -19,6 +19,6 @@ On `develop` since pull request 188 of 2026-12-28, but never looked at on stagin
 | TM-15 Automation | Engine and pages | No rule runs when a status or workflow is replaced | Look at it on staging |
 | TM-16 Business records | Tasks on the pages of orders, products and refunds; records of modules | Nothing of the order | Look at it on staging |
 | TM-17 Dashboard and reports | 17 reports, 13 parts, with estimated against recorded time | Nothing of the order | Look at it on staging |
-| TM-18 Templates and settings | Workflows, categories, own fields, templates, settings | Checklists in templates, own fields in the typed search and as groups | Checklists in templates |
-| TM-19 Speed and accessibility | Each page is checked for accessibility by its own test | Everything else of the phase | Invented data in four sizes |
+| TM-18 Templates and settings | Workflows, categories, own fields, templates with checklists, settings | Own fields in the typed search and as groups | Own fields in the typed search |
+| TM-19 Speed and accessibility | Invented data in four sizes, the server measured with it, each page checked for accessibility by its own test | The calendar and the timeline in the browser against their budgets, [accessibility.md](accessibility.md) for the other pages | The timeline in the browser |
 | TM-20 Together | Guides for people and administrators, the 25 scenarios in Chromium, the demonstration project | The scenarios in Firefox and WebKit, staging, the final package | The scenarios in Firefox and WebKit |

@@ -7,14 +7,14 @@
 | State | Done | Of |
 | --- | --- | --- |
 | Designed | 71 | 73 |
-| Frontend implemented | 52 | 56 |
+| Frontend implemented | 53 | 56 |
 | Backend implemented | 61 | 63 |
 | Database integrated | 49 | 50 |
-| Automated tests passed | 63 | 69 |
+| Automated tests passed | 64 | 69 |
 | Merged into develop | 50 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
-| Human review pending | 52 | |
+| Human review pending | 53 | |
 
 | Task | Designed | Frontend implemented | Backend implemented | Database integrated | Automated tests passed | Merged into develop | Deployed to staging | Verified on staging | Human review pending | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -81,7 +81,7 @@
 | TM-17.1 Parts of the dashboard | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes | [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-17.2 Reports | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-18.1 Workflows and statuses | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
-| TM-18.2 Templates | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
+| TM-18.2 Templates | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-18.3 Own fields and categories | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-18.4 Settings page | ✓ | · | · | – | · | · | · | · | · | [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-19.1 Invented data in four sizes | ✓ | – | ✓ | – | ✓ | · | · | · | – |  |

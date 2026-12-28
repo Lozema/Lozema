@@ -159,6 +159,52 @@ public sealed class TaskTemplateTests(AdminServer server)
     }
 
     [Fact]
+    public async Task Checklists_come_along_undone_and_a_person_only_where_they_see_the_new_task()
+    {
+        using var mona = await NewAsync(server, Employee);
+        using var omar = await NewAsync(server, Employee);
+        var task = await mona.AddTaskAsync(new { Title = "تسليم", Visibility = "people", AssigneeId = omar.UserId });
+        var below = await mona.AddTaskAsync(new { Title = "تحتها", ParentId = task });
+        var list = await ListAsync(task, "قبل التسليم");
+        var first = await ItemAsync(list, new { Title = "صور", IsRequired = true, AssigneeId = omar.UserId, DueDate = "2027-01-05" });
+        await ItemAsync(list, new { Title = "توقيع" });
+        await ListAsync(task, "فارغة");
+        await ItemAsync(await ListAsync(below, "أخرى"), new { Title = "بند" });
+        await mona.OkAsync("Checklist/Tick", new { ItemId = first, IsDone = true });
+
+        foreach (var withPeople in new[] { true, false })
+        {
+            var template = (await mona.OkAsync("Template/Take", new { RequestId = Guid.NewGuid(), TaskId = task, Name = "تسليم", WithPeople = withPeople })).Number("TemplateId");
+            var made = (await mona.OkAsync("Template/Use", new { RequestId = Guid.NewGuid(), TemplateId = template })).Number("Id");
+            var lists = await ListsAsync(made);
+            Assert.Equal(["قبل التسليم", "فارغة"], lists.Select(one => one.Text("Name")));
+            var items = lists[0].List("Items");
+            Assert.Equal(["صور", "توقيع"], items.Select(one => one.Text("Title")));
+            Assert.Equal((true, null, null, withPeople ? $"{omar.UserId}" : null), (items[0].GetProperty("IsRequired").GetBoolean(), items[0].Text("DoneDate"), items[0].Text("DueDate"), items[0].TryGetProperty("AssigneeId", out var person) ? $"{person}" : null));
+            Assert.Empty(lists[1].List("Items"));
+            var second = Assert.Single((await mona.OkAsync("Task/List", new { EqualityFilter = new { ParentId = made } })).Rows()).Number("TaskId");
+            Assert.Equal("بند", Assert.Single(Assert.Single(await ListsAsync(second)).List("Items")).Text("Title"));
+            // The required item holds the new task as it held the old one.
+            Assert.Equal("ChecklistOpen", await mona.RefusedAsync("Task/Update", new { TaskId = made, Version = (await mona.TaskAsync(made)).Number("Version"), Entity = new { StatusId = await server.StatusAsync("done") } }));
+        }
+
+        // Written by hand: a name for nobody who sees the task, and what no page would have accepted.
+        var written = await AddAsync(mona, new
+        {
+            Kind = "task", Name = "بيد",
+            Content = Steps(
+                new { Key = 1, Title = "أ", Visibility = "private", Parts = new { checklists = new object[] { new { Name = " " }, new { Name = "سليمة", Items = new object[] { new { Title = " " }, new { Title = "بند", AssigneeId = omar.UserId } } } } } },
+                new { Key = 2, ParentKey = 1, Title = "ب", Parts = new { checklists = new { x = 1 } } }),
+        });
+        var item = Assert.Single(Assert.Single(await ListsAsync((await mona.OkAsync("Template/Use", new { RequestId = Guid.NewGuid(), TemplateId = written })).Number("Id"))).List("Items"));
+        Assert.Equal(("بند", null), (item.Text("Title"), item.Text("AssigneeName")));
+
+        async Task<int> ListAsync(int id, string name) => (await mona.OkAsync("Checklist/Add", new { TaskId = id, RequestId = Guid.NewGuid(), Name = name })).Number("Id");
+        async Task<int> ItemAsync(int id, object wish) => (await mona.OkAsync("Checklist/AddItem", new { ChecklistId = id, RequestId = Guid.NewGuid(), Item = wish })).Number("Id");
+        async Task<List<System.Text.Json.JsonElement>> ListsAsync(int id) => (await mona.OkAsync("Checklist/Of", new { TaskId = id })).List("Checklists");
+    }
+
+    [Fact]
     public async Task A_template_that_could_not_be_used_is_refused_when_it_is_written()
     {
         using var mona = await NewAsync(server, sharer);

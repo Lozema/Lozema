@@ -1068,7 +1068,7 @@ Own names in two languages, order, steps, needed fields and approval, for each p
 
 Of tasks, projects and checklists.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-03.3, TM-08.3
 - **Done when:**
   - Dates of a template are distances from the beginning
@@ -1076,8 +1076,8 @@ Of tasks, projects and checklists.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Templates/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTemplateTests.cs`, `tests/app/tasks-teams-templates.test.ts`
 - **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191)
-- **Evidence:** `TaskTemplateTests.cs`: 5 tests, on PostgreSQL 18, 2026-12-24; `tasks-teams-templates.test.ts`: 2026-12-24
-- **Limits:** Templates of checklists come with TM-08.3
+- **Evidence:** `TaskTemplateTests.cs`: 6 tests, on PostgreSQL 18, 2026-12-28; `tasks-teams-templates.test.ts`: 2026-12-24
+- **Limits:** The items of a checklist lose their days in a template
 
 ### TM-18.3 Own fields and categories
 

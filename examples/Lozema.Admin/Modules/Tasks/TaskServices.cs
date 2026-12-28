@@ -33,6 +33,7 @@ public static class TaskServices
         services.AddSingleton<TaskFieldDesk>();
         services.AddSingleton<TaskFieldValues>();
         services.AddSingleton<ITaskPlanPart, TaskFieldPlans>();
+        services.AddSingleton<ITaskPlanPart, ChecklistPlans>();
         services.AddSingleton<WorkflowDesk>();
         services.AddSingleton<ITaskListener, ReopeningRule>();
         services.AddSingleton<ITaskFact, CommentFact>();
