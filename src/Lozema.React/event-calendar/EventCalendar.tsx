@@ -257,8 +257,10 @@ function Agenda({ id, today, parts, onDay }: ViewProps) {
     <ol className="lz-agenda" aria-labelledby={id}>
       {days.map(([day, list]) => (
         <li key={day}>
-          <button type="button" className="lz-month-day" aria-current={day === today ? 'date' : undefined} onClick={() => onDay(day)}>{`${say(day, { weekday: 'long' })} ${formatLongDate(day, reader)}`}</button>
-          <DayTools day={day} />
+          <div>
+            <button type="button" className="lz-month-day" aria-current={day === today ? 'date' : undefined} onClick={() => onDay(day)}>{`${say(day, { weekday: 'long' })} ${formatLongDate(day, reader)}`}</button>
+            <DayTools day={day} />
+          </div>
           <ul>{list.map(part => <EventItem key={part.event.id} part={part} />)}</ul>
         </li>
       ))}
