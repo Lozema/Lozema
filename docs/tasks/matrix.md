@@ -7,14 +7,14 @@
 | State | Done | Of |
 | --- | --- | --- |
 | Designed | 71 | 73 |
-| Frontend implemented | 53 | 56 |
+| Frontend implemented | 54 | 56 |
 | Backend implemented | 61 | 63 |
 | Database integrated | 49 | 50 |
-| Automated tests passed | 64 | 69 |
+| Automated tests passed | 65 | 69 |
 | Merged into develop | 50 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
-| Human review pending | 53 | |
+| Human review pending | 54 | |
 
 | Task | Designed | Frontend implemented | Backend implemented | Database integrated | Automated tests passed | Merged into develop | Deployed to staging | Verified on staging | Human review pending | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -86,7 +86,7 @@
 | TM-18.4 Settings page | ✓ | · | · | – | · | · | · | · | · | [#191](https://github.com/ornev-tech/Lozema/pull/191) |
 | TM-19.1 Invented data in four sizes | ✓ | – | ✓ | – | ✓ | · | · | · | – |  |
 | TM-19.2 Measure and repair | ✓ | ✓ | · | · | · | · | · | · | yes |  |
-| TM-19.3 Accessibility, themes and sizes | ✓ | · | – | – | · | · | · | · | · |  |
+| TM-19.3 Accessibility, themes and sizes | ✓ | ✓ | – | – | ✓ | · | · | · | yes |  |
 | TM-20.1 Twenty-five scenarios | ✓ | · | – | – | · | · | · | · | · |  |
 | TM-20.2 Demonstration project | ✓ | – | ✓ | – | ✓ | · | · | · | – |  |
 | TM-20.3 Documents for people and administrators | · | – | – | – | – | · | – | – | – |  |

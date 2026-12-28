@@ -1,6 +1,7 @@
 import { describeGrid } from './accessibility.ts';
 import type { Grid, GridClass } from './grid.ts';
 import { keepLastRow } from './last-row.ts';
+import { watchSizes } from './next-frame.ts';
 import { keepScrolling } from './own-scroll.ts';
 import { printAllRows } from './print.ts';
 import { followRowHeight } from './row-height.ts';
@@ -16,21 +17,14 @@ export function adaptGrid(grid: Grid): void {
   grid.setOptions({ forceSyncScrolling: true });
   const undo = [followRowHeight(grid), describeGrid(grid), printAllRows(grid), drawRowsOnce(grid), keepLastRow(grid), keepScrolling(grid)];
   /* A filter can enter the head after the first drawing. Without another measuring the rows reach over the lower edge then, until the window changes. */
-  let frame = 0;
-  /* In the next frame, for the reason in row-height.ts. */
-  const heads = new ResizeObserver(() => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => grid.resizeCanvas());
-  });
   const box = grid.getContainerNode();
-  for (const head of box.querySelectorAll('.slick-header')) heads.observe(head);
+  const heads = watchSizes(box.querySelectorAll('.slick-header'), () => grid.resizeCanvas());
   /* The tools around the list have other heights in another theme, and the framework measures only a moment later: until then a strip without rows stood at
      the lower edge. The box itself is not watched, because measuring can change it again. */
   const theme = new MutationObserver(() => grid.resizeCanvas());
   theme.observe(box.ownerDocument.documentElement, { attributes: true, attributeFilter: ['data-lz-theme'] });
   grid.onBeforeDestroy.subscribe(() => {
-    cancelAnimationFrame(frame);
-    heads.disconnect();
+    heads();
     theme.disconnect();
     for (const step of undo) step();
   });

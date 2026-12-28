@@ -98,7 +98,13 @@ test('everything also goes with the keys: the focus stays on the card, and the n
 
 test('a full column gives the card back and says why, and a card that somebody moved first shows where it is', async () => {
   const { page, errors, own, ids: [one, two], todo, active, done } = await board('app-en', 'BOARDFULL');
-  await page.getByRole('button', { name: 'Options of In progress' }).click();
+  /* The button stays under the pointer when it is explained. */
+  const options = page.getByRole('button', { name: 'Options of In progress' });
+  const before = await options.boundingBox();
+  await options.hover();
+  await page.getByRole('tooltip', { name: 'Options of In progress' }).waitFor();
+  expect(await options.boundingBox()).toEqual(before);
+  await options.click();
   await page.getByRole('menuitem', { name: 'Set limit' }).click();
   const dialog = page.locator('dialog[open]');
   await dialog.getByLabel('Most cards').fill('1');

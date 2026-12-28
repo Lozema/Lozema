@@ -15,9 +15,10 @@ export async function check(page: Page, errors: readonly string[]) {
     await page.evaluate(async () => {
       for (let quiet = 0; quiet < 2;) {
         await new Promise(resolve => { requestAnimationFrame(resolve); });
-        const changes = document.getAnimations().filter(one => one instanceof CSSTransition);
+        /* A card out of sight is left as it was until somebody scrolls to it (content-visibility), and in Firefox its change does not end before. It can also leave the sight during a change. */
+        const changes = document.getAnimations().filter(one => one instanceof CSSTransition && (one.effect as KeyframeEffect).target?.checkVisibility({ contentVisibilityAuto: true }));
         quiet = changes.length ? 0 : quiet + 1;
-        await Promise.allSettled(changes.map(one => one.finished));
+        await Promise.race([Promise.allSettled(changes.map(one => one.finished)), new Promise(resolve => { setTimeout(resolve, 500); })]);
       }
     });
     /* A page shows its tools and its list together, but Safari takes a moment to pass that on to each part. Until then a field is in sight and its name is not. A name that stays hidden is found below. */

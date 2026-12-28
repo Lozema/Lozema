@@ -50,7 +50,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lz-kanban-head > span:last-of-type {
+/* The explanation of the menu button is a span as well. If it took the free space, the button would move away under the pointer. */
+.lz-kanban-head > :nth-last-child(1 of span:not(.lz-tip)) {
   margin-inline-end: auto;
 }
 .lz-kanban [aria-expanded] > .lz-icon {
@@ -219,6 +220,13 @@
 @media (pointer: coarse) {
   .lz-kanban-card {
     user-select: none;
+  }
+}
+/* The framework gives every element a transition of 1ms for people who ask for less motion. A drag would then style all cards out of sight as well, and stop for a moment. */
+@media (prefers-reduced-motion: reduce) {
+  .lz-kanban-card,
+  .lz-kanban-card * {
+    transition: none;
   }
 }
 /* On a phone one column fills the screen, and the next one looks in from the side. */

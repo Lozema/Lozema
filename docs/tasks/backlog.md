@@ -1146,16 +1146,16 @@ P50, P95 and P99 against the budgets that were written down before.
 
 Every page by keyboard, with the automatic rules, in six themes, two languages and eight window sizes.
 
-- **State:** Planned. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-06.2, TM-07.2, TM-11.2, TM-12.2, TM-15.2, TM-18.4, TM-17.2, TM-03.2, TM-03.4, TM-05.2, TM-13.2, TM-13.3, TM-09.2, TM-10.3
 - **Done when:**
   - No finding stays open without a line in the list of limits
   - What only people with devices can test is named as not tested
 - **Source:** `docs/tasks/accessibility.md`
-- **Tests:** `tests/app-pictures/pages.ts`
+- **Tests:** `tests/app-pictures/pages.ts`, `tests/app/tasks-reach.test.ts`, `tests/app/tasks-reach-pages.test.ts`
 - **Pull request:** none yet
-- **Evidence:** docs/tasks/accessibility.md, for the list and the board
-- **Limits:** Pages of other parts are missing
+- **Evidence:** docs/tasks/accessibility.md, for the list, the board and ten more pages, full round of 2026-12-28 without a finding
+- **Limits:** A screen reader, real phones and tablets, and Safari itself were not tried, see the list in docs/tasks/accessibility.md
 
 ## TM-20 Together, staging and evidence
 

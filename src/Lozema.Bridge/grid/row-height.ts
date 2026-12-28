@@ -1,4 +1,5 @@
 import type { Grid } from './grid.ts';
+import { watchSizes } from './next-frame.ts';
 
 /* The height that the grid has when the page does not ask for another one. */
 const FRAMEWORK_DEFAULT = 30;
@@ -26,20 +27,13 @@ export function followRowHeight(grid: Grid): () => void {
   };
   apply();
 
-  /* A touch screen and a theme come down to another height of the ruler. The grid changes in the next frame:
-     Safari reports an error when sizes change again while it tells about a size. */
-  let frame = 0;
-  const watch = new ResizeObserver(() => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(apply);
-  });
-  watch.observe(ruler);
+  /* A touch screen and a theme come down to another height of the ruler. */
+  const rest = watchSizes([ruler], apply);
   /* A person who chooses a density sees it at once, without a frame in between. */
   const choice = new MutationObserver(apply);
   choice.observe(container.ownerDocument.documentElement, { attributes: true, attributeFilter: ['data-grid-density'] });
   return () => {
-    cancelAnimationFrame(frame);
-    watch.disconnect();
+    rest();
     choice.disconnect();
     ruler.remove();
   };

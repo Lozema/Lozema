@@ -74,7 +74,8 @@
         "docs/tasks/performance.md"
       ],
       "limitations": [
-        "At 1,000,000 tasks some lines miss the budget, named in performance.md", "The calendar and the timeline in the browser are not measured against their budgets"
+        "At 1,000,000 tasks some lines miss the budget, named in performance.md",
+        "The calendar and the timeline in the browser are not measured against their budgets"
       ]
     },
     {
@@ -106,24 +107,26 @@
         "docs/tasks/accessibility.md"
       ],
       "required_tests": [
-        "tests/app-pictures/pages.ts"
+        "tests/app-pictures/pages.ts",
+        "tests/app/tasks-reach.test.ts",
+        "tests/app/tasks-reach-pages.test.ts"
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "none",
         "database": "none",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
       "evidence": [
-        "docs/tasks/accessibility.md, for the list and the board"
+        "docs/tasks/accessibility.md, for the list, the board and ten more pages, full round of 2026-12-28 without a finding"
       ],
       "limitations": [
-        "Pages of other parts are missing"
+        "A screen reader, real phones and tablets, and Safari itself were not tried, see the list in docs/tasks/accessibility.md"
       ]
     }
   ]

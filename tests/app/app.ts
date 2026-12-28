@@ -52,7 +52,8 @@ export async function open(browser: Browser, person: Person, address: string, op
   const context = await browser.newContext({ ...settings, storageState: await signedIn.get(person)! });
   const page = await context.newPage();
   await page.addInitScript(keepTrail);
-  if (expect.getState().currentTestName) onTestFailed(() => tellTrail(page));
+  /* Not before the first test, and not where several tests of a file run at the same time. */
+  try { onTestFailed(() => tellTrail(page)); } catch { /* Then a fault is told without its trail. */ }
   await page.goto(address);
   return page;
 }
