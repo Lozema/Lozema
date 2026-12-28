@@ -1,9 +1,9 @@
 /** @jsxImportSource react */
 import { useAddress } from '@lozema/react';
 import { lazy, Suspense, useEffect } from 'react';
-import { idOf, linkAt } from './taskLink.ts';
+import { allTexts, idOf, linkAt } from './taskLink.ts';
 
-const TaskPanel = lazy(() => import('./Page/TaskPanel.tsx'));
+const TaskPanel = lazy(async () => { await allTexts(); return import('./Page/TaskPanel.tsx'); });
 const Previews = lazy(() => import('./Previews.tsx'));
 
 /**

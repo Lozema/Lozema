@@ -137,6 +137,15 @@ public sealed partial class LanguageTests(AdminServer server)
         Assert.DoesNotMatch(TaskTextScript(), await browser.GetStringAsync(new Uri("/orders", UriKind.Relative), TestContext.Current.CancellationToken));
         Assert.Equal(onlyByTasks.Order(), (await GroupsAsync("/tasks", TaskTextScript())).Order());
 
+        // The page of an order lists its tasks and opens none, so it brings the texts of the list alone, and says where the others are.
+        var order = await server.Database.ReadAsync<int>("""
+            INSERT INTO "Orders" ("CustomerName", "OrderDate", "Payment", "Total", "InsertDate", "InsertUserId") VALUES ('عميل النصوص', now(), 'card', 10, now(), 0) RETURNING "OrderId"
+            """);
+        Assert.Equal(PageTexts.ForTasksOfRecord.Order(), (await GroupsAsync($"/orders/{order}", RecordTextScript())).Order());
+        var orderPage = await browser.GetStringAsync(new Uri($"/orders/{order}", UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.Contains($"data-texts=\"{TaskTextScript().Match(orderPage).Value}\"", orderPage, StringComparison.Ordinal);
+        Assert.Single(TaskTextScript().Matches(orderPage));
+
         using var stranger = server.Browser();
         var address = TaskTextScript().Match(await browser.GetStringAsync(new Uri("/tasks", UriKind.Relative), TestContext.Current.CancellationToken)).Value;
         using var refused = await stranger.GetAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
@@ -213,4 +222,7 @@ public sealed partial class LanguageTests(AdminServer server)
 
     [GeneratedRegex(@"/DynJS\.axd/LocalText\.Tasks\.[^""]+")]
     private static partial Regex TaskTextScript();
+
+    [GeneratedRegex(@"/DynJS\.axd/LocalText\.TasksOfRecord\.[^""]+")]
+    private static partial Regex RecordTextScript();
 }

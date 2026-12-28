@@ -1,8 +1,8 @@
 /** @jsxImportSource react */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { idOf, linkAt } from './taskLink.ts';
+import { allTexts, idOf, linkAt } from './taskLink.ts';
 
-const TaskPreview = lazy(() => import('./Page/TaskPreview.tsx'));
+const TaskPreview = lazy(async () => { await allTexts(); return import('./Page/TaskPreview.tsx'); });
 /* Nothing opens while the pointer only passes over a list, and it may cross the gap to the card. */
 const REST_MS = 600;
 const LEAVE_MS = 150;

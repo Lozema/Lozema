@@ -9,7 +9,8 @@ namespace Lozema.Admin.Host;
 /// own choice to the package "Site", so this stands where it asks which texts a person may see. The rights in "LocalTextPermissions"
 /// are asked as well: without them everybody would read the names of all tables, fields and rights before signing in.
 /// The texts of the tasks are a package of their own, because most pages show no task: a page that does writes
-/// <c>@Html.LocalTextScript(PageTexts.Tasks)</c>, and the part <c>_RecordTasks.cshtml</c> does it by itself.
+/// <c>@Html.LocalTextScript(PageTexts.Tasks)</c>. The part <c>_RecordTasks.cshtml</c> brings the few texts of its list by itself, and
+/// the others when a task is opened.
 /// </summary>
 public sealed class PageTexts(LocalTextPermissionFilter rights) : ILocalTextPermissionFilter
 {
@@ -31,6 +32,10 @@ public sealed class PageTexts(LocalTextPermissionFilter rights) : ILocalTextPerm
         "TeamPage", "TemplatePage", "WorkDaysForm",
     ];
 
+    /// <summary>The package of the tasks on the page of another record: only what their list says.</summary>
+    public const string TasksOfRecord = "TasksOfRecord";
+    public static readonly IReadOnlyList<string> ForTasksOfRecord = ["RecordTasks", "Tasks"];
+
     /// <summary>How the framework writes "everybody who has signed in". Without a right a script is closed to all.</summary>
     private const string SignedIn = "?";
 
@@ -41,8 +46,9 @@ public sealed class PageTexts(LocalTextPermissionFilter rights) : ILocalTextPerm
     {
         var scripts = services.GetRequiredService<IDynamicScriptManager>();
         foreach (var culture in LozemaCultures.All)
-            scripts.Register(new LocalTextScript(services.GetRequiredService<ILocalTextRegistry>(), Tasks, $@"^Site\.({string.Join('|', OnlyForTasks)})\.", culture.Name, false,
-                services.GetRequiredService<LocalTextPermissionFilter>()) { Permission = SignedIn });
+            foreach (var (package, groups) in new[] { (Tasks, OnlyForTasks), (TasksOfRecord, ForTasksOfRecord) })
+                scripts.Register(new LocalTextScript(services.GetRequiredService<ILocalTextRegistry>(), package, $@"^Site\.({string.Join('|', groups)})\.", culture.Name, false,
+                    services.GetRequiredService<LocalTextPermissionFilter>()) { Permission = SignedIn });
     }
 
     /// <summary>The list is the same for everyone, so the texts of two people differ only by their rights.</summary>

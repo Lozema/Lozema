@@ -41,12 +41,13 @@ jobs:
 
   application:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'other-browsers')
-    name: The application in ${{ matrix.browser }}
+    name: The application in ${{ matrix.browser }}, part ${{ matrix.part }} of 2
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: { browser: [firefox, webkit] }
+      # In two parts: with the pages of the tasks all of them no longer fit into the half hour.
+      matrix: { browser: [firefox, webkit], part: [1, 2] }
     services:
       postgres:
         image: postgres:18
@@ -73,5 +74,5 @@ jobs:
       - run: dotnet publish examples/Lozema.Admin -c Release --no-restore -o artifacts/staging
       - run: cp -R docs/library/dist/site artifacts/staging/library
       # One file after the other, because some of them measure time and these browsers need more of the machine.
-      - run: pnpm test:app --no-file-parallelism
+      - run: pnpm test:app --no-file-parallelism --shard=${{ matrix.part }}/2
         env: { LZ_BROWSER: "${{ matrix.browser }}" }
