@@ -91,6 +91,60 @@ public sealed class TaskReportTests(AdminServer server)
     }
 
     [Fact]
+    public async Task Recorded_time_is_counted_by_its_day_and_compared_with_the_estimate()
+    {
+        using var lead = await TaskPerson.WithAsync(server, [.. TaskPerson.Employee, TaskReportPermissions.View]);
+        using var other = await TaskPerson.WithAsync(server, TaskPerson.Employee);
+        using var guest = await TaskPerson.WithAsync(server, TaskReportPermissions.View);
+        var project = await lead.ProjectAsync(new { Visibility = "private" });
+        var over = await TaskAsync(lead, new { Title = "طالت", ProjectId = project, EstimatedMinutes = 120 }, "2026-03-01 09:00", ("done", "2026-03-03 09:00"));
+        var under = await TaskAsync(lead, new { Title = "قصرت", ProjectId = project, EstimatedMinutes = 240, AssigneeId = guest.UserId }, "2026-03-01 09:00", ("done", "2026-03-04 09:00"));
+        var guessed = await TaskAsync(lead, new { Title = "بلا ساعات", ProjectId = project, EstimatedMinutes = 600 }, "2026-03-01 09:00", ("done", "2026-03-04 09:00"));
+        var unknown = await TaskAsync(lead, new { Title = "بلا تقدير", ProjectId = project }, "2026-03-01 09:00", ("done", "2026-03-04 09:00"));
+        var open = await TaskAsync(lead, new { Title = "مفتوحة", ProjectId = project, EstimatedMinutes = 60 }, "2026-03-01 09:00");
+        // The first day before the period and the first after it, and both its own ends.
+        await HoursAsync(over, lead, "2026-02-28", 60);
+        await HoursAsync(over, lead, "2026-03-01", 30, isBillable: true, TimeState.Approved);
+        await HoursAsync(over, other, "2026-03-10", 90, isBillable: true);
+        await HoursAsync(over, other, "2026-03-11", 60);
+        await HoursAsync(under, lead, "2026-03-04", 60);
+        await HoursAsync(unknown, lead, "2026-03-04", 15);
+        await HoursAsync(open, other, "2026-03-05", 45, isBillable: false, TimeState.Approved);
+
+        // Tasks with hours, minutes, billable, approved.
+        var time = await lead.OkAsync("Report/Read", Asked("time", project));
+        Assert.Equal("4 240 120 75", Total(time));
+        Assert.Equal("4 240 120 75", Row(time, $"{project}"));
+        Assert.Equal([over, under, unknown, open], await BehindAsync(lead, Asked("time", project, "recorded")));
+        Assert.Equal([over], await BehindAsync(lead, Asked("time", project, "billable")));
+        Assert.Equal([over, open], await BehindAsync(lead, Asked("time", project, "approved")));
+
+        // Completed, with estimate and hours, over the estimate, estimated, recorded, share. All hours of a task count, also those of other days.
+        var estimates = await lead.OkAsync("Report/Read", Asked("estimates", project));
+        Assert.Equal("4 2 1 360 300 83.33", Total(estimates));
+        Assert.Equal("1 1 1 120 240 200", Row(estimates, "2026-03-03"));
+        Assert.Equal("3 1 0 240 60 25", Row(estimates, "2026-03-04"));
+        Assert.Equal("0 0 0 0 0 -", Row(estimates, "2026-03-05"));
+        Assert.Equal([over], await BehindAsync(lead, Asked("estimates", project, "over")));
+        Assert.Equal([over, under], await BehindAsync(lead, Asked("estimates", project, "share")));
+        Assert.Equal([over, under, guessed, unknown], await BehindAsync(lead, Asked("estimates", project)));
+
+        // The page of the project tells all of them.
+        Assert.Equal(360, (await lead.OkAsync("Project/Retrieve", new { ProjectId = project })).GetProperty("RecordedMinutes").GetInt32());
+
+        // Hours on work that the reader does not see are not even counted, and nobody can divide them by person.
+        Assert.Equal("1 60 0 0", Total(await guest.OkAsync("Report/Read", Asked("time", project))));
+        Assert.Equal("1 1 0 240 60 25", Total(await guest.OkAsync("Report/Read", Asked("estimates", project))));
+        Assert.Equal("InvalidFilter", await lead.RefusedAsync("Report/Read", Asked("time", project, by: "assignee")));
+        Assert.Equal("InvalidFilter", await lead.RefusedAsync("Report/Read", Asked("estimates", project, by: "assignee")));
+
+        Task HoursAsync(int task, TaskPerson person, string day, int minutes, bool isBillable = false, string state = TimeState.Open) => server.WriteAsync($"""
+            INSERT INTO "TimeEntries" ("CompanyId", "UserId", "TaskId", "Day", "Minutes", "IsBillable", "State", "InsertDate", "InsertUserId", "ReviewedAt", "ReviewerId")
+            SELECT "CompanyId", {person.UserId}, {task}, '{day}', {minutes}, {isBillable}, '{state}', now(), {person.UserId}, {(state == TimeState.Approved ? $"now(), {guest.UserId}" : "NULL::timestamptz, NULL::int")} FROM "Tasks" WHERE "TaskId" = {task}
+            """);
+    }
+
+    [Fact]
     public async Task Planned_beginnings_count_before_the_day_a_task_was_added()
     {
         using var lead = await TaskPerson.WithAsync(server, [.. TaskPerson.Employee, TaskReportPermissions.View]);
@@ -244,7 +298,7 @@ public sealed class TaskReportTests(AdminServer server)
         var project = await lead.ProjectAsync(new { Visibility = "private", Name = "مشروع التقارير" });
         await TaskAsync(lead, new { Title = "أ", ProjectId = project, DueDate = "2026-03-03" }, "2026-03-01 09:00", ("active", "2026-03-02 09:00"), ("done", "2026-03-02 21:30"));
         var reports = (await lead.OkAsync("Report/List", new { })).GetProperty("Reports").EnumerateArray().ToList();
-        Assert.Equal(15, reports.Count);
+        Assert.Equal(17, reports.Count);
         foreach (var report in reports)
         {
             var key = report.GetProperty("Key").GetString()!;
@@ -278,7 +332,7 @@ public sealed class TaskReportTests(AdminServer server)
         var document = await File.ReadAllTextAsync(Path.Combine(folder.FullName, "docs/tasks/metrics.md"), TestContext.Current.CancellationToken);
         using var texts = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(folder.FullName, "examples/Lozema.Admin/texts/resources/site.texts.en.json"), TestContext.Current.CancellationToken));
         var formulas = texts.RootElement.GetProperty("Site").GetProperty("TaskReports").EnumerateObject().Where(text => text.Name.EndsWith("Formula", StringComparison.Ordinal)).ToList();
-        Assert.Equal(15, formulas.Count);
+        Assert.Equal(17, formulas.Count);
         Assert.All(formulas, text => Assert.Contains($"| {text.Value.GetString()} |", document, StringComparison.Ordinal));
     }
 }

@@ -97,6 +97,27 @@ test('the tasks stand under their sections, and the counts follow them', async (
   await page.getByText('The project itself').click();
   await page.locator('.host-history li', { hasText: 'The project was created' }).waitFor();
   await check(page, errors);
+
+  /* A picture and an hour on a task stand on the page of its project as well. */
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await call(page, 'Tasks/Time/Create', { RequestId: crypto.randomUUID(), TimeZone: 'Asia/Riyadh', Entity: { TaskId: late, Day: day(0), Minutes: 90 } });
+  await page.goto(`/tasks/${late}#files`);
+  await page.locator('input[type=file]').first().setInputFiles({ name: 'boxes.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
+  await page.locator('[data-file]', { hasText: 'boxes.png' }).waitFor();
+  await page.goto(`/tasks/projects/${id}`);
+  expect(await page.locator('.host-facts div', { hasText: 'Time recorded on tasks' }).locator('dd').textContent()).toContain('1.5');
+  await page.getByRole('tab', { name: 'Files of tasks' }).click();
+  await page.locator('[data-file]', { hasText: 'boxes.png' }).getByRole('link', { name: 'Buy boxes' }).waitFor();
+  await settled(page);
+  await check(page, errors);
+
+  /* The rule of the project goes before the one of the company. */
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await page.getByRole('tab', { name: 'Task settings' }).click();
+  await page.getByRole('radio', { name: /^The task is not completed/ }).click();
+  await expect.poll(() => sql(`SELECT coalesce((SELECT to_json("WhenOpen") FROM "SubtaskRules" WHERE "ProjectId" = ${id}), 'null')`)).toBe('refuse');
+  await settled(page);
+  await check(page, errors);
   await page.context().close();
 }, 120_000);
 

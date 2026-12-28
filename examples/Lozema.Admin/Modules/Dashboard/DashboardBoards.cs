@@ -53,6 +53,7 @@ public sealed class DashboardBoards(ISqlConnections connections, IPermissionServ
         ["tasksWorkload"] = TaskPermissions.View,
         ["tasksProgress"] = TaskPermissions.View,
         ["tasksTrend"] = TaskPermissions.View + "&" + TaskReportPermissions.View,
+        ["tasksTime"] = TaskPermissions.View + "&" + TaskReportPermissions.View,
     };
 
     public IReadOnlyList<string> Allowed() => [.. Parts.Where(part => permissions.HasPermission(part.Value)).Select(part => part.Key)];

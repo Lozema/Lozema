@@ -7,6 +7,7 @@ import { sendFile } from '../../Shared/sendFile.ts';
 export interface TaskFile {
   FileId: number;
   TaskId: number;
+  TaskTitle: string;
   CommentId?: number;
   IsInternal: boolean;
   Name: string;

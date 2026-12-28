@@ -53,7 +53,7 @@ export interface Project {
   Milestones?: ProjectPart[];
   Tags?: string[];
 }
-export interface OpenProject extends ServiceResponse { Entity: Project; MayManage: boolean; MayAddTasks: boolean; MayReadChanges: boolean; Records: TaskRecord[] }
+export interface OpenProject extends ServiceResponse { Entity: Project; MayManage: boolean; MayAddTasks: boolean; MayReadChanges: boolean; Records: TaskRecord[]; RecordedMinutes: number }
 export interface Folder { FolderId: number; Name: string; Projects: number }
 
 export type RecordType = 'Sales.Order' | 'Sales.Product';

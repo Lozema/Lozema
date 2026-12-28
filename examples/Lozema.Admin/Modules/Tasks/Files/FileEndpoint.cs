@@ -20,6 +20,12 @@ public sealed class FileListResponse : ServiceResponse
     public required bool MayAdd { get; init; }
 }
 
+public sealed class ProjectFilesResponse : ServiceResponse
+{
+    /// <summary>The newest first, at most <see cref="TaskFiles.MostOfProject"/>.</summary>
+    public required IReadOnlyList<TaskFile> Files { get; init; }
+}
+
 public sealed class FileRequest : ServiceRequest
 {
     public int FileId { get; set; }
@@ -54,6 +60,15 @@ public sealed class FileEndpoint(TaskActors actors, TaskFiles files, ITextLocali
             Files = files.OfTask(connection, actor, request.TaskId, request.WithRemoved), Limits = TaskFiles.LimitsOf(connection, actor.CompanyId),
             MayAdd = actor.Has(TaskCommentPermissions.Write) && TaskComments.IsOpen(connection, request.TaskId),
         };
+    }
+
+    [HttpPost]
+    public ProjectFilesResponse OfProject(IDbConnection connection, ProjectIdRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var actor = actors.Current;
+        return ProjectDesk.Seen(connection, actor, request.ProjectId) is null ? throw new ValidationError("EntityNotFound", null, TaskRuleTexts.NoSuchProject.ToString(texts))
+            : new() { Files = TaskFiles.OfProject(connection, actor, request.ProjectId) };
     }
 
     /// <summary>One file in a form, so that the browser can say how far it is.</summary>

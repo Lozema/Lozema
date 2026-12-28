@@ -20,6 +20,8 @@ Rules for all of them:
 | Average completion time | `duration` | For tasks completed in the period: from the beginning of the planned start day, or from when the task was added if it has none, until it was completed. Median: half of the tasks needed less time. |
 | Cycle time | `cycle` | For tasks completed in the period: from the first time the task was in progress until it was last completed. A task that was never in progress counts neither in the average nor in the median. |
 | Lead time | `lead` | For tasks completed in the period: from when the task was added until it was last completed. |
+| Time recorded on tasks | `time` | The hours that everybody recorded on the days of the period for tasks that you see, how many of them are billable, and how many are approved. The report does not say whose hours they are. |
+| Estimated against recorded time | `estimates` | For tasks completed in the period that have an estimate and recorded hours: the sum of the estimates and of all hours recorded on them. Share = recorded ÷ estimated × 100. More than 100% means that the work took longer than its estimate. The numbers do not measure how well anybody works. |
 | Workload distribution | `workload` | Tasks that are open now, by the main person responsible for each, and the sum of their estimated time. In the order of the names. The numbers do not measure how well anybody works. |
 | Tasks per project | `projects` | The tasks of each project now, without cancelled and archived ones. |
 | Tasks per team | `teams` | The tasks of each team now, without cancelled and archived ones. |
@@ -47,12 +49,8 @@ Each person adds them with "Arrange". Somebody who sees neither orders nor produ
 | Open work by person | `tasksWorkload` | Open tasks of each main responsible person, in the order of the names |
 | Progress of projects | `tasksProgress` | Completed tasks of all tasks, for the five open projects with the nearest target day |
 | Completed tasks over time | `tasksTrend` | The report `ontime` over the period of the dashboard. Needs `Tasks:Reports` |
+| Estimated against recorded time | `tasksTime` | The report `estimates` over the period of the dashboard. Needs `Tasks:Reports` |
 
-## Not there yet
+## Another report
 
-| Report | Waits for |
-| --- | --- |
-| Time tracking, and estimated against actual time | TM-13, which stores the hours |
-| Part "Estimated against actual time" of the dashboard | TM-13 |
-
-Whoever builds them registers a `TaskReport` (`Reports/TaskReport.cs`) with its conditions, numbers and formula. The page, filters, way to the tasks and export come with it. The test `TaskReportTests.cs` asks for the formula in this file.
+Whoever builds one registers a `TaskReport` (`Reports/TaskReport.cs`) with its conditions, numbers and formula. The page, filters, way to the tasks and export come with it. The test `TaskReportTests.cs` asks for the formula in this file.

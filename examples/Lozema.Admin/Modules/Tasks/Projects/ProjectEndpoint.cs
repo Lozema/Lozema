@@ -33,6 +33,8 @@ public sealed class ProjectResponse : ServiceResponse
     public required bool MayReadChanges { get; init; }
     /// <summary>The linked records that the reader may see.</summary>
     public required IReadOnlyList<TaskRecord> Records { get; init; }
+    /// <summary>What everybody recorded on the tasks that the reader sees. Whose hours they are is not told here.</summary>
+    public required int RecordedMinutes { get; init; }
 }
 
 public sealed class ProjectCopyRequest : ServiceRequest
@@ -119,6 +121,7 @@ public sealed class ProjectEndpoint(TaskActors actors, ProjectDesk desk, Project
             MayAddTasks = isOpen && level >= ProjectLevel.Member && actor.Has(TaskPermissions.Create),
             MayReadChanges = level >= ProjectLevel.Viewer,
             Records = records.OfProject(connection, actor, request.ProjectId),
+            RecordedMinutes = TimeReads.OfProjects(connection, actor, [request.ProjectId]).GetValueOrDefault(request.ProjectId),
         };
     }
 

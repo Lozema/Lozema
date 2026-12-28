@@ -1,6 +1,6 @@
 import { addDays, fromMoment } from '@lozema/core';
 
-export type TaskPartKey = 'tasksToday' | 'tasksOverdue' | 'tasksUpcoming' | 'tasksBlocked' | 'tasksDone' | 'tasksAwaiting' | 'tasksPriority' | 'tasksStatus' | 'tasksProject' | 'tasksWorkload' | 'tasksProgress' | 'tasksTrend';
+export type TaskPartKey = 'tasksToday' | 'tasksOverdue' | 'tasksUpcoming' | 'tasksBlocked' | 'tasksDone' | 'tasksAwaiting' | 'tasksPriority' | 'tasksStatus' | 'tasksProject' | 'tasksWorkload' | 'tasksProgress' | 'tasksTrend' | 'tasksTime';
 interface Named { name: string; link?: { href: string; text: string } }
 /** TM-17.1. The parts of the dashboard that show tasks: the word for the title, and the page behind it. */
 export const TASK_PARTS: Record<TaskPartKey, Named> = {
@@ -16,6 +16,7 @@ export const TASK_PARTS: Record<TaskPartKey, Named> = {
   tasksWorkload: { name: 'Workload' },
   tasksProgress: { name: 'Progress', link: { href: 'tasks/projects', text: 'AllProjects' } },
   tasksTrend: { name: 'Trend', link: { href: 'tasks/reports?report=ontime&by=time', text: 'AllReports' } },
+  tasksTime: { name: 'Time', link: { href: 'tasks/reports?report=estimates&by=project', text: 'AllReports' } },
 };
 
 export const SHOWN = 5;
@@ -37,9 +38,10 @@ export function taskQuestion(of: TaskPartKey, days: number, zone: string, now = 
     case 'tasksProject': return groups('project', { Open: true });
     case 'tasksWorkload': return groups('assignee', { Open: true });
     case 'tasksProgress': return { service: 'Tasks/Project/List', request: { Sort: ['TargetDate', 'Name'], Criteria: ['is null', ['CompletedDate']], Take: SHOWN } };
-    case 'tasksTrend': {
+    case 'tasksTrend':
+    case 'tasksTime': {
       const To = fromMoment(now, zone).date;
-      return { service: 'Tasks/Report/Read', request: { TimeZone: zone, Filter: { Report: { Key: 'ontime', By: 'time', From: addDays(To, 1 - days), To } } } };
+      return { service: 'Tasks/Report/Read', request: { TimeZone: zone, Filter: { Report: { Key: of === 'tasksTime' ? 'estimates' : 'ontime', By: 'time', From: addDays(To, 1 - days), To } } } };
     }
   }
 }

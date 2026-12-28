@@ -41,12 +41,13 @@ public sealed record ReportFrame(TaskActor Actor, ReportPeriod Period, TimeZoneI
     public string Start => Moment(Period.Start);
     public string End => Moment(Period.End);
     public string AtNow => Moment(Now.UtcDateTime);
-    public string Today => $"DATE '{TimeZoneInfo.ConvertTime(Now, Zone).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}'";
+    public string Today => Day(DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(Now, Zone).DateTime));
     public string Overdue => TaskDue.Condition(TaskDue.Overdue, Zone, Now, "T0")!;
 
     /// <summary>The day of a moment where the reader is.</summary>
     public string DayOf(string moment) => $"({moment} AT TIME ZONE '{Zone.Id}')::date";
 
+    public static string Day(DateOnly day) => $"DATE '{day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}'";
     public static string Moment(DateTime moment) => $"TIMESTAMPTZ '{moment.ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)}Z'";
 }
 

@@ -23,6 +23,7 @@ export const PARTS = {
   tasksWorkload: [2, 3, 4],
   tasksProgress: [2, 3, 4],
   tasksTrend: [4, 3, 2],
+  tasksTime: [4, 3, 2],
 } as const satisfies Record<string, readonly number[]>;
 export type PartKey = keyof typeof PARTS;
 export interface Placed { Key: PartKey; Size: number }

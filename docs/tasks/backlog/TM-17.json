@@ -24,10 +24,10 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
-        "backend": "open",
+        "frontend": "done",
+        "backend": "done",
         "database": "none",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
@@ -40,7 +40,6 @@
         "`DashboardTests.cs`: the parts follow the rights, 2026-12-24"
       ],
       "limitations": [
-        "Twelve of thirteen parts: estimated against actual time waits for TM-13",
         "Styles of the dashboard were above 30 KB before, see limitations.md"
       ]
     },
@@ -70,10 +69,10 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
-        "backend": "open",
+        "frontend": "done",
+        "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
@@ -86,7 +85,7 @@
         "`tasks-reports.test.ts`: filters, chart, tasks behind a number, file, 2026-12-24"
       ],
       "limitations": [
-        "Fifteen of sixteen reports: time tracking, with estimated against actual time, waits for TM-13"
+        "Recorded time cannot be divided by person; the time page shows the hours of a team to whoever reviews them"
       ]
     }
   ]

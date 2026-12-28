@@ -10,6 +10,7 @@ public sealed class TaskFile
 {
     public int FileId { get; set; }
     public int TaskId { get; set; }
+    public string TaskTitle { get; set; } = "";
     public int? CommentId { get; set; }
     public bool IsInternal { get; set; }
     public string Name { get; set; } = "";
@@ -51,7 +52,7 @@ public sealed partial class TaskFiles(TaskDesk desk, TaskEvents events, AuditLog
     private static readonly TimeSpan DraftsStay = TimeSpan.FromDays(1);
 
     private const string Columns = """
-        f."FileId", f."TaskId", f."CommentId", f."IsInternal", f."Name", f."ContentType", f."Size", f."Width", f."Height", f."InsertDate", f."InsertUserId", s."DisplayName" AS "SenderName", f."RemovedDate",
+        f."FileId", f."TaskId", t."Title" AS "TaskTitle", f."CommentId", f."IsInternal", f."Name", f."ContentType", f."Size", f."Width", f."Height", f."InsertDate", f."InsertUserId", s."DisplayName" AS "SenderName", f."RemovedDate",
         (SELECT r."DisplayName" FROM "Users" r WHERE r."UserId" = f."RemovedUserId") AS "RemoverName"
         """;
 
@@ -173,6 +174,12 @@ public sealed partial class TaskFiles(TaskDesk desk, TaskEvents events, AuditLog
         return files;
     }
 
+    public const int MostOfProject = 200;
+
+    /// <summary>The newest files of all tasks of a project, as far as the actor sees the task and the note. They are removed at their task.</summary>
+    public static IReadOnlyList<TaskFile> OfProject(IDbConnection connection, TaskActor actor, int projectId) =>
+        Query(connection, actor, """t."ProjectId" = @projectId AND NOT f."IsDraft" AND f."RemovedDate" IS NULL""", new { projectId }, MostOfProject);
+
     /// <summary>The file for whoever may see it at this moment, or null. Whoever asks cannot tell a closed file from one that is not there.</summary>
     public (TaskFile File, byte[] Content)? Open(IDbConnection connection, TaskActor actor, int fileId)
     {
@@ -258,11 +265,11 @@ public sealed partial class TaskFiles(TaskDesk desk, TaskEvents events, AuditLog
     private TaskFile Seen(IDbConnection connection, TaskActor actor, int fileId) =>
         Query(connection, actor, """f."FileId" = @fileId AND f."RemovedDate" IS NULL""", new { fileId }).SingleOrDefault() ?? throw Refuse("EntityNotFound", TaskCommentTexts.NoSuchFile);
 
-    private static List<TaskFile> Query(IDbConnection connection, TaskActor actor, string which, object values)
+    private static List<TaskFile> Query(IDbConnection connection, TaskActor actor, string which, object values, int? most = null)
     {
         var files = connection.Query<TaskFile>($"""
             SELECT {Columns} FROM "TaskFiles" f JOIN "Users" s ON s."UserId" = f."InsertUserId" JOIN "Tasks" t ON t."TaskId" = f."TaskId"
-            WHERE {which} AND {Sees(actor, "f")} AND {TaskAccess.SeesTask(actor, "t")} ORDER BY f."FileId" DESC
+            WHERE {which} AND {Sees(actor, "f")} AND {TaskAccess.SeesTask(actor, "t")} ORDER BY f."FileId" DESC LIMIT {(most is int number ? Text(number) : "ALL")}
             """, values).ToList();
         foreach (var file in files)
         {

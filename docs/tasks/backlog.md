@@ -229,7 +229,7 @@ Page of all projects as list and cards, with folders, filters, views and the arc
 
 Overview, tasks, sections, milestones, members and teams, files and activity, in the layouts of the application.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-03.1
 - **Done when:**
   - All fields of the order can be read and changed, with a warning before typed text is lost
@@ -239,7 +239,7 @@ Overview, tasks, sections, milestones, members and teams, files and activity, in
 - **Tests:** `tests/app/tasks-projects.test.ts`
 - **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191)
 - **Evidence:** `TaskProjectTests.cs`: linked records and activity, on PostgreSQL 18, 2026-12-24; `tasks-projects.test.ts`: two people save at once, orders connected and taken away, sections and counts, 2026-12-24
-- **Limits:** Files of a project come from stream 5, actual hours from TM-13; Records of other modules than orders and products are connected by the service only
+- **Limits:** A file belongs to a task: the project shows the files of its tasks and takes none of its own; Records of other modules than orders and products are connected by the service only
 
 ### TM-03.3 Copy, archive and restore a project
 
@@ -600,7 +600,7 @@ Add, order, make a task a subtask, make it independent again.
 
 Progress from the subtasks or by hand, and what happens when somebody completes a task with open subtasks: allow, warn or refuse.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-08.1
 - **Done when:**
   - The rule is a setting of the project
@@ -609,7 +609,7 @@ Progress from the subtasks or by hand, and what happens when somebody completes 
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSubtaskTests.cs`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** The page of a project does not show the rule yet, only the settings of the company
+- **Limits:** none known
 
 ### TM-08.3 Checklists
 
@@ -1018,7 +1018,7 @@ Workstream 3.
 
 Thirteen parts that a person can add to the dashboard.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-02.2
 - **Done when:**
   - Each part counts only what the reader sees and opens the same list
@@ -1027,13 +1027,13 @@ Thirteen parts that a person can add to the dashboard.
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskReportTests.cs`, `tests/app/dashboard.test.ts`
 - **Pull request:** [#191](https://github.com/ornev-tech/Lozema/pull/191)
 - **Evidence:** `dashboard.test.ts`: every part, and a number opens the tasks that it counted, in both languages, 2026-12-24; `DashboardTests.cs`: the parts follow the rights, 2026-12-24
-- **Limits:** Twelve of thirteen parts: estimated against actual time waits for TM-13; Styles of the dashboard were above 30 KB before, see limitations.md
+- **Limits:** Styles of the dashboard were above 30 KB before, see limitations.md
 
 ### TM-17.2 Reports
 
 Sixteen reports of the order, each with its formula, filters, way to the tasks and export.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-02.4, TM-13.1, TM-14.1, TM-08.4
 - **Done when:**
   - Every number equals one that is counted by hand from known data
@@ -1043,7 +1043,7 @@ Sixteen reports of the order, each with its formula, filters, way to the tasks a
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskReportTests.cs`, `tests/app/tasks-reports.test.ts`
 - **Pull request:** [#191](https://github.com/ornev-tech/Lozema/pull/191)
 - **Evidence:** `TaskReportTests.cs`: 9 tests, numbers counted by hand, rights, export, on PostgreSQL 18, 2026-12-24; `tasks-reports.test.ts`: filters, chart, tasks behind a number, file, 2026-12-24
-- **Limits:** Fifteen of sixteen reports: time tracking, with estimated against actual time, waits for TM-13
+- **Limits:** Recorded time cannot be divided by person; the time page shows the hours of a team to whoever reviews them
 
 ## TM-18 Templates and settings
 

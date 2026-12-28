@@ -78,7 +78,8 @@ An unknown expression or value is refused and named. A hidden project gives the 
 | Service | Asks for | Answers |
 | --- | --- | --- |
 | `Project/List` | List request, `Archived` | Projects that the person sees, with tasks and completed tasks as far as they see those |
-| `Project/Retrieve` | `ProjectId` | `Entity`, `MayManage`, `MayAddTasks` |
+| `Project/Retrieve` | `ProjectId` | `Entity`, `MayManage`, `MayAddTasks`, `Records`, and `RecordedMinutes` of everybody on the tasks that the person sees |
+| `File/OfProject` | `ProjectId` | The newest 200 `Files` of its tasks and their comments that the person sees, with `TaskId` and `TaskTitle` |
 | `Project/Create`, `Project/Update` | As for tasks | `ProjectId` |
 | `Project/Archive`, `Project/Restore` | `ProjectId` | `ProjectId` |
 | `Project/Copy` | `RequestId`, `ProjectId`, `Entity` with `Code`, `Name` and what is different, `WithTasks`, `WithPeople` | `ProjectId`, `PeopleLeftOut` |
